@@ -6,13 +6,14 @@
 
 ## Start pages
 
-Choose the current page name to see the three previews. The picker uses the same setting as **Appearance → Start page**.
+Choose the current page name or the layers button in Halo to see the four previews. The picker uses the same setting as **Appearance → Start page**.
 Horizon is the fallback. A recognised `edition` query parameter overrides the saved choice and follows subsequent changes.
 The Appearance list also offers Sleeve Patch (`?edition=classic`).
 
 - **Horizon** layers the clock, field and pinned dock over one of three landscapes. Use the lower-left arrows to change scenes. Clock only hides the controls until Escape, typing or the restore button.
 - **Folio** pairs a time-sensitive greeting with a landscape print and a directory. Three swatches change the ink. Swallows, the sailboat and the clouds move independently.
 - **Signal** pairs a dot matrix clock with a canvas waveform that responds to pointer movement and keystrokes. The footer changes the waveform, pauses it or starts a 25-minute focus timer.
+- **Halo** keeps one refracting glass orb at rest. Its surface changes size to enclose search, suggestions, engines, AI, the landscape gallery or the sites grid. Click it or press Enter to reveal the search controls. Typing and Shift work directly from rest. The `chevron.halo.scene` key keeps the landscape selection separate from Horizon.
 
 Each layout receives the same field, settings and keyboard controls. The engine menu updates the existing default engine. All sites shows the full set of pins, including those that did not fit on the home screen. Switching layouts keeps the query. Opening the page picker or settings dismisses any AI answer to avoid replaying its request.
 

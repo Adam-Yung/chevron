@@ -8,6 +8,8 @@ export const initialUiState = Object.freeze({
   view: 'idle',
   query: '',
   clockOnly: false,
+  /** @type {null | 'bar' | 'scenes'} */
+  haloPanel: null,
   /** @type {Selection | null} */
   selection: null,
   macroFilter: '',
@@ -45,10 +47,15 @@ function toggleMacros(state, viaKeyboard) {
   return { ...state, view: 'macros', hints: Boolean(viaKeyboard) }
 }
 
+function closeHalo(state) {
+  return state.haloPanel ? { ...state, haloPanel: null, query: '' } : state
+}
+
 function escape(state) {
   if (state.overlay) return { ...state, overlay: null }
   if (state.aiPrompt) return { ...state, aiPrompt: '' }
   if (state.view === 'macros') return state.macroFilter ? { ...state, macroFilter: '' } : { ...state, view: 'idle' }
+  if (state.haloPanel) return closeHalo(state)
   if (state.query) return withQuery(state, '')
   if (state.clockOnly) return { ...state, clockOnly: false }
   return state
@@ -70,7 +77,9 @@ const handlers = {
   typed: (s, a) => withQuery(s, a.text.replace(MULTI_SPACE, ' ')),
   selected: (s, a) => (s.view === 'search' ? { ...s, selection: a.selection } : s),
   escaped: s => escape(s),
-  clockToggled: s => ({ ...s, clockOnly: !s.clockOnly }),
+  clockToggled: s => ({ ...s, clockOnly: !s.clockOnly, haloPanel: null }),
+  haloOpened: (s, a) => ({ ...s, haloPanel: a.panel, clockOnly: false }),
+  haloClosed: closeHalo,
   macrosToggled: (s, a) => toggleMacros(s, a.viaKeyboard),
   macrosClosed: s => (s.view === 'macros' ? { ...s, view: 'idle' } : s),
   filterChanged: (s, a) => (s.view === 'macros' ? { ...s, macroFilter: a.text.toLowerCase(), menuCursor: null } : s),
@@ -98,17 +107,24 @@ function resetMenu(next) {
   return { ...next, macroFilter: '', hints: false, menuCursor: null }
 }
 
+// Both clock-only mode and Halo's empty panels belong to the idle view.
+function resetIdlePanels(next) {
+  if (next.view === 'idle' && !next.overlay) return next
+  if (!next.clockOnly && !next.haloPanel) return next
+  return { ...next, clockOnly: false, haloPanel: null }
+}
+
 function enforceInvariants(state) {
   let next = resetMenu(state)
   if (next.view === 'search' && !hasText(next.query)) next = { ...next, view: 'idle' }
   if (next.view === 'idle' && hasText(next.query)) next = { ...next, view: 'search' }
-  if (next.clockOnly && (next.view !== 'idle' || next.overlay)) next = { ...next, clockOnly: false }
+  next = resetIdlePanels(next)
   if (!hasText(next.query) && (next.selection || next.aiPrompt)) next = { ...next, selection: null, aiPrompt: '' }
   return next
 }
 
 // A user acting again means any pending navigation did not happen (or happened in another tab): stop showing it.
-const CANCELS_LEAVING = new Set(['typed', 'escaped', 'macrosToggled', 'overlayOpened'])
+const CANCELS_LEAVING = new Set(['typed', 'escaped', 'haloOpened', 'haloClosed', 'macrosToggled', 'overlayOpened'])
 
 export function uiReducer(state, action) {
   const handler = handlers[action.type]
@@ -123,6 +139,8 @@ export const ui = {
   typed: text => ({ type: 'typed', text }),
   selected: selection => ({ type: 'selected', selection }),
   clockToggled: () => ({ type: 'clockToggled' }),
+  haloOpened: (panel = 'bar') => ({ type: 'haloOpened', panel }),
+  haloClosed: () => ({ type: 'haloClosed' }),
   escaped: () => ({ type: 'escaped' }),
   macrosToggled: viaKeyboard => ({ type: 'macrosToggled', viaKeyboard }),
   macrosClosed: () => ({ type: 'macrosClosed' }),

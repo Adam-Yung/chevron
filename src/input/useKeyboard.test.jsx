@@ -22,6 +22,16 @@ const intents = perform => perform.mock.calls.map(([i]) => i.intent)
 afterEach(() => vi.useRealTimers())
 
 describe('useKeyboard', () => {
+  it('only requests expansion for the field in Halo', () => {
+    const { perform, field, view } = mount()
+    view.container.dataset.edition = 'halo'
+    field.focus()
+    fireEvent.keyDown(field, { key: 'Enter' })
+    view.container.dataset.edition = 'signal'
+    fireEvent.keyDown(field, { key: 'Enter' })
+    expect(intents(perform)).toEqual(['openHalo', 'none'])
+  })
+
   it('routes a keydown and prevents the default of a claimed key', () => {
     const { perform } = mount()
     expect(fireEvent.keyDown(window, { key: 'Escape' })).toBe(false)

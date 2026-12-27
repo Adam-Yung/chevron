@@ -1,0 +1,112 @@
+// Rapid input must not wait for a morph. Run against the built, offline-capable app.
+import { assert, assertEqual } from '../lib/app.mjs'
+
+const path = '?edition=halo'
+const focused = page => page.evaluate(() => document.activeElement.id)
+const waitFor = (page, mode) => page.waitForSelector(`.halo [data-halo="${mode}"]`, { timeout: 3000 })
+const openGallery = async page => {
+  await page.click('.halo-orb')
+  await page.click('.halo-scenes-btn')
+  await waitFor(page, 'scenes')
+}
+const selectedScene = page => page.locator('.halo-scene').evaluateAll(buttons =>
+  buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true'))
+
+export default {
+  async 'rapid typing, Escape and Shift keep one surface and every keystroke'(app) {
+    const { page } = app
+    await app.goto(path)
+    const original = await waitFor(page, 'orb')
+    await page.keyboard.type('A')
+    assertEqual(await app.query(), 'A', 'first letter while collapsed')
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('Shift')
+    await waitFor(page, 'sites')
+    await page.keyboard.press('Escape')
+    await page.keyboard.type('5kg in lb')
+    await waitFor(page, 'search')
+    await page.waitForSelector('.halo [data-type=unit]', { timeout: 2000 })
+    assertEqual(await app.query(), '5kg in lb', 'typing after interrupted close')
+    await page.keyboard.press('Escape')
+    await waitFor(page, 'orb')
+    assert(await original.evaluate(node => node.isConnected && node.dataset.halo === 'orb'), 'original surface restored')
+    assertEqual(await app.query(), '', 'query cleared')
+  },
+
+  async 'the engine chooser and AI panel return to search without dropping the query'(app) {
+    const { page } = app
+    await app.goto(path)
+    await page.click('.halo-orb')
+    await waitFor(page, 'bar')
+    assertEqual(await focused(page), 'chevron-query', 'bar focuses the field')
+    await page.keyboard.type('coffee')
+    await page.click('.engine-btn')
+    await waitFor(page, 'engines')
+    await page.keyboard.press('Escape')
+    await waitFor(page, 'search')
+    await page.locator('.command-actions button').filter({ hasText: 'Ask AI' }).click()
+    await waitFor(page, 'ai')
+    await page.keyboard.press('Escape')
+    await waitFor(page, 'search')
+    assertEqual(await app.query(), 'coffee', 'query preserved')
+    await page.keyboard.press('Escape')
+    await waitFor(page, 'orb')
+  },
+
+  async 'a backdrop choice closes the gallery and persists on a fresh start page'(app) {
+    const { page } = app
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await app.goto(path)
+    await openGallery(page)
+    const current = await selectedScene(page)
+    const scenes = page.locator('.halo-scene')
+    assert(current >= 0 && await scenes.count() >= 3, 'several scenes and a marked selection')
+    const next = current === 0 ? 1 : 0
+    await scenes.nth(next).click()
+    await waitFor(page, 'orb')
+    await app.goto()
+    await waitFor(page, 'orb')
+    await openGallery(page)
+    assertEqual(await selectedScene(page), next, 'remembered backdrop')
+    await page.keyboard.press('Escape')
+    await waitFor(page, 'orb')
+    const looping = await page.evaluate(() => document.getAnimations().some(a => a.effect.getTiming().iterations === Infinity))
+    assert(!looping, 'reduced motion stops continuous animation')
+  },
+
+  async 'touch starts without the keyboard and a tap exposes search and pinned sites'(app) {
+    const context = await app.context.browser().newContext({ viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true })
+    try {
+      await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, route => route.abort())
+      const page = await context.newPage()
+      const errors = []
+      page.on('pageerror', e => errors.push(e.message))
+      await page.goto(app.baseUrl + path)
+      await waitFor(page, 'orb')
+      assert(await focused(page) !== 'chevron-query', 'no keyboard on load')
+      await page.tap('.halo-orb')
+      await waitFor(page, 'bar')
+      assertEqual(await focused(page), 'chevron-query', 'tap focuses the field')
+      await page.setViewportSize({ width: 360, height: 380 })
+      await page.tap('.sites-btn')
+      await waitFor(page, 'sites')
+      await page.locator('[data-menu-filter]').fill('telegram')
+      await page.waitForSelector('.halo [data-macro=Telegram]', { timeout: 2000 })
+      assertEqual(errors.join(), '', 'touch page errors')
+    } finally {
+      await context.close()
+    }
+  },
+
+  async 'the fourth preview opens Halo, and the bar can switch back'(app) {
+    const { page } = app
+    await page.click('.edition-switch')
+    await page.locator('.switcher-list button').filter({ hasText: 'Halo' }).click()
+    await waitFor(page, 'orb')
+    await page.keyboard.press('Enter')
+    await waitFor(page, 'bar')
+    await page.click('.edition-switch')
+    await page.locator('.switcher-list button').filter({ hasText: 'Signal' }).click()
+    await page.waitForSelector('.signal .command-bar', { timeout: 2000 })
+  }
+}

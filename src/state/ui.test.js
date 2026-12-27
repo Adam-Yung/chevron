@@ -3,6 +3,23 @@ import { initialUiState, ui, uiReducer } from './ui'
 
 const run = (...actions) => actions.reduce(uiReducer, initialUiState)
 
+describe('Halo panels', () => {
+  it.each(['bar', 'scenes'])('Escape collapses %s even with stray whitespace', panel => {
+    expect(run(ui.haloOpened(panel), ui.typed(' '), ui.escaped())).toEqual(initialUiState)
+  })
+
+  it.each([ui.typed('hi'), ui.macrosToggled(true), ui.overlayOpened('settings'), ui.clockToggled(), ui.reset()])(
+    'closes the empty panel on $type', action => {
+      expect(run(ui.haloOpened(), action).haloPanel).toBeNull()
+    }
+  )
+
+  it('never resurrects the gallery after editing or closing an overlay', () => {
+    expect(run(ui.haloOpened('scenes'), ui.typed('a'), ui.escaped())).toEqual(initialUiState)
+    expect(run(ui.haloOpened(), ui.overlayOpened('editions'), ui.escaped())).toEqual(initialUiState)
+  })
+})
+
 describe('uiReducer: query and view', () => {
   it('typing enters search, clearing returns to idle', () => {
     const typed = run(ui.typed('cats'))

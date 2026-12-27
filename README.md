@@ -9,9 +9,11 @@ A browser start page for people who use the keyboard. Open a site, search the we
 | ![A twilight lake behind the clock](src/editions/horizon-preview.webp) | ![A landscape print and a directory on cream paper](src/editions/folio-preview.webp) | ![An orange dot matrix clock and waveform](src/editions/signal-preview.webp) |
 | Cycle through three landscapes or hide the controls for a quiet clock. Typing brings search back. | Pick a print ink and browse a directory of your sites. The greeting changes with the time of day. | Switch between three interactive waveforms, launch sites from raised keys and start a 25-minute focus session. |
 
-Choose the current page name in the top right to switch. Your query, sites, history and engine follow you. **Settings → Appearance → Start page** also offers the original Sleeve Patch layout.
+**Halo** leaves just a glass orb over the northern lights, Fuji at dusk or the summer Alps. Start typing to search or press Shift for pinned sites. Click the orb or press Enter to expose the controls. The landscape icon changes the backdrop, and the stacked layers switch layouts. Escape returns to the orb.
 
-To try this branch, run `npm ci` and `npm run dev`. Append `?edition=horizon`, `?edition=folio` or `?edition=signal` to the address to start on a particular page. A link takes precedence over the saved choice. Without a saved choice, Chevron opens Horizon.
+Choose the current page name in the top right on the other layouts to switch. Your query, sites, history and engine follow you. **Settings → Appearance → Start page** also offers the original Sleeve Patch layout.
+
+To try this branch, run `npm ci` and `npm run dev`. Append `?edition=horizon`, `?edition=folio`, `?edition=signal` or `?edition=halo` to the address to start on a particular page. A link takes precedence over the saved choice. Without a saved choice, Chevron opens Horizon.
 
 Build with `npm run build` and copy **only** `dist/index.html` for a portable version. Artwork, fonts, site icons and default configuration are included. See [Get Started](#get-started) for other ways to run Chevron. The [published demo](https://adam-yung.github.io/chevron/) tracks `master`.
 

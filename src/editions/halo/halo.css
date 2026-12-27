@@ -1,0 +1,191 @@
+.app[data-edition=halo] {
+  --primary: #f9fcfc;
+  --secondary: #142331;
+  --surface: #24384a;
+  --line: rgb(222 241 255 / .19);
+  --muted: #ccd9e6;
+  --accent: #bbebff;
+  --border-radius: 16px;
+}
+.halo {
+  --pane: min(670px, calc(100vw - 28px));
+  --diameter: clamp(108px, 15vmin, 160px);
+  --edge: max(12px, env(safe-area-inset-bottom), env(safe-area-inset-top));
+  --morph: calc(var(--motion) * 1.78) cubic-bezier(.19,.84,.26,1);
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  height: 100%;
+  background: rgb(var(--tint));
+}
+.halo-landscape, .halo-landscape img, .halo-landscape::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.halo-landscape { z-index: -1 }
+.halo-landscape img {
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity calc(var(--motion) * 2.7) ease;
+}
+.halo-landscape img[data-painted] { opacity: 1 }
+.halo-landscape::after {
+  content: '';
+  background: radial-gradient(ellipse at 50% 44%, transparent 38%, #05192424);
+  transition: background-color var(--morph);
+}
+.halo:has([data-halo]:not([data-halo=orb])) .halo-landscape::after { background-color: rgb(7 16 24 / 14%) }
+@media (orientation:portrait) {
+  .halo-landscape img { object-position: var(--crop) center }
+}
+
+/* One continuous silhouette. The inner layer never scales the type. */
+.halo [data-halo] {
+  --radius: 31px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  width: var(--pane);
+  height: var(--height, 68px);
+  max-height: calc(100dvh - 2 * var(--edge));
+  overflow: clip;
+  isolation: isolate;
+  border-radius: var(--radius);
+  background-color: rgb(var(--tint) / .78);
+  backdrop-filter: saturate(1.3) blur(28px);
+  box-shadow: 0 15px 52px -6px #00111f4a, 0 3px 10px #0716261a, inset 0 1px 2px #fff5;
+  transition: width var(--morph), height var(--morph), transform var(--morph), top var(--morph),
+    border-radius var(--morph), background-color var(--morph), box-shadow var(--morph);
+}
+.halo [data-halo]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 1px solid transparent;
+  pointer-events: none;
+  z-index: 6;
+  background: linear-gradient(135deg, #fff, #ffffff38 29%, #ffffffe6 72%, #fff4) border-box;
+  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: .54;
+  transition: opacity var(--motion);
+}
+.halo [data-halo=orb] {
+  --radius: calc(var(--diameter) / 2);
+  width: var(--diameter);
+  height: var(--diameter);
+  background-color: rgb(var(--tint) / .12);
+  box-shadow: 0 20px 32px -10px #02192461, 0 3px 12px #05141933, inset 0 -6px 16px #fff8;
+}
+.halo [data-halo=orb]::after { opacity: 1; border-width: 1.5px }
+.halo [data-halo=bar] { --radius: 40px }
+.halo [data-halo=sites] { --pane: min(730px, calc(100vw - 30px)) }
+.halo [data-halo=scenes] { --pane: min(704px, calc(100vw - 28px)) }
+.halo [data-halo=engines] { --pane: min(460px, calc(100vw - 28px)) }
+.halo [data-halo=search], .halo [data-halo=ai] {
+  top: 32dvh;
+  transform: translate3d(-50%, -34px, 0);
+}
+.halo [data-halo=ai] { --pane: min(744px, calc(100vw - 28px)) }
+.halo-body {
+  width: var(--pane);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  transition: opacity var(--motion), filter var(--motion);
+}
+[data-halo=orb] .halo-body {
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(5px);
+  transition-duration: calc(var(--motion) * .55);
+}
+[data-halo=scenes] .halo-input { position: absolute; opacity: 0; pointer-events: none; width: 100% }
+:is([data-halo=orb], [data-halo=scenes]) .halo-input button { visibility: hidden }
+.halo-input[inert] { display: none }
+
+/* The refracted landscape, two highlights and the mark form a single glass lens. */
+.halo .halo-orb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  color: #fff;
+  transition: opacity calc(var(--motion) * 1.1) var(--ease);
+  background: transparent;
+}
+.halo .halo-orb[inert] { opacity: 0; pointer-events: none }
+.halo-orb canvas, .halo-orb::before, .halo-orb::after, .halo-orb i {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  pointer-events: none;
+}
+.halo-orb canvas { filter: saturate(1.35); opacity: .96 }
+.halo-orb::before {
+  content: '';
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 39% 13% at 49% 91%, #ffedc78c, transparent 85%),
+    linear-gradient(150deg, #ffffff5c 0, transparent 28%),
+    radial-gradient(circle, rgb(var(--tint) / .48), rgb(var(--tint) / .33) 49%, transparent 69%);
+}
+.halo-orb::after {
+  content: '';
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow: inset 2px 3px 4px #fffe, inset -1px -2px 5px #edffffa6,
+    inset 0 5px 12px #ffffff29, inset 0 -6px 8px #02102259, inset 0 0 1px 1px #fff8;
+}
+.halo-orb i {
+  z-index: 2;
+  transition: transform calc(var(--motion) * 1.7) var(--ease);
+  background:
+    radial-gradient(ellipse 11% 4% at 37% 8%, #fff, #fff6 50%, transparent),
+    radial-gradient(ellipse 57% 24% at 42% 14%, #fff9, transparent 86%),
+    radial-gradient(ellipse 26% 9% at 50% 94%, #fff6, transparent);
+  mix-blend-mode: screen;
+}
+.halo-orb .home-brand {
+  position: relative;
+  color: #fff;
+  z-index: 4;
+  display: flex;
+  filter: drop-shadow(0 1px 1px #0002) drop-shadow(0 3px 12px #011b2b73);
+  transition: opacity var(--motion), transform var(--morph);
+}
+.halo-orb .home-brand svg { width: calc(var(--diameter) * .4); height: auto; margin-left: 3% }
+.halo-orb .home-brand span { display: none }
+.halo-orb[inert] .home-brand { transform: scale(.48); opacity: 0 }
+.halo [data-halo=orb]:has(:focus-visible.halo-orb) { outline: 2px solid white; outline-offset: 6px }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .app:not([data-still]) .halo [data-halo=orb]:has(.halo-orb:hover) {
+    transform: translate3d(-50%, -50%, 0) scale(1.09);
+    box-shadow: 0 25px 50px -12px #00183063, 0 5px 24px #ffffff40, inset 0 -6px 16px #fffa;
+  }
+  .halo-orb:hover .home-brand { transform: translateX(3px) }
+  .halo-orb i { animation: halo-light 7s ease-in-out infinite alternate }
+}
+@keyframes halo-light { from { translate: -3% 0; opacity: .7 } to { translate: 4% 2%; opacity: 1 } }
+@media (prefers-reduced-motion:reduce) {
+  .halo-orb i { transform: none !important }
+}
+@media (max-height: 540px) {
+  .halo [data-halo=search], .halo [data-halo=ai] { top: max(52px, 18dvh) }
+}
+@media (max-width: 590px) {
+  .halo { --pane: calc(100vw - 24px) }
+  .halo [data-halo]:not([data-halo=orb]) { --radius: 24px }
+}

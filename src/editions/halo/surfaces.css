@@ -1,0 +1,172 @@
+/* The command field sits directly on the moving surface. */
+.halo-input {
+  display: flex;
+  align-items: center;
+  padding: 9px 14px;
+  min-height: 68px;
+}
+.halo-input .command {
+  --bar-pad: 3px;
+  --bar-size: 50px;
+  --result-height: min(58dvh, 510px);
+  flex: 1;
+  min-width: 0;
+}
+.halo-input .command-bar {
+  padding-inline: 0;
+  background: none;
+  border: 0;
+  gap: 8px;
+}
+.halo-input .engine-btn { border-radius: 50px; padding-inline: 9px 5px }
+.halo-input .engine-btn svg:first-child { filter: drop-shadow(0 1px 2px #0003) }
+.halo-input .command-input { caret-color: var(--primary) !important; font-size: clamp(16px, calc(19px * var(--field-scale)), 26px) }
+.halo-input .command-submit, .halo-input .command-clear { border-radius: 50% }
+.halo-input .command-clear { aspect-ratio: 1 }
+.halo-input .command-submit { color: var(--secondary); background: var(--primary) }
+.halo :is([data-halo=bar],[data-halo=orb]) .command-submit { display: none }
+.halo-tools, .halo-tools .home-controls { display: flex; align-items: center; gap: 2px }
+.halo-tools { position: relative; margin-left: 8px; padding-left: 9px }
+.halo-tools::before { content: ''; position: absolute; left: 0; background: var(--line); height: 20px; width: 1px }
+.halo-tools button:not([aria-label*="weather"]), .halo-gallery header button {
+  min-height: 42px;
+  width: 42px;
+  min-width: 0;
+  padding: 0;
+  color: #f4fafb;
+  display: grid;
+  place-items: center;
+  border: 0;
+  margin: 0;
+  border-radius: 50%;
+  transition: transform var(--motion) var(--press), background var(--motion);
+}
+.halo-tools button:hover, .halo-gallery header button:hover { background: #ffffff21; transform: translateY(-1px) }
+.halo-tools button:active, .halo-gallery header button:active { transform: scale(.91) }
+.halo-tools button > svg:first-child, .halo-gallery header svg { display: block; width: 21px; height: 21px; stroke-width: 1.7 }
+.halo-tools :is(.sites-btn,.edition-switch) :is(span,kbd,svg+svg) { display: none }
+.halo-tools button[aria-label*="weather"] span:last-child:not(:nth-child(2)) { display: none }
+.halo-input :is(.command-results,.engine-list) {
+  position: static;
+  box-shadow: none;
+  background: none;
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid var(--line);
+  padding: 8px 0 0;
+  margin: 8px 0 0;
+  max-height: var(--result-height);
+}
+.halo-input .command-results[inert] { display: none }
+.halo-input .command-results [role=listbox] { border-top: 0; padding: 0 0 5px }
+.halo-input .command-results [role=option] > div { min-height: 44px; border-radius: 15px }
+.halo-input .command-results :is([data-type=unit],[data-type=calculator],[data-type=percent],[data-type=currency]) > div {
+  font-size: 1.34em;
+  font-weight: 470;
+  letter-spacing: -.025em;
+}
+.halo-input .command-results [role=option] > div span:has(svg) { color: var(--accent) }
+.halo-input .command-actions button { color: var(--accent); font-size: 14px; font-weight: 540 }
+[data-halo=engines] .command-bar { flex-wrap: wrap; height: auto; gap: 0 8px }
+[data-halo=engines] .command-bar > button { height: 44px }
+[data-halo=engines] .engine-list { width: 100%; order: 3; max-height: min(58dvh, 440px) }
+[data-halo=engines] .engine-list button { min-height: 44px }
+.halo-gallery {
+  max-height: calc(100dvh - 2 * var(--edge));
+  overflow: auto;
+  padding: 14px 20px 20px;
+}
+.halo-gallery header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px }
+.halo-gallery h2 { font-size: 18px; letter-spacing: -.04em; font-weight: 550; margin: 0 }
+.halo-gallery > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px }
+.halo-gallery .halo-scene {
+  display: grid;
+  grid-template: 1fr / 1fr;
+  aspect-ratio: 1.06;
+  border-radius: 15px;
+  background: var(--secondary);
+  overflow: hidden;
+  position: relative;
+  isolation: isolate;
+  animation: halo-enter var(--motion) var(--ease) backwards;
+}
+.halo-scene img {
+  min-height: 0;
+  min-width: 0;
+  grid-area: 1 / 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform calc(var(--motion) * 1.75) var(--ease);
+}
+.halo-scene span {
+  grid-area: 1 / 1;
+  align-self: end;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(transparent, rgb(5 14 25 / .82));
+  text-shadow: 0 1px 6px #09121e99;
+  padding: 34px 14px 12px;
+  font-size: 14px;
+  font-weight: 520;
+  letter-spacing: -.015em;
+  color: white;
+}
+.halo-scene span svg { width: 20px; height: 20px; stroke-width: 2.5 }
+.halo-scene:hover img { transform: scale(1.065) }
+.halo-scene[aria-pressed=true]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 0 2px white;
+  border-radius: inherit;
+}
+.halo .catalog { position: static; background: none; backdrop-filter: none }
+.halo .catalog:not([data-open]) { display: none }
+.halo .catalog-window { width: 100%; background: none; border: none; box-shadow: none;
+  gap: 13px; padding: clamp(13px, 2vw, 22px); transition: none }
+.halo .catalog header { padding: 0 3px }
+.halo .catalog h2 { font-size: 19px; font-weight: 540 }
+.halo .catalog [data-grid] { --grid-h: clamp(78px, calc(84dvh - 210px), calc(var(--grid-rows) * 114px)) }
+.halo .catalog-filter, .halo .catalog [data-macro], .halo .catalog .splide__arrow {
+  border-color: transparent !important;
+  background: rgb(255 255 255 / .065) !important;
+}
+.halo .catalog [data-macro]:is([data-focused],:hover,:focus-visible), .halo .catalog .splide__arrow:hover {
+  border-color: var(--line) !important;
+  background: rgb(255 255 255 / .16) !important;
+}
+.halo .catalog [data-macro] { --logo: clamp(14px, 29cqmin, 32px); gap: 9% }
+.halo .catalog header button { border-radius: 50%; border-color: transparent }
+@keyframes halo-enter { from { opacity: 0; transform: translateY(9px) scale(.98) } }
+@media (max-width: 590px) {
+  .halo-input { padding: 7px 10px; flex-wrap: wrap; min-height: 60px }
+  .halo-input .command { flex: 1 0 100%; --bar-size: 46px }
+  .halo-tools { width: 100%; padding: 4px 0 0; margin: 3px 0 0; border-top: 1px solid var(--line); justify-content: space-evenly }
+  .halo-tools::before { display: none }
+  .halo-tools .home-controls { display: contents }
+  .halo-tools button:not([aria-label*="weather"]) { width: 38px; min-height: 40px }
+  .halo-input .command-actions button { font-size: 12px }
+  .halo-input .command-bar { gap: 4px }
+  .halo-gallery { padding: 9px 13px 14px }
+  .halo-gallery > div { grid-template-columns: 1fr; gap: 9px }
+  .halo-gallery header { margin-bottom: 7px }
+  .halo-gallery .halo-scene { aspect-ratio: auto; height: clamp(82px, 19dvh, 142px) }
+  .halo-scene span { font-size: 12px; padding: 24px 8px 10px; text-align: left }
+  .halo-scene span svg { width: 16px; height: 16px }
+}
+@media (max-height: 540px) {
+  .halo .catalog-window { gap: 9px; padding: 10px }
+  .halo .catalog [data-grid] { --grid-h: max(72px, calc(100dvh - 205px)) }
+  .halo-gallery .halo-scene { aspect-ratio: auto; height: clamp(74px, 21dvh, 125px) }
+  .halo-scene span { padding-block: 12px 6px }
+}
+@media (max-height: 380px) {
+  .halo .catalog [data-grid] { --grid-h: max(62px, calc(100dvh - 160px)) }
+  .halo-gallery { padding: 6px 12px 12px }
+  .halo-gallery header { margin-bottom: 5px }
+  .halo-scene img { min-height: 0 }
+  .halo-gallery .halo-scene { aspect-ratio: auto; height: max(70px, calc(50dvh - 52px)) }
+}

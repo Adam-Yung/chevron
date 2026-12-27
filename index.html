@@ -8,7 +8,7 @@
     <meta name="description" content="Chevron — a keyboard-driven browser start page with search, macros, AI, and weather.">
     <meta name="theme-color" content="#26364a">
     <meta property="og:title" content="Chevron">
-    <meta property="og:description" content="Three start pages with keyboard shortcuts, pinned sites, instant answers and offline support.">
+    <meta property="og:description" content="Four start pages with keyboard shortcuts, pinned sites, instant answers and offline support.">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -45,6 +45,8 @@
       html[data-start] { background: #132345 }
       html[data-start="folio"] { background: #f8f5ec }
       html[data-start="signal"] { background: #161718 }
+      html[data-start="halo"] { background: #0a1a32 }
+      html[data-start="halo"] #boot-shell svg { opacity: 0 }
       html[data-start] #boot-shell::after { display: none }
       html[data-start] #boot-shell svg { inset: 0; margin: auto; width: 86px; height: 86px; --boot-thickness: 6px; --boot-size: .38; --boot-chevron: #ffffff99 }
       html[data-start="folio"] #boot-shell svg { --boot-chevron: #b24420 }
@@ -59,7 +61,7 @@
         let settings
         try { settings = JSON.parse(localStorage.getItem('settings')) } catch {}
         const appearance = settings?.appearance
-        const editions = ['horizon', 'folio', 'signal', 'classic']
+        const editions = ['horizon', 'folio', 'signal', 'halo', 'classic']
         const requested = new URLSearchParams(location.search).get('edition')
         const start = [requested, appearance?.edition].find(value => editions.includes(value)) || 'horizon'
         if (start !== 'classic') document.documentElement.dataset.start = start

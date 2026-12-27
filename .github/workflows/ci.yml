@@ -21,4 +21,19 @@ jobs:
 
       - run: npm run build:static
 
+      - name: Test start page interactions
+        env:
+          E2E_CHROMIUM: /usr/bin/google-chrome
+        run: |
+          node scripts/e2e/run.mjs editions
+          node scripts/e2e/run.mjs halo
+
+      - name: Save portable start page
+        uses: actions/upload-artifact@v4
+        with:
+          name: chevron-portable
+          path: dist/index.html
+          if-no-files-found: error
+          retention-days: 14
+
       - run: npm run build:hosted

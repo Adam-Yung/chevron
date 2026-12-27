@@ -54,7 +54,10 @@ function routeSuggestionKeys(state, k, ctx) {
 
 function routeSearchControl(state, k, ctx) {
   if (k.key === 'Escape') return intent('escape')
-  if (k.key === 'Enter') return state.query.trim() ? intent('submit', { newTab: newTab(k) }) : intent('none')
+  if (k.key === 'Enter') {
+    if (state.query.trim()) return intent('submit', { newTab: newTab(k) })
+    return ctx.inHaloQuery && !state.haloPanel ? intent('openHalo') : intent('none')
+  }
   return routeSuggestionKeys(state, k, ctx)
 }
 

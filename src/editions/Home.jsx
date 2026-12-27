@@ -8,12 +8,13 @@ import { OpenSiteContext } from './Pins'
 import { EDITIONS } from './edition'
 import Command from './Command'
 import './home.css'
+import Halo from './halo/Halo'
 import Horizon from './horizon/Horizon'
 import SiteBrowser from './SiteBrowser'
 import Signal from './signal/Signal'
 import Folio from './folio/Folio'
 
-const layouts = { horizon: Horizon, signal: Signal, folio: Folio }
+const layouts = { halo: Halo, horizon: Horizon, signal: Signal, folio: Folio }
 const Weather = lazy(() => import('../features/weather/Weather'))
 
 function Brand() {
@@ -49,14 +50,16 @@ export default function Home({ edition, view, onOpen }) {
   const showWeather = settings.weather?.apiKey && settings.weather?.lat
   const weather = showWeather ? <Suspense fallback={null}><Weather compact /></Suspense> : null
   const Layout = layouts[edition] ?? Horizon
+  const integrated = Layout === Halo
+  const browser = <SiteBrowser view={view} onOpen={onOpen} />
   useLayoutEffect(() => { dismissBootShell() }, [])
   return (
     <OpenSiteContext.Provider value={onOpen}>
-      <div className="home-shell" inert={view === 'macros' ? '' : undefined}>
+      <div className="home-shell" inert={view === 'macros' && !integrated ? '' : undefined}>
         <Layout view={view} controls={<Controls edition={edition} />} brand={<Brand />} weather={weather}
-          sites={<SitesButton view={view} />} search={<Command />} />
+          sites={<SitesButton view={view} />} search={<Command />} browser={integrated ? browser : null} />
       </div>
-      <SiteBrowser view={view} onOpen={onOpen} />
+      {!integrated && browser}
     </OpenSiteContext.Provider>
   )
 }

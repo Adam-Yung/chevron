@@ -8,6 +8,14 @@ const key = (k, extra = {}) => ({ type: 'keydown', key: k, code: '', ...extra })
 const route = (s, k, c) => routeKey(s, k, c ?? ctx())
 
 describe('routeKey: search', () => {
+  it('opens Halo on Enter only in its collapsed field', () => {
+    const halo = ctx({ inHaloQuery: true })
+    expect(route(state(), key('Enter'), halo).intent).toBe('openHalo')
+    expect(route(state(ui.haloOpened()), key('Enter'), halo).intent).toBe('none')
+    expect(route(state(ui.typed('git')), key('Enter'), halo).intent).toBe('submit')
+    expect(route(state(), key('Enter')).intent).toBe('none')
+  })
+
   const searching = state(ui.typed('cats'))
 
   it('Enter submits in this tab, Alt/Cmd+Enter in a new tab', () => {
