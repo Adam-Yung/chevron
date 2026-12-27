@@ -12,7 +12,9 @@ import thunderstormsSvg from '@meteocons/svg/fill/thunderstorms.svg?raw'
 import snowSvg from '@meteocons/svg/fill/snow.svg?raw'
 import fogSvg from '@meteocons/svg/fill/fog.svg?raw'
 
-import { useId, useMemo } from 'react'
+import { useContext, useId, useLayoutEffect, useMemo, useRef } from 'react'
+import { SettingsContext } from '../../settings/SettingsProvider'
+import useReducedMotion from '../stage/useReducedMotion'
 
 const CODE_TO_SVG = {
   '01d': clearDaySvg,
@@ -49,10 +51,21 @@ export function WeatherIcon({ code, size = 32 }) {
 
   const html = useMemo(() => svgRaw ? uniquifySvg(svgRaw, uid) : null, [svgRaw, uid])
 
+  // CSS does not stop SMIL animations inside the bundled SVG.
+  const ref = useRef(null)
+  const speed = useContext(SettingsContext)?.general?.animationSpeed
+  const paused = useReducedMotion() || speed === 0
+  useLayoutEffect(() => {
+    const svg = ref.current?.querySelector('svg')
+    if (paused) svg?.pauseAnimations?.()
+    else svg?.unpauseAnimations?.()
+  }, [html, paused])
+
   if (!html) return null
 
   return (
     <span
+      ref={ref}
       aria-hidden="true"
       style={{ display: 'inline-flex', width: size, height: size }}
       dangerouslySetInnerHTML={{ __html: html }}

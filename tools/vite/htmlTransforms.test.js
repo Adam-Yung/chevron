@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { stripModuleMarkersFromHtml, moveAppScriptToBodyEnd, prepareStaticHtml, inlineFonts, inlineFontCss, moveAppStylesheetsAfterShell } from './htmlTransforms.js'
+import { embedStaticFiles, stripModuleMarkersFromHtml, moveAppScriptToBodyEnd, prepareStaticHtml, inlineFonts, inlineFontCss, moveAppStylesheetsAfterShell } from './htmlTransforms.js'
 
 describe('stripModuleMarkersFromHtml', () => {
   it('drops crossorigin from <script> tags (file:// / IIFE compat)', () => {
@@ -143,5 +143,21 @@ describe('moveAppStylesheetsAfterShell', () => {
     expect(moveAppStylesheetsAfterShell(noConfig)).toBe(noConfig)
     const noCss = page.replace(/<link rel="stylesheet"[^>]*>/, '')
     expect(moveAppStylesheetsAfterShell(noCss)).toBe(noCss)
+  })
+})
+
+describe('embedStaticFiles', () => {
+  it('keeps the config and icons before the app with no companion scripts required', () => {
+    const page = '<script src="config.js?v=1"></script><script src="icons.js"></script><script>start()</script>'
+    const result = embedStaticFiles(page, {
+      'config.js': 'window.CONFIG = { template: "q={$}&$&" }',
+      'icons.js': 'window.ICONS = { test: "</script>" }',
+      'favicon.svg': '<svg/>'
+    })
+    expect(result).not.toContain(' src=')
+    expect(result).toContain('q={$}&$&')
+    expect(result).toContain('<\\/script>')
+    expect(result.indexOf('window.CONFIG')).toBeLessThan(result.indexOf('window.ICONS'))
+    expect(result.indexOf('window.ICONS')).toBeLessThan(result.indexOf('start()'))
   })
 })

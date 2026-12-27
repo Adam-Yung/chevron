@@ -1,32 +1,19 @@
 # Chevron
 
-<p align="center">
-  <img width="80%" src="https://i.imgur.com/Wa7HcuW.png">
-</p>
+A browser start page for people who use the keyboard. Open a site, search the web or copy a calculation from one field. Choose the weather chip for a forecast.
 
-<p align="center">
-  <strong>Your browser's blank tab is wasted space. Chevron turns it into a command center.</strong><br/>
-  Search, calculate, convert currencies, launch bookmarks, ask AI — all from a single animated interface that works offline.
-</p>
+## Choose a start page
 
-<p align="center">
-  <a href="https://adam-yung.github.io/chevron/">Try the Live Demo</a> &nbsp;·&nbsp;
-  <a href="https://github.com/Adam-Yung/chevron/releases/latest">Download</a> &nbsp;·&nbsp;
-  <a href="#get-started">Get Started</a>
-</p>
+| [Horizon](src/editions/horizon-preview.webp) | [Folio](src/editions/folio-preview.webp) | [Signal](src/editions/signal-preview.webp) |
+|---|---|---|
+| ![A twilight lake behind the clock](src/editions/horizon-preview.webp) | ![A landscape print and a directory on cream paper](src/editions/folio-preview.webp) | ![An orange dot matrix clock and waveform](src/editions/signal-preview.webp) |
+| Cycle through three landscapes or hide the controls for a quiet clock. Typing brings search back. | Pick a print ink and browse a directory of your sites. The greeting changes with the time of day. | Switch between three interactive waveforms, launch sites from raised keys and start a 25-minute focus session. |
 
----
+Choose the current page name in the top right to switch. Your query, sites, history and engine follow you. **Settings → Appearance → Start page** also offers the original Sleeve Patch layout.
 
-## Why Chevron?
+To try this branch, run `npm ci` and `npm run dev`. Append `?edition=horizon`, `?edition=folio` or `?edition=signal` to the address to start on a particular page. A link takes precedence over the saved choice. Without a saved choice, Chevron opens Horizon.
 
-Every time you open a new tab, you get a blank page or a cluttered browser default. Chevron replaces that dead space with a fast, beautiful launcher that keeps your hands on the keyboard and your focus on what matters.
-
-- **Instant** — loads from a single HTML file, no server required, works offline
-- **Private** — all data stays in your browser's local storage, no accounts, no telemetry
-- **Portable** — runs anywhere: desktop browsers, Android tablets via Termux, Raspberry Pi kiosks, self-hosted servers
-- **Customizable** — 6 theme presets, full color control, editable macros, configurable search engines
-
----
+Build with `npm run build` and copy **only** `dist/index.html` for a portable version. Artwork, fonts, site icons and default configuration are included. See [Get Started](#get-started) for other ways to run Chevron. The [published demo](https://adam-yung.github.io/chevron/) tracks `master`.
 
 ## What You Can Do
 
@@ -34,7 +21,7 @@ Every time you open a new tab, you get a blank page or a cluttered browser defau
 Start typing and Chevron shows suggestions from Google autocomplete and your personal history. Press Enter to search. That's it — no clicking, no menus.
 
 ### Launch anything with macros
-Set up short triggers for your most-visited sites. Type `gh` and press Enter to go straight to GitHub. Type `so?how to center a div` to search Stack Overflow directly. Macros are fully customizable with colors, icons, and keyboard shortcuts.
+Set up short triggers for your most-visited sites. Type `git` and press Enter to go straight to GitHub. Type `so?how to center a div` to search Stack Overflow directly. Macros are fully customizable with colors, icons, and keyboard shortcuts.
 
 ### Get instant answers
 No need to open a calculator app or Google a conversion:
@@ -52,17 +39,16 @@ Type a web address (`github.com/you`, `localhost:3000`) and Enter goes straight 
 new tab.
 
 ### Ask AI inline
-Double-tap Space to stream an answer from ChatGPT, Ollama, LM Studio, or any OpenAI-compatible endpoint. The response appears right above the search bar — no context switching.
+Double-tap Space to stream an answer from ChatGPT, Ollama, LM Studio, or any OpenAI-compatible endpoint. The response appears beside your query. Press Esc to return to suggestions.
 
 ### See the weather at a glance
 A minimal weather chip shows current conditions. Click it for a 5-day forecast. Powered by OpenWeatherMap (free tier).
 
 ### Browse your macros visually
-Your pinned sites sit in a dock at the bottom of the start screen. Tap Shift (or right-click, or scroll up) to open the full card
-grid with the clock: type to filter, arrows and Enter to open, or Shift plus a card's letter to jump directly.
+Choose **All sites**, tap Shift, right-click or scroll up to open the grid. Type to filter, move with the arrows and press Enter to open a site. Shift plus a card’s letter opens it directly. Star and reorder entries in **Settings → Macros** to change which sites appear first.
 
 ### Stay in control
-Press `?` to see every keyboard shortcut. Open Settings to configure everything from search engines to animation behavior. Export your config as JSON and carry it between machines.
+Press `?` to see every keyboard shortcut. Open Settings to configure everything from search engines to animation behavior. Export your macros, commands and engines as JSON to carry them between machines.
 
 ---
 
@@ -144,7 +130,7 @@ Host your own instance for free on GitHub — accessible from anywhere with an i
 2. Go to **Settings → Pages → Source: GitHub Actions**
 3. Push to `master`; the **Deploy Pages** workflow publishes `https://<you>.github.io/chevron/`
 
-**Best for:** Access from multiple machines without running a server. Depends on your internet connection, so not ideal as a primary daily driver.
+**Best for:** Access from multiple machines without running a server. The service worker caches the hosted build for repeat visits.
 
 ---
 
@@ -154,11 +140,11 @@ Host your own instance for free on GitHub — accessible from anywhere with an i
 |---|---|---|---|---|
 | Local file | Yes | No* | No | 1 minute |
 | Local HTTP server | Yes | Yes | No | 2 minutes |
-| Termux (Android) | Yes | Yes | No | 5 minutes |
+| Termux (Android) | Yes | No | No | 5 minutes |
 | Self-hosted LAN | Yes | Yes | Yes | 10 minutes |
-| GitHub Pages | No | Yes | Yes | 3 minutes |
+| GitHub Pages | After first load | Yes | Yes | 3 minutes |
 
-*Chromium doesn't focus page content for `file://` URLs by default.
+*The browser can reserve focus for its address bar on a new tab. Chevron skips autofocus on touch screens so the on-screen keyboard stays closed.
 
 ---
 
@@ -167,8 +153,7 @@ Host your own instance for free on GitHub — accessible from anywhere with an i
 ### Settings panel
 Click the gear icon (top-right) to configure:
 - **General** — search engine, language, history on/off
-- **Appearance** — theme presets (midnight, forest, burgundy, slate, dune, noir) or full custom colors. The default look is a
-  sewn sleeve patch; the earlier glass look is the `stable` git tag
+- **Appearance** — start page, pinned sites and gestures. Sleeve Patch also offers theme presets and custom colors.
 - **Query** — font sizes, suggestion limits, AI provider setup
 - **Weather** — API key, location, units
 
@@ -200,7 +185,7 @@ The script looks for a vector icon (Simple Icons, then the site's own favicon.sv
   mysite: '<svg xmlns="http://www.w3.org/2000/svg" ...>...</svg>',
 ```
 
-Export your config to carry it between machines. Import any compatible JSON file to restore.
+Import a compatible JSON file to restore your macros, commands and engines. Your page choice, scenes, ink, waveform and focus timer stay in this browser.
 
 ### AI setup
 
@@ -249,7 +234,7 @@ Two build profiles:
 
 | Command | Output | Use case |
 |---|---|---|
-| `npm run build` | Single `index.html` (~1 MB, everything inlined) | Local file, release zip, Termux |
+| `npm run build` | Single `index.html` (~1.9 MB, everything inlined) | Local file, release zip, Termux |
 | `npm run build:hosted` | Multi-file with cache-friendly hashes | HTTP servers, GitHub Pages |
 
 ---

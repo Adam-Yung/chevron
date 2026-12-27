@@ -9,7 +9,9 @@ import InteractiveBackground from '../features/search/InteractiveBackground'
 import classes from './LaunchOverlay.module.css'
 
 function originRect(macroName) {
-  const el = macroName && document.querySelector(`[data-macro="${CSS.escape(macroName)}"]`)
+  const el = macroName
+    ? document.querySelector(`.app [data-macro="${CSS.escape(macroName)}"]:not([inert] *)`)
+    : document.querySelector('.command-submit')
   const rect = el?.getBoundingClientRect()
   if (rect?.width) return rect
   const side = Math.min(window.innerWidth, window.innerHeight) * 0.5
@@ -66,16 +68,23 @@ export default function LaunchOverlay() {
   if (!leaving || !frame) return null
   const macro = launchedMacro(leaving.macro, fromSearch, destination, macros)
   const look = macro ?? destination ?? {}
-  const t = Math.max(0, Number(settings.general.animationSpeed) || 0)
+  const classic = settings.appearance.edition === 'classic'
+  return <LaunchDisc macro={macro} look={look} frame={frame} classic={classic}
+    fromSearch={fromSearch} speed={settings.general.animationSpeed} />
+}
+
+function LaunchDisc({ macro, look, frame, classic, fromSearch, speed }) {
+  const t = Math.max(0, Number(speed) || 0)
   return (
     <div className={classes.overlay} aria-hidden='true' data-launch style={{ '--t': t + 'ms' }}>
       <div className={`felt ${classes.disc}`} style={{ '--felt': feltColor(look.bgColor), clipPath: frame.grown ? frame.covering : frame.start }}>
-        {fromSearch && (
+        {classic && fromSearch && (
           <InteractiveBackground width={window.innerWidth} height={window.innerHeight} color='var(--felt-mixed)'
-            textColor='var(--thread)' marqueeText={destination?.marquee ?? ''} />
+            textColor='var(--thread)' marqueeText={macro?.name ?? look.marquee ?? ''} />
         )}
       </div>
-      {macro && <Badge macro={macro} named={fromSearch} />}
+      {macro && <Badge macro={macro} named={!classic || fromSearch} />}
+      {!classic && !macro && <div className={classes.badge}><div className={classes.name}>{look.marquee}</div></div>}
     </div>
   )
 }

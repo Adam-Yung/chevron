@@ -1,11 +1,12 @@
 # src/state/ui.js
 
-The only UI state and the only way to change it (decision: `docs/decisions/architecture.md`). Invariants, enforced after every action:
-- view `search` if and only if the query is non-empty; `idle` otherwise unless the sites menu is open;
-- outside `macros` the filter, hints and menu cursor are empty;
-- an empty query has no selection and no AI prompt;
-- `leaving` never blocks anything; typing, Escape, toggling the menu and opening an overlay cancel it;
-- Escape always makes progress: overlay, then AI panel, then menu filter, then menu, then query (tested from every state).
-`reset` keeps the current notice and bumps `epoch`.
+The shared UI reducer and action creators described in `docs/decisions/architecture.md`. Each action preserves these rules.
 
-Reviewed: 2b95c133
+- A query with visible text activates search. Idle accepts a blank query. The sites menu opens from idle and clears its filter, hints and cursor on exit.
+- Filtering resets the cursor. Keyboard moves wrap within the filtered list. `menuPageChanged` records the first index of a new page only while sites are open.
+- Clock-only mode requires idle with no overlay. Typing a query, opening sites or showing an overlay exits it.
+- Blank queries have no selection or AI prompt. Asking AI clears the selected suggestion and stores the trimmed query. Opening Settings or the edition picker clears the AI prompt while preserving the query.
+- Escape dismisses the overlay first, then the AI prompt, the menu filter, the menu, the query or clock-only mode as applicable. Overlays include Settings, keyboard shortcuts, editions and engines.
+- Typing, Escape, a menu toggle or opening an overlay cancels pending launch feedback. A full reset preserves the notice and increments `epoch`.
+
+Reviewed: b64bd9dc

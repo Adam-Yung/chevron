@@ -55,9 +55,9 @@ const waitGone = (page, selector) => page.waitForSelector(selector, { state: 'de
 const focusedRole = page => page.evaluate(() => document.activeElement?.getAttribute('role'))
 const noHorizontalScroll = page => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
 
-// The clock row, and with it the chip, lives in the sites menu layer, which is inert until the menu is open.
+// Weather is alongside the start page clock. Sleeve Patch keeps it in the sites menu.
 async function openWeatherModal(own) {
-  if (await own.view() !== 'macros') {
+  if (!await own.page.$('[data-edition]') && await own.view() !== 'macros') {
     await own.page.keyboard.press('Shift')
     await own.waitView('macros')
   }
@@ -147,6 +147,21 @@ export default {
     await own.close()
   },
 
+  async 'weather: a hidden chip cannot steal focus on short screens'(app) {
+    const { own } = await withWeather(app, 'ok', { viewport: { width: 390, height: 568 } })
+    try {
+      const chip = own.page.locator('.h-date button[aria-label*="weather details"]')
+      await chip.waitFor({ state: 'visible', timeout: 2500 })
+      await own.page.keyboard.type('coffee')
+      await chip.waitFor({ state: 'hidden', timeout: 1200 })
+      assert(!await chip.evaluate(el => { el.focus(); return el === document.activeElement }), 'out of the tab order')
+      await own.page.keyboard.press('Escape')
+      await chip.waitFor({ state: 'visible', timeout: 1200 })
+    } finally {
+      await own.close()
+    }
+  },
+
   async 'weather: modal shows forecast, closes with Esc, X and backdrop, leaves nothing behind'(app) {
     const { own } = await withWeather(app)
     const { page } = own
@@ -164,7 +179,7 @@ export default {
   },
 
   async 'weather: opening the modal does not move the search field'(app) {
-    const { own } = await withWeather(app)
+    const { own } = await withWeather(app, 'ok', { path: '?edition=classic' })
     const { page } = own
     await page.waitForSelector('button[aria-label*="weather details"]', { state: 'attached' })
     await page.keyboard.press('Shift')
@@ -287,6 +302,20 @@ export default {
     })
   },
 
+  async 'ai: changing start page never replays a prompt'(app) {
+    await withServer(app, aiSettings, async (own, server) => {
+      const { page } = own
+      await ask(own, 'tell me')
+      await page.waitForFunction(() => /gamma/.test(document.querySelector('[data-testid="ai-panel"]')?.innerText || ''), null, { timeout: 4000 })
+      await page.click('.edition-switch')
+      await page.locator('.switcher-list button').filter({ hasText: 'Folio' }).click()
+      await page.waitForSelector('.folio .command-actions', { timeout: 2000 })
+      assertEqual((await own.query()).trim(), 'tell me', 'query preserved')
+      assertEqual(server.log.requests.length, 1, 'only one explicit ask')
+      own.checkErrors()
+    })
+  },
+
   async 'ai: HTTP 401 shows a readable message'(app) {
     await withServer(app, aiSettings, async own => {
       await ask(own, 'unauthorized please')
@@ -350,7 +379,7 @@ export default {
     const context = await app.context.browser().newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
     await context.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort())
     const page = await context.newPage()
-    await page.goto(app.baseUrl)
+    await page.goto(app.baseUrl + '?edition=classic')
     await page.waitForSelector('textarea[role="combobox"]')
     await page.waitForSelector(HINTS, { timeout: 2000 })
     await page.keyboard.type('x')

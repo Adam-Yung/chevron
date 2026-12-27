@@ -8,7 +8,7 @@ const IGNORED_PARAMS = [/^utm_/, /^fbclid$/, /^v$/]
 // `base` is the deploy base path: '/chevron/' on GitHub Pages, '' for relative builds.
 export function workboxOptions(base) {
   return {
-    globPatterns: ['**/*.{html,js,css,svg,png,ico,woff,woff2,json}'],
+    globPatterns: ['**/*.{html,js,css,svg,png,webp,ico,woff,woff2,json}'],
     cleanupOutdatedCaches: true,
     ignoreURLParametersMatching: IGNORED_PARAMS,
     navigateFallback: `${base}index.html`

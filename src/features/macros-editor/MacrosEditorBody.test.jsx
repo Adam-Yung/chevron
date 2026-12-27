@@ -55,6 +55,35 @@ afterEach(() => {
 })
 
 describe('macros tab', () => {
+  it('filters by trigger and pins a renamed match at the front without disturbing other records', () => {
+    render(<MacrosEditorBody />)
+    type('Filter macros', 'B')
+    expect(names()).toEqual(['Two'])
+    click('Pin Two')
+    click(/^Two/)
+    type('Name', 'Selected')
+    expect(openName()).toBe('Selected')
+    click('Move to top')
+    expect(names()).toEqual(['Selected', 'One'])
+    expect(openName()).toBe('Selected')
+    saveNow()
+    expect(stored().macros[0]).toMatchObject({ name: 'Selected', pinned: true, triggers: ['b'] })
+    expect(stored().macros[1].name).toBe('One')
+  })
+
+  it('keeps an expanded form reachable after an edit no longer matches the filter', () => {
+    render(<MacrosEditorBody />)
+    type('Filter macros', 'two')
+    click(/^Two/)
+    type('Name', 'Renamed')
+    expect(openName()).toBe('Renamed')
+    type('Filter macros', 'missing')
+    expect(screen.getByText('No matching macros.')).toBeTruthy()
+    click('+ Add macro')
+    expect(names()).toEqual(['One', 'Renamed', 'New macro'])
+    expect(openName()).toBe('New macro')
+  })
+
   it('adds a macro open at the end, moves and deletes while keeping the same row open', () => {
     render(<MacrosEditorBody />)
     click('+ Add macro')

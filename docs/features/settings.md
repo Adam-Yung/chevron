@@ -11,21 +11,21 @@ field gets the keyboard back each time. Every change applies at once and is save
 immediately when the page is hidden or closed). There is nothing to confirm or cancel.
 
 The sidebar lists the categories. "Show advanced" reveals fields that are hidden by default (derived theme colours, chevron
-curvature, weather coordinates). "Reset settings" and "Clean history" ask first, clear the stored data and reload.
+curvature, weather coordinates). "Reset settings" and "Clear history" ask first, clear the stored data and reload.
 
 ## Categories
 
 | Category | Holds |
 | --- | --- |
 | General | Default search engine, search history on/off, open results in a new tab, animation speed (ms; 0 turns animation off; default 250), locale, tab title |
-| Appearance | Colour scheme (auto, light, dark), active theme and its colours, show the pinned-sites dock, blur behind suggestions, arrows and weather, swipe and trackpad gestures |
-| Chevron | Stroke thickness and size of the chevron, quick-look marquee and macro labels |
+| Appearance | Start page, pins and gestures. Sleeve Patch also has colour scheme (auto, light, dark), active theme and its colours, blur behind suggestions, arrows and weather |
+| Chevron | Sleeve Patch only. Stroke thickness and size of the chevron, quick-look marquee and macro labels |
 | Query | Search field and suggestion font sizes and limits, caret, Ctrl-forces-search-engine, and the AI block (provider, endpoint, model, key, temperature, language) |
 | Menu | Macro grid rows, columns, gap, pagination dots, arrows, dragging, and the clock (size and format) |
 | Weather | OpenWeatherMap key, city (with a Resolve lookup that fills latitude and longitude), units, forecast days |
 | Macros | The macros, commands and search-engine editor |
 
-Theme colours: each theme has a light and a dark set; the switch beside a theme chooses which set you are editing. Only primary,
+In Sleeve Patch, each theme has a light and a dark set; the switch beside a theme chooses which set you are editing. Only primary,
 secondary and accent are edited, the other colours follow them. A colour change applies when you press the check button, and
 shows a contrast rating. Built-in presets: default, midnight, forest, burgundy, slate, dune, noir. Every preset is sewn the same
 way (canvas, stitching, badges); `default` is the Sleeve Patch colours, navy and gold when dark, khaki and brick when light.
@@ -34,6 +34,8 @@ Number fields take any value in range while typing; an empty or out-of-range ent
 value when you leave it.
 
 ## What is saved
+
+The page choice lives in `appearance.edition`. Scene, ink, waveform and focus timer use separate keys (`chevron.horizon.scene`, `chevron.folio.ink`, `chevron.signal.scope` and `chevron.signal.focus`). They stay local when you export macros.
 
 Settings live in `localStorage` under `settings`; macros, commands and engines under `chevron.config`. Only values that differ
 from the defaults are written, so a default improved in a later version reaches you unless you changed that setting. API keys (AI,

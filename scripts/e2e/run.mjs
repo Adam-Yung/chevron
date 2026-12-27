@@ -50,7 +50,7 @@ async function main() {
     process.exit(1)
   }
   const server = await startStaticServer(dist)
-  const browser = await chromium.launch({ headless: !process.env.E2E_HEADED })
+  const browser = await chromium.launch({ headless: !process.env.E2E_HEADED, executablePath: process.env.E2E_CHROMIUM || undefined })
   const specs = await loadSpecs()
   let failed = 0
   for (const spec of specs) {

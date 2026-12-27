@@ -11,7 +11,7 @@
 - `npm test`: unit tests (Vitest, jsdom), colocated as `*.test.js(x)` next to the code.
 - `node scripts/e2e/run.mjs [filter]`: end-to-end specs in Chromium against `dist/` (build first). `E2E_DIST=<dir>` tests another
   build folder, `E2E_HOSTED_DIST=<dir>` the hosted one for the `hosted-*` specs (default `dist-hosted/`, which `scripts/verify.sh`
-  builds), `E2E_HEADED=1` shows the browser. Every outside request is stubbed; nothing leaves the machine.
+  builds). `E2E_HEADED=1` shows the browser. `E2E_CHROMIUM=/path/to/chromium` selects a system browser. Every outside request is stubbed; nothing leaves the machine.
 - `scripts/verify.sh`: the full gate (tests, lint, structure limits on touched files, both builds, e2e, doc checks, de-slop
   ratchets). Run it through `~/.claude-personal/framework/bin/gate` before committing. It needs `npm ci --prefix scripts/gate/lint`
   once; what the ratchets measure is in `.deslop.json`.

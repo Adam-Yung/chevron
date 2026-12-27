@@ -1,6 +1,7 @@
 # src/features/weather/WeatherIcon.jsx
 
-Inline Meteocons SVGs for OWM icon codes, plus `iconToScene` which picks the modal's backdrop.
+Maps OpenWeatherMap icon codes to bundled Meteocons SVGs and exposes `iconToScene` for the forecast backdrop. Each instance suffixes SVG IDs so gradients and clips resolve locally even when icons repeat across forecasts.
 
-SVG ids are suffixed per instance because the chip, the hero and each forecast card can show the same icon at once and duplicate
-`id`s would make gradients and clip paths resolve to the wrong copy. The SVG strings are bundled (`?raw`), so no icon request exists.
+SVG animations use SMIL. Their native pause and resume methods respect the system motion preference and a zero animation speed.
+
+Reviewed: 9a9a588e

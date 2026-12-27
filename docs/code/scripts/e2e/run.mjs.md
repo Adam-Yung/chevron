@@ -1,11 +1,11 @@
 # scripts/e2e/run.mjs
 
-A deliberately small runner on `playwright-core` instead of `@playwright/test`: one library, no test-runner dependency to install,
-and the specs are plain async functions keyed by name in `scripts/e2e/specs/*.mjs`.
+Runs `scripts/e2e/specs/*.mjs` in Playwright Chromium. Each exported case gets a fresh browser context. A page error fails the case even if its assertions passed. Failures save a screenshot in the static build directory when possible.
 
-- Each spec gets a fresh browser context (`lib/app.mjs`), so localStorage and service-worker state never leak between specs.
-- A spec fails on any uncaught page error even if its assertions pass: stuck states usually start as a swallowed exception.
-- On failure a screenshot lands in `dist/` (ignored) for inspection.
-- It loads the static build because that is the profile most users run (release zip, `file://`, local server). The `hosted-*` specs
-  serve `dist-hosted/` themselves (`E2E_HOSTED_DIST` points elsewhere): the first-paint shell, what boot fetches, the offline reload
-  and the service-worker update path.
+- `node scripts/e2e/run.mjs` runs the full suite. A positional substring selects cases by file or test name, as in `node scripts/e2e/run.mjs editions`.
+- Set `E2E_CHROMIUM` to an installed browser executable to override Playwright’s default. `PLAYWRIGHT_CORE` points to the library. `E2E_HEADED=1` shows the browser.
+- `E2E_DIST` and `E2E_HOSTED_DIST` override the usual `dist/` and `dist-hosted/` builds. Hosted specs start a separate server to exercise the production shell and service worker.
+
+The editions cases check search, filtering, switching, persistence, reduced motion, small screens and standalone HTML without storage or secondary requests. Tests specific to the original chevron, theme picker, gesture hints and launch banner request `?edition=classic`. Weather tests account for both the start-page chip and the Sleeve Patch menu.
+
+Reviewed: 52131fca

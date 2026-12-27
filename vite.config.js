@@ -9,7 +9,7 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, resolve } from 'node:path'
-import { inlineFontCss, inlineFonts, moveAppStylesheetsAfterShell, prepareStaticHtml } from './tools/vite/htmlTransforms.js'
+import { embedStaticFiles, inlineFontCss, inlineFonts, moveAppStylesheetsAfterShell, prepareStaticHtml } from './tools/vite/htmlTransforms.js'
 import { workboxOptions } from './tools/vite/serviceWorker.js'
 
 const root = dirname(fileURLToPath(import.meta.url))
@@ -37,7 +37,9 @@ function staticHtml() {
     enforce: 'post',
     transformIndexHtml(html) {
       const fonts = readFonts()
-      return inlineFonts(prepareStaticHtml(html), fonts.css, fonts.files)
+      const scripts = ['config.js', 'icons.js', 'favicon.svg']
+      const files = Object.fromEntries(scripts.map(file => [file, readFileSync(resolve(root, 'public', file), 'utf8')]))
+      return embedStaticFiles(inlineFonts(prepareStaticHtml(html), fonts.css, fonts.files), files)
     }
   }
 }
@@ -89,6 +91,9 @@ export default defineConfig(({ mode }) => {
   // GitHub Pages serves from /chevron/ and CI sets VITE_BASE; local and file:// builds use relative paths.
   const base = process.env.VITE_BASE || ''
   return {
+    resolve: {
+      alias: hosted ? [] : [{ find: './chevron.worker.js?worker', replacement: './chevron.worker.js?worker&inline' }]
+    },
     plugins: [react(), publicCacheBust(), ...(hosted ? hostedPlugins(base) : [viteSingleFile(), staticHtml()])],
     base,
     preview: { host: '::' },

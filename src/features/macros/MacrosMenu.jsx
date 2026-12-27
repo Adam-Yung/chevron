@@ -2,7 +2,8 @@ import { memo, useContext, useEffect, useMemo, useRef } from 'react'
 import { Splide, SplideSlide } from '@splidejs/react-splide'
 import { Grid } from '@splidejs/splide-extension-grid'
 import { SettingsContext } from '../../settings/SettingsProvider'
-import { useUi } from '../../state/UiStore'
+import { useUiStore, useUi } from '../../state/UiStore'
+import { ui } from '../../state/ui'
 import { usePinnedMacros } from '../../search/useConfig'
 import { GESTURE_MACRO_PAGE } from '../../input/gestureEvents'
 import { createWheelAccumulator } from '../../input/wheelAccumulator'
@@ -62,8 +63,31 @@ function Empty({ filter }) {
   )
 }
 
+function PageCounter({ options, cursor, count, perPage }) {
+  if (!options.arrows || options.pagination) return null
+  const current = Math.floor((cursor ?? 0) / perPage) + 1
+  return <span className="catalog-page">{current} / {Math.ceil(count / perPage)}</span>
+}
+
+function gridOptions(settings, paged, catalog, cols, rows) {
+  const menu = settings.menu
+  return {
+    speed: settings.general?.animationSpeed ?? 250,
+    waitForTransition: false,
+    pagination: paged && (menu.pagination || (catalog && !menu.arrows)),
+    arrows: menu.arrows && paged,
+    // On touch the app's own swipe handling pages the grid; two handlers on one gesture fight.
+    drag: !isTouch && menu.drag && paged,
+    perPage: 1,
+    wheel: false,
+    keyboard: false,
+    grid: { cols, rows, gap: { col: menu.gap + 'px', row: menu.gap + 'px' } }
+  }
+}
+
 /** The sites grid: pinned macros, narrowed by the typed filter, paged by Splide. */
-function MacrosMenu({ active, onOpen }) {
+function MacrosMenu({ active, onOpen, catalog = false }) {
+  const store = useUiStore()
   const settings = useContext(SettingsContext)
   const menu = settings.menu
   const pinned = usePinnedMacros()
@@ -78,35 +102,36 @@ function MacrosMenu({ active, onOpen }) {
   const containerRef = useRef(null)
 
   useEffect(() => {
-    if (cursor !== null) sliderRef.current?.splide?.go(Math.floor(cursor / perPage))
-  }, [cursor, perPage])
+    if (!active && catalog) sliderRef.current?.splide?.go(0)
+    else if (cursor !== null) sliderRef.current?.splide?.go(Math.floor(cursor / perPage))
+  }, [cursor, perPage, active, catalog])
   useWheelPaging(containerRef, sliderRef, active && (settings.appearance.gestures?.enableTrackpad ?? true))
   useGesturePaging(sliderRef, active)
 
-  const options = {
-    pagination: menu.pagination,
-    arrows: menu.arrows && paged,
-    // On touch the app's own swipe handling pages the grid; two handlers on one gesture fight.
-    drag: !isTouch && menu.drag && paged,
-    perPage: 1,
-    wheel: false,
-    keyboard: false,
-    grid: { cols, rows, gap: { col: menu.gap + 'px', row: menu.gap + 'px' } }
+  // A pointer page change must also change the site Enter will launch.
+  const onMove = (_, page) => {
+    // Splide registers this handler on mount, so read the current cursor at event time.
+    const state = store.getState()
+    if (state.view !== 'macros' || Math.floor((state.menuCursor ?? 0) / perPage) === page) return
+    store.dispatch(ui.menuPageChanged(page * perPage))
+    if (catalog) containerRef.current?.closest('[data-macros-top]')?.focus({ preventScroll: true })
   }
+  const options = gridOptions(settings, paged, catalog, cols, rows)
   const shownCursor = cursor ?? (filter ? 0 : null)
 
   return (
     // The container always renders, even around the empty state, so the wheel listener bound to it never ends up on a detached node.
-    <div ref={containerRef} className={classes.container} style={{ '--grid-rows': rows, '--grid-cols': cols }}>
-      {filter && !visible.length ? <Empty filter={filter} /> : <Splide ref={sliderRef} tag='section' aria-label='Sites' extensions={{ Grid }} options={options} key={`${filter}:${cols}x${rows}`}>
+    <div ref={containerRef} data-grid={catalog || undefined} className={classes.container} style={{ '--gap': menu.gap + 'px', '--grid-rows': rows, '--grid-cols': cols }}>
+      {filter && !visible.length ? <Empty filter={filter} /> : <Splide ref={sliderRef} onMove={onMove} tag='section' aria-label='Sites' extensions={{ Grid }} options={options} key={`${filter}:${cols}x${rows}`}>
         {visible.map((macro, i) => (
-          <SplideSlide key={macro.name}>
+          <SplideSlide key={i}>
             <div className={classes['slide-inner']} style={{ '--i': i % perPage }}>
               <Card macro={macro} filter={filter} hint={hints} focused={i === shownCursor} onOpen={onOpen} />
             </div>
           </SplideSlide>
         ))}
       </Splide>}
+      {catalog && <PageCounter options={options} cursor={cursor} count={visible.length} perPage={perPage} />}
     </div>
   )
 }

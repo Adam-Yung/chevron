@@ -4,20 +4,15 @@
 > Serves: `search-and-go`
 > Owns: `src/features/macros/Card.*`, `src/features/macros/Dock.*`, `src/features/macros/MacroIcon.jsx`, `src/features/macros/Macros*`, `src/features/macros/filterMacros.js`, `src/features/macros/useGridShape*`
 
-Pinned macros appear in two places. Each site is a round sewn badge cut from the first colour of its background, with its icon
-stitched in the theme's thread colour; the macro's text colour and gradient are not shown.
+Pinned macros appear on the home screen and in the full sites menu. Horizon uses a dock, Folio a directory and Signal a row of keys. The available space determines how many pins fit. Sleeve Patch shows up to ten sewn badges. Settings → Appearance → Dock hides the home pins while keeping the menu available.
 
-**The dock** sits along the bottom of the idle screen: one click opens a site (Cmd/Ctrl+click or a middle click opens it in a new tab). It holds the first ten
-pinned sites and is hidden while you search or use the menu. Turn it off with Settings, Appearance, `dock`.
-
-**The menu** opens with a quick tap of Shift (not when Shift is used to type a capital), a right-click, scrolling up, the button in
-the bottom-right corner, or swiping up on a touch screen. It shows the clock (and weather when configured) above a grid of sites.
+A click opens a site. Cmd/Ctrl+click or middle click opens it in a new tab. Tap Shift, right-click, scroll up or swipe up to browse all pins. The new pages also have an All sites button and a touch-friendly filter. Sleeve Patch has a corner button and shows the clock above the menu.
 
 In the menu:
 - type to filter by name, trigger or category; the match is highlighted;
 - arrows or Tab move the highlight, Enter opens it (the first match when nothing is highlighted), Alt/Cmd+Enter in a new tab;
 - Shift plus a card's letter opens it directly; the letters are shown when the menu was opened from the keyboard;
-- scroll sideways or swipe to change page;
+- scroll sideways, swipe or use the page controls to change page. Enter follows the visible page.
 - Escape clears the filter, a second Escape (or Shift, scrolling down, swiping down) closes the menu, as do the corner button and a click on empty space.
 
 Grid size, gap, arrows, dots and drag are under Settings, Menu. Which sites are pinned, their icons, colours and keys are edited in

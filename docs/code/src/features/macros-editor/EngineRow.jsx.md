@@ -1,5 +1,5 @@
 # src/features/macros-editor/EngineRow.jsx
 
-One engine with its query-type map. The engine id and each query type are keys and use `KeyField`.
+Edits an engine and its query type map. The engine ID and query type keys use `KeyField`. The shared row header contains the labelled Delete engine action.
 
-Reviewed: 2fef08cc
+Reviewed: 504672b2

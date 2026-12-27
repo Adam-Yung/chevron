@@ -1,0 +1,585 @@
+.signal {
+  --s-page-margin: clamp(24px, 3.25vw, 64px);
+  --s-mono: ui-monospace, 'SFMono-Regular', 'Cascadia Mono', 'Liberation Mono', monospace;
+  --s-ink: #f2efeb;
+  --s-amber: #ff712e;
+  --s-faint: #b4b3b3;
+  --s-gap: clamp(24px, min(4.6vw, 5vh), 56px);
+  --s-readout: clamp(140px, min(18vw, 25dvh), 236px);
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--s-ink);
+  background:
+    radial-gradient(ellipse 70% 90% at 48% 42%, #202122 0%, transparent 96%),
+    #101112;
+  padding: max(26px, env(safe-area-inset-top)) max(var(--s-page-margin), env(safe-area-inset-right))
+           max(26px, env(safe-area-inset-bottom)) max(var(--s-page-margin), env(safe-area-inset-left));
+}
+
+.signal::before {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+  opacity: .036;
+  background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath style='filter:url(%23n)' d='M0 0h120v120H0z'/%3E%3C/svg%3E");
+}
+
+.signal .s-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.signal .home-brand svg {
+  color: var(--s-amber);
+}
+
+.signal .home-controls button,
+.signal .home-controls .edition-switch {
+  border-radius: 9px;
+}
+
+.signal .s-console {
+  width: min(84vw, 1128px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-gap);
+  transition: transform var(--motion) var(--ease);
+}
+
+[data-view=search] .signal .s-console {
+  transform: translateY(clamp(-8vh, 308px - 50dvh, -4vh));
+}
+
+.signal .s-readouts {
+  display: grid;
+  grid-template-columns: 36% minmax(0, 1fr);
+  align-items: center;
+  gap: 6%;
+  height: var(--s-readout);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.signal .s-dial {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(16px, 2vw, 26px);
+  min-width: 0;
+}
+
+.signal .s-digits {
+  color: var(--s-amber);
+  display: flex;
+  align-items: flex-end;
+  gap: 4%;
+  aspect-ratio: 3.82;
+  min-height: 0;
+}
+
+.signal .s-digits svg {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  filter: drop-shadow(0 0 5px #ff5c0733);
+}
+
+.signal .s-lit {
+  animation: s-power var(--motion) var(--ease) both;
+}
+
+@keyframes s-power {
+  from { opacity: .3; }
+  to { opacity: 1; }
+}
+
+.signal .s-period {
+  display: grid;
+  gap: 7px;
+  color: #66686a;
+  font: 600 clamp(11px, 1.05vw, 16px)/1 var(--s-mono);
+}
+
+.signal .s-period [data-lit=true] {
+  color: var(--s-amber);
+}
+
+.signal .s-plain {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 500 clamp(20px, 4vw, 55px)/1.25 var(--s-mono);
+}
+
+.signal .s-dateline {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 26px;
+  text-transform: uppercase;
+  font: 500 clamp(12px, 1.1vw, 16px)/1.4 var(--s-mono);
+  letter-spacing: .075em;
+  color: #cacacb;
+}
+
+.signal .s-plot {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at center, #fff2 0 .8px, transparent 1px) center / 15px 15px,
+    linear-gradient(#ffffff1a, #ffffff1a) center / 100% 1px no-repeat;
+}
+
+.signal .s-plot::before,
+.signal .s-plot::after {
+  content: '+';
+  position: absolute;
+  left: -5px;
+  top: -6px;
+  font: 16px/1 var(--s-mono);
+  color: #777;
+  text-shadow: 0 calc(var(--s-readout) - 4px) #777;
+}
+
+.signal .s-plot::after {
+  left: auto;
+  right: -5px;
+}
+
+.signal .s-plot canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent, #000 13% 87%, transparent);
+  animation: s-trace calc(var(--motion) * 1.5) var(--ease);
+}
+
+@keyframes s-trace {
+  from { transform: scaleY(.2); opacity: .3 }
+}
+
+/* Raised return key and recessed input. */
+.signal .command {
+  --bar-size: 70px;
+  --result-height: clamp(36dvh, 50dvh - 100px, 42dvh);
+}
+
+.signal .command-bar {
+  background: linear-gradient(178deg, #101112, #18191a);
+  border: 1px solid #090a0b;
+  border-radius: 15px;
+  box-shadow: inset 0 3px 7px #0004, 0 1px 1px #ffffff27;
+  padding: 9px 10px 10px 16px;
+}
+
+.signal .engine-list {
+  max-height: min(var(--result-height), 30dvh);
+}
+
+.signal .s-console:not(:has(.pins)) .command {
+  --result-height: 28dvh;
+}
+
+.signal .s-console:not(:has(.pins)) .engine-list {
+  max-height: 24dvh;
+}
+
+[data-view=search] .signal .command-bar {
+  border-color: #ff772f75;
+  box-shadow: inset 0 3px 7px #0004, 0 1px 1px #ffffff27, 0 0 0 3px #ff772f09;
+}
+
+.signal .command-bar .command-submit {
+  color: #28170f;
+  background: linear-gradient(#ff8649, #ff6b23);
+  border-radius: 9px;
+  min-width: 65px;
+  height: 100%;
+  box-shadow: inset 0 1px 1px #ffffff78, 0 3px 0 #c44815, 0 5px 5px #0005;
+  transition: transform calc(var(--motion) * .7) var(--ease), filter var(--motion);
+}
+
+.signal .command-bar .command-submit:hover {
+  filter: brightness(1.12);
+}
+
+.signal .command-bar .command-submit:active {
+  transform: translateY(2px);
+}
+
+.signal .s-legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.signal .s-legend h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font: 600 12px/1 var(--s-mono);
+  letter-spacing: .1em;
+  color: var(--s-faint);
+  text-transform: uppercase;
+}
+
+.signal .s-legend h2::before {
+  content: '';
+  width: 13px;
+  height: 10px;
+  transform: skew(-28deg);
+  margin-left: 3px;
+  background: repeating-linear-gradient(90deg, var(--s-amber) 0 3px, transparent 3px 5px);
+}
+
+.signal .s-bank {
+  transition: opacity var(--motion), transform var(--motion) var(--ease);
+}
+
+.signal .s-bank[inert] {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(12px);
+}
+
+.signal .s-bank:not(:has(.pins)) h2 {
+  visibility: hidden;
+}
+
+.signal .pins {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(10px, 1.2vw, 18px);
+}
+
+.signal .pin {
+  position: relative;
+  min-width: 0;
+  min-height: 82px;
+  height: clamp(82px, min(8.5vw, 14vh), 117px);
+  padding: 16px 4px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: clamp(8px, .8vw, 12px);
+  background: linear-gradient(160deg, #414244, #2e2f31 72%);
+  color: var(--s-ink);
+  border: none;
+  border-radius: 12px;
+  box-shadow: inset 0 1px 1px #ffffff40, inset 0 0 3px #fff1,
+    0 4px 0 #222325, 0 4px 0 1px #08090a, 0 9px 12px #0007;
+  transition: transform var(--motion) var(--ease), color var(--motion), box-shadow var(--motion);
+  animation: s-load var(--motion) var(--ease) calc(var(--i) * var(--motion) * .055) backwards;
+}
+
+@keyframes s-load {
+  from { translate: 0 8px; opacity: .45; }
+}
+
+.signal .pin-art {
+  width: clamp(22px, 2.3vw, 32px);
+  height: clamp(22px, 2.3vw, 32px);
+  transition: transform var(--motion) var(--ease), color var(--motion);
+}
+
+.signal .pin-art svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.signal .pin-key {
+  padding: 0;
+  border: 0;
+  display: block;
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  max-width: 70%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 500 12px/1 var(--s-mono);
+  text-transform: uppercase;
+  color: #c0c0c0;
+}
+
+.signal .pin-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  font-size: clamp(11px, 1vw, 13px);
+  font-weight: 500;
+  color: #d8d8d7;
+  line-height: 1.15;
+}
+
+.signal .pin:hover,
+.signal .pin:focus-visible {
+  transform: translateY(-3px);
+  color: color-mix(in srgb, var(--pin-color) 58%, white);
+  box-shadow: inset 0 1px 1px #ffffff40, inset 0 0 13px #fff1,
+    0 4px 0 #222325, 0 4px 0 1px #08090a, 0 12px 19px #0008;
+}
+
+.signal .pin:hover .pin-art {
+  transform: scale(1.09);
+}
+
+.signal .pin:active {
+  transform: translateY(4px);
+  box-shadow: inset 0 2px 3px #0003, 0 0 0 1px #08090a;
+  transition-duration: calc(var(--motion) * .24);
+}
+
+.signal .s-focus, .signal .s-wave-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.signal footer.s-bar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-width: 40px;
+  height: 40px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  color: #ababac;
+  font: 500 12px/1 var(--s-mono);
+  letter-spacing: .055em;
+  text-transform: uppercase;
+  transition: color var(--motion), background var(--motion);
+}
+
+.signal footer.s-bar button:is(:hover, :focus-visible) {
+  color: var(--s-ink);
+  background: #ffffff09;
+}
+
+.signal footer.s-bar svg {
+  width: 18px;
+  height: 18px;
+}
+
+.signal .s-wave-controls > button:first-child { min-width: 72px }
+
+.signal .s-bar button[data-active=true] svg,
+.signal .s-bar button[data-active=true] span {
+  color: var(--s-amber);
+}
+
+.signal .s-duration {
+  color: #a8a8a9;
+  background: #ffffff0a;
+  border-radius: 4px;
+  padding: 4px 6px;
+}
+
+.signal .s-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.signal .s-vent {
+  position: absolute;
+  width: 79px;
+  height: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: repeating-linear-gradient(90deg, #060707 0 3px, #ffffff12 4px, transparent 5px 8px);
+}
+
+/* Ten segments fill as the session elapses. */
+.signal .s-vent::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(90deg, var(--s-amber) 0 3px, transparent 3px 8px);
+  clip-path: inset(0 var(--remaining) 0 0);
+  transition: clip-path var(--motion) var(--ease);
+}
+
+.signal[data-scrollable] {
+  overflow-y: auto;
+  gap: 14px;
+}
+
+.signal .s-dateline > span {
+  min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.signal .s-dateline button { flex-shrink: 0 }
+.signal .s-dateline > button > :nth-child(3) { display: none }
+
+@media (min-width: 1110px) {
+  .signal .command-input {
+    font-size: clamp(16px, calc(19px * var(--field-scale)), 30px);
+  }
+}
+
+@media (max-width: 1060px) {
+  .signal .s-console { width: min(100%, 920px) }
+  .signal .s-readouts { grid-template-columns: 39% minmax(0, 1fr) }
+}
+
+@media (max-width: 930px) and (min-height: 600px) {
+  .signal .pins { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px }
+  .signal .pin { height: clamp(76px, 10dvh, 116px); min-height: 0; padding-block: 12px 8px }
+  .signal .pin-art { width: 28px; height: 28px }
+  .signal .pin-name { font-size: 13px }
+  .signal .pin-key { top: 9px; right: 9px }
+}
+
+@media (max-width: 600px) {
+  .signal {
+    --s-page-margin: clamp(16px, 5vw, 26px);
+    --s-readout: clamp(70px, 14dvh, 155px);
+    --s-gap: clamp(14px, 3dvh, 28px);
+    padding-block: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-bottom));
+  }
+  .signal .s-readouts {
+    height: auto;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto var(--s-readout);
+    gap: clamp(12px, 2.2dvh, 24px);
+    justify-items: center;
+  }
+  .signal .s-dial {
+    gap: 10px;
+    width: min(95%, 42dvh);
+  }
+  .signal .s-dateline {
+    justify-content: center;
+    text-align: center;
+    font-size: 12px;
+    letter-spacing: .04em;
+    gap: 8px;
+  }
+  .signal .s-digits { align-self: center; width: 86% }
+  .signal .command { --bar-size: 56px; --result-height: 40dvh }
+  .signal .command-bar { padding: 6px 7px 8px 5px; border-radius: 12px }
+  .signal .command-bar .command-submit { min-width: 44px; border-radius: 7px }
+  .signal .pins { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px 10px }
+  .signal .pin {
+    min-height: 0;
+    height: clamp(70px, 10dvh, 105px);
+    border-radius: 10px;
+    gap: 6px;
+  }
+  .signal .pin-art { width: 24px; height: 24px }
+  .signal .pin-key { top: 6px; right: 7px; font-size: 10px }
+  .signal .pin-name {
+    font-size: clamp(10px, 2.45vw, 11px);
+    letter-spacing: -.025em;
+  }
+  .signal .s-legend { margin-bottom: 8px }
+  .signal .sites-btn { padding-inline: 6px }
+  .signal .s-vent { display: none }
+  .signal .s-plot { transition: opacity var(--motion) }
+  [data-view=search] .signal .s-console { transform: translateY(calc(-1 * var(--s-readout))) }
+  [data-view=search] .signal .s-dial { transform: translateY(var(--s-readout)) }
+  .signal .s-dial { transition: transform var(--motion) var(--ease) }
+  [data-view=search] .signal .s-plot { opacity: 0; pointer-events: none }
+}
+
+@media (max-width: 370px) {
+  .signal .pin-name { display: none }
+  .signal .pin { padding: 10px 4px; max-height: 66px }
+  .signal .pin-key { display: none }
+  .signal .command-input::placeholder { font-size: 13px }
+}
+
+@media (max-height: 675px) {
+  .signal {
+    --s-gap: 16px;
+    --s-readout: 99px;
+    padding-block: max(12px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-bottom));
+  }
+  .signal .s-dial { gap: 8px; max-width: 295px }
+  .signal .s-legend { margin-bottom: 5px }
+  .signal .s-vent { height: 9px }
+  .signal .s-dateline { font-size: 12px; letter-spacing: .035em; gap: 9px }
+  .signal .command { --bar-size: 56px; --result-height: 37dvh }
+  .signal .command-bar { padding-block: 6px 8px }
+  .signal .command-bar .command-submit { min-width: 48px }
+}
+
+@media (max-height: 599px) {
+  .signal {
+    --s-readout: 92px;
+    --s-gap: 10px;
+    padding-block: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-bottom));
+  }
+  .signal .s-dial { gap: 4px; max-width: 215px }
+  .signal .s-dateline { font-size: 11px; min-height: 20px; gap: 6px }
+  .signal .pin-name, .signal .pin-key { display: none }
+  .signal .pin { min-height: 0; height: 62px; padding: 0 }
+  .signal .s-legend { margin-bottom: 2px }
+  .signal .s-plot { background-size: 12px 12px, 100% 1px }
+  [data-view=search] .signal .s-console { transform: translateY(-5dvh) }
+}
+
+@media (max-height: 499px) {
+  .signal { --s-readout: 72px }
+  .signal .s-dial { max-width: 175px }
+  .signal .command { --bar-size: 50px; --result-height: 42dvh }
+  .signal .s-legend { margin-bottom: 0 }
+  .signal .s-dateline button { max-height: 24px }
+  .signal .pin { height: 50px }
+  .signal .command-bar { padding-block: 5px 7px }
+  [data-view=search] .signal .s-readouts { visibility: hidden }
+  [data-view=search] .signal .s-console { transform: translateY(-72px) }
+  .signal .engine-list { max-height: 26dvh }
+}
+
+@media (max-width: 600px) and (max-height: 599px) {
+  [data-view=search] .signal .s-console { transform: translateY(calc(-1 * var(--s-readout))) }
+}
+
+@media (min-height: 531px) and (max-height: 675px) and (max-width: 600px) {
+  .signal .s-dial { max-width: 90% }
+  .signal { --s-readout: 90px; --s-gap: 13px }
+  .signal .s-dateline { min-height: 23px }
+}
+
+@media (max-height: 530px) and (max-width: 600px) {
+  .signal .s-readouts {
+    grid-template-columns: 47% minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    height: var(--s-readout);
+  }
+  .signal .s-dial { max-width: 178px; width: 100% }
+  .signal .s-digits { width: 100% }
+  .signal .s-dateline { font-size: 10px; letter-spacing: 0; gap: 1px }
+  .signal .s-period { font-size: 9px }
+  .signal .s-plot { width: 98% }
+  .signal .s-legend { margin-bottom: 4px }
+  .signal .pin { height: 45px }
+  [data-view=search] .signal .s-readouts { visibility: hidden }
+  .signal:has(.engine-list) .s-readouts { visibility: hidden }
+  .signal:has(.engine-list) .s-console { transform: translateY(calc(-1 * var(--s-readout))) }
+  .signal .engine-list { max-height: 42dvh }
+}

@@ -41,3 +41,22 @@
   from { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
   to { opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
+
+:global([data-edition]) .disc {
+  background: color-mix(in srgb, var(--felt, var(--secondary)) 32%, var(--secondary));
+  transition: clip-path calc(var(--motion) * 1.6) var(--ease);
+}
+:global([data-edition]) .badge {
+  color: var(--primary);
+  gap: 2vmin;
+  animation-duration: var(--motion);
+}
+:global([data-edition]) .icon { width: 10vmin; height: auto; aspect-ratio: 1 }
+:global([data-edition]) .name {
+  font-size: clamp(20px, 4vmin, 50px);
+  letter-spacing: -.04em;
+  text-transform: none;
+  max-width: 85vw;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

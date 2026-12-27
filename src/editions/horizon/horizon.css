@@ -1,0 +1,314 @@
+.horizon {
+  --gutter: clamp(22px, 3vw, 68px);
+  --line: rgb(247 250 255 / 26%);
+  --soft: rgb(230 239 255 / 16%);
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  color: white;
+  overflow: hidden;
+  background: linear-gradient(#00174e, #4666bd 60%, #16183b);
+}
+.h-sky, .h-sky::after, .h-sky img, .h-stars { position: absolute; inset: 0; width: 100%; height: 100% }
+.h-sky { z-index: -1; pointer-events: none }
+.h-sky img {
+  object-fit: cover;
+  object-position: center 52%;
+  opacity: 0;
+  transition: opacity calc(var(--motion) * 2) ease;
+}
+.h-sky img[data-visible] { opacity: 1 }
+.h-sky::after {
+  content: '';
+  background: linear-gradient(180deg, rgb(1 10 36 / .32), transparent 26%, transparent 70%, rgb(3 9 32 / .54));
+}
+[data-scene=alps] .h-sky::after {
+  background: linear-gradient(180deg, rgb(0 35 77 / .42), rgb(0 29 67 / .06) 54%, transparent 70%, rgb(4 21 35 / .64));
+}
+.h-stars i, .h-stars b {
+  position: absolute;
+  left: 29%;
+  top: 16%;
+  width: 2px;
+  height: 2px;
+  background: #f4fcff;
+  box-shadow: 0 0 5px 1px #c9edff;
+  border-radius: 100%;
+  animation: twinkle 3.3s ease-in-out infinite alternate;
+}
+.h-stars i:nth-child(2) { left: 47%; top: 6%; animation-delay: -1s }
+.h-stars i:nth-child(3) { left: 69%; top: 21%; animation-delay: -.6s }
+.h-stars i:nth-child(4) { left: 86%; top: 12%; animation-delay: -2s }
+.h-stars i:nth-child(5) { left: 65%; top: 14%; animation-delay: -2.5s }
+.h-stars i:nth-child(6) { left: 36%; top: 26%; animation-delay: -4s }
+.h-stars i:nth-child(7) { left: 17%; top: 19%; animation-delay: -3s }
+.h-stars b {
+  left: 32%; top: 12%;
+  opacity: 0;
+  width: clamp(50px, 8vw, 142px);
+  height: 1px;
+  box-shadow: none;
+  background: linear-gradient(90deg,#fff, transparent);
+  animation: meteor 16s ease-out 2s infinite;
+}
+.h-stars b:last-child { left: 76%; top: 21%; animation-delay: 10s }
+@keyframes twinkle { from { opacity: .15; transform: scale(.55) } to { opacity: .95; transform: scale(1.1) } }
+@keyframes meteor {
+  0% { opacity: 0; transform: rotate(-30deg) translateX(160%) scaleX(.2) }
+  4% { opacity: 1; transform: rotate(-30deg) translateX(0) }
+  12%, 100% { opacity: 0; transform: rotate(-30deg) translateX(-200%) scaleX(.05) }
+}
+
+.h-header, .h-footer {
+  position: absolute;
+  inset-inline: var(--gutter);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: opacity var(--motion), transform var(--motion) var(--ease);
+}
+.h-header { top: max(env(safe-area-inset-top), clamp(18px, 3.5dvh, 40px)) }
+.horizon .home-brand, .horizon .home-controls { text-shadow: 0 1px 8px rgb(0 0 0 / .24) }
+.horizon .edition-switch { background: rgb(15 28 65 / .2); backdrop-filter: blur(16px) }
+.horizon .edition-switch:hover { background: var(--soft) }
+.h-center {
+  --space: clamp(24px, 4.6dvh, 60px);
+  position: absolute;
+  top: 0;
+  --anchor: 46dvh;
+  left: 50%;
+  transform: translate(-50%, calc(var(--anchor) - 50%));
+  width: min(650px, 84vw);
+  transition: transform calc(var(--motion) * 1.4) var(--ease);
+  z-index: 1;
+}
+.h-clock {
+  position: absolute;
+  bottom: calc(100% + var(--space));
+  width: 100%;
+  text-align: center;
+  text-shadow: 0 2px 32px rgb(15 38 100 / .24);
+  transition: transform calc(var(--motion) * 1.6) var(--ease), opacity var(--motion);
+  pointer-events: none;
+}
+.h-clock time {
+  display: block;
+  font-size: calc(clamp(72px, min(15.5dvh, 19vw), 170px) * var(--scale));
+  font-weight: 425;
+  line-height: 1;
+  letter-spacing: -.045em;
+  padding-right: .045em;
+  white-space: pre;
+  overflow: hidden;
+}
+.h-clock time span { display: inline-block; animation: digit-enter calc(var(--motion) * 1.5) var(--ease) }
+.h-reading { position: absolute; clip-path: inset(50%); width: 1px; overflow: hidden }
+@keyframes digit-enter { from { transform: translateY(.2em); opacity: 0 } }
+.h-date {
+  font-size: clamp(16px, 2.2dvh, 23px);
+  font-weight: 470;
+  letter-spacing: -.015em;
+  line-height: 1.5;
+  margin-top: clamp(4px, .9dvh, 12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  pointer-events: auto;
+}
+.horizon .command {
+  --bar-size: clamp(56px, 7.6dvh, 68px);
+  --result-height: 48dvh;
+  transition: opacity var(--motion), transform var(--motion) var(--ease);
+}
+.horizon .command-bar {
+  --muted: #48536b;
+  --soft: rgb(4 15 48 / 7%);
+  --accent: #183d85;
+  --primary: #15223d;
+  --secondary: #fff;
+  color-scheme: light;
+  background: rgb(255 255 255 / 87%);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgb(255 255 255 / .65);
+  border-radius: 42px;
+  box-shadow: 0 4px 8px rgb(15 20 53 / .05), 0 16px 54px rgb(24 22 62 / .15);
+  padding-left: 14px;
+  gap: 18px;
+}
+.horizon .engine-btn { position: relative; padding-right: 16px; border-radius: 32px }
+.horizon .engine-btn::after { content: ''; position: absolute; right: 0; height: 22px; width: 1px; background: #46527638 }
+.horizon .engine-btn svg:first-child { width: 25px; height: 25px }
+.horizon .command-input { color: #15223d }
+.horizon .command-submit, .horizon .command-clear { border-radius: 50% }
+.horizon .engine-list, .horizon .command-results { background: rgb(244 247 255 / .97); backdrop-filter: blur(22px) }
+.horizon .command-results { --line: #23395922; --primary: #15223d; --soft: #182e5410; --accent: #234788; --muted: #48536b }
+.horizon .engine-list { color: #15223d }
+[data-view=search] .horizon .command-bar, .horizon .command-bar:hover {
+  background: rgb(255 255 255 / .97);
+  box-shadow: 0 0 0 4px rgb(255 255 255 / .13), 0 18px 52px rgb(24 22 62 / .18);
+}
+[data-view=search] .h-center { --anchor: 34dvh }
+[data-view=search] .h-clock { transform: translateY(8%) scale(.78) }
+[data-view=search] .horizon .command { --result-height: 53dvh }
+
+.h-dock {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  padding: 10px;
+  left: 50%;
+  bottom: max(env(safe-area-inset-bottom), clamp(26px, 5dvh, 64px));
+  transform: translateX(-50%);
+  background: linear-gradient(170deg, rgb(35 49 81 / .65), rgb(17 21 42 / .65));
+  box-shadow: inset 0 1px rgb(255 255 255 / .08), 0 10px 44px rgb(4 9 27 / .22);
+  border: 1px solid var(--line);
+  border-radius: 26px;
+  backdrop-filter: blur(24px) saturate(1.3);
+  transition: opacity var(--motion), transform calc(var(--motion) * 1.35) var(--ease);
+  --slot: clamp(49px, 4.25vw, 66px);
+}
+.h-dock .pins { display: flex; align-items: center }
+.h-dock .pin, .h-dock .sites-btn {
+  position: relative;
+  display: grid;
+  width: var(--slot);
+  height: var(--slot);
+  place-items: center;
+  border-radius: 17px;
+  padding: 0;
+  transition: background var(--motion), transform var(--motion) var(--press);
+}
+.h-dock .pin-art { transition: transform var(--motion) var(--press) }
+.h-dock .pin-art svg { width: calc(var(--slot) * .47); height: calc(var(--slot) * .47) }
+.h-dock [data-macro=YouTube] svg { width: calc(var(--slot) * .55); height: auto }
+.h-dock .sites-btn svg { width: 25px; height: 25px }
+.h-dock .pins + .sites-btn { margin-left: 18px }
+.h-dock .pins + .sites-btn::before {
+  position: absolute;
+  content: '';
+  left: -10px;
+  width: 1px;
+  height: 54%;
+  background: var(--line);
+}
+.h-dock kbd { display: none }
+.h-dock .pin-name, .h-dock .sites-btn span {
+  position: absolute;
+  bottom: calc(100% + 24px);
+  padding: 6px 11px;
+  border-radius: 10px;
+  color: white;
+  background: rgb(12 20 45 / .92);
+  box-shadow: 0 5px 18px rgb(8 17 35 / .13);
+  max-width: 180px;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(5px);
+  transition: opacity .18s, transform var(--motion) var(--ease);
+}
+.h-dock button:is(:hover,:focus-visible) span:not(.pin-art) { opacity: 1; transform: none }
+.h-dock button:is(:hover,:focus-visible) { background: var(--soft) }
+.h-dock .pin:is(:hover,:focus-visible) .pin-art { transform: translateY(-2px) scale(1.16) }
+.h-dock .pin:active .pin-art { transform: scale(.9) }
+.h-footer {
+  bottom: max(env(safe-area-inset-bottom), clamp(24px, 4dvh, 48px));
+  pointer-events: none;
+}
+.h-wallpaper, .h-wallpaper div, .h-footer button {
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+}
+.h-wallpaper { gap: 10px; transition: opacity var(--motion) }
+.h-footer button {
+  font-size: 14px;
+  font-weight: 500;
+  text-shadow: 0 1px 8px #001033;
+  height: 40px;
+  min-width: 32px;
+  border-radius: 20px;
+  justify-content: center;
+  transition: background var(--motion), transform var(--motion) var(--press);
+}
+.h-wallpaper > button { gap: 10px }
+.h-footer button svg { width: 18px; height: 18px; stroke-width: 1.8; filter: drop-shadow(0 1px 4px rgb(1 12 30 / .24)) }
+.h-footer .h-quiet svg, .h-wallpaper > button svg { width: 22px; height: 22px }
+.h-footer .h-quiet { width: 40px }
+.h-footer button:hover { transform: scale(1.05) }
+.h-footer button:active { transform: scale(.94) }
+.h-footer .h-quiet:hover, .h-wallpaper div button:hover { background: var(--soft) }
+.h-wallpaper span { animation: digit-enter var(--motion) var(--ease) }
+.horizon[data-quiet] .h-header, .horizon[data-quiet] .command {
+  transform: translateY(-10px);
+  opacity: 0;
+  pointer-events: none;
+}
+.horizon[data-quiet] .h-center { --anchor: 58dvh }
+.horizon[data-quiet] .h-dock, [data-view=search] .h-dock {
+  transform: translate(-50%, 20px) scale(.96);
+  opacity: 0;
+  pointer-events: none;
+}
+@media (max-width: 1000px) {
+  .h-dock { bottom: max(94px, 10dvh) }
+  .h-footer { bottom: max(14px, env(safe-area-inset-bottom)) }
+}
+@media (max-width: 700px) {
+  .horizon { --gutter: 18px }
+  .h-center { width: calc(100% - 36px) }
+  .horizon .command-bar { gap: 9px; padding-left: 8px }
+  .horizon .engine-btn { padding-right: 10px }
+  .horizon .engine-btn svg:first-child { width: 22px; height: 22px }
+  .h-clock time { font-size: calc(min(23vw, 14dvh) * var(--scale)) }
+  .h-date { gap: 6px }
+  .h-dock { --slot: min(11.2vw, 52px); padding: 7px; border-radius: 22px }
+  .h-dock .pin:nth-child(n+8) { display: none }
+  .h-dock .pin, .h-dock .sites-btn { border-radius: 13px }
+  .h-dock .pins + .sites-btn { margin-left: 9px }
+  .h-dock .pins + .sites-btn::before { left: -5px }
+  .h-sky .fuji { object-position: 24% center }
+  .h-sky .alps { object-position: 74% center }
+  .h-sky .lofoten { object-position: 18% center }
+}
+@media (max-width: 410px) {
+  .h-dock { --slot: min(12vw, 48px) }
+  .h-dock .pin:nth-child(n+7) { display: none }
+}
+@media (max-height: 670px) {
+  .h-center { --space: 16px; --anchor: 49dvh }
+  .h-clock time { font-size: calc(min(13dvh, 20vw) * var(--scale)) }
+  .horizon .command { --bar-size: 52px; --bar-pad: 5px; --result-height: 40dvh }
+  .h-dock { bottom: 65px; padding: 5px }
+  .h-header { top: 12px }
+  .h-footer { bottom: 10px }
+  [data-view=search] .h-clock { opacity: 0; visibility: hidden; pointer-events: none }
+  [data-view=search] .h-clock .h-date { pointer-events: none }
+  [data-view=search] .h-center { --anchor: 24dvh }
+  [data-view=search] .horizon .command { --result-height: 60dvh }
+}
+@media (max-height: 475px) {
+  .h-center { --anchor: 46dvh }
+  .h-clock { bottom: calc(100% + 6px) }
+  .h-date { font-size: 13px; margin-top: 0 }
+  .horizon .h-dock { bottom: 13px }
+  .h-header { top: 5px }
+  .h-wallpaper div, .h-wallpaper span { display: none }
+  .horizon .command { --bar-size: 46px }
+  [data-view=search] .h-header { opacity: 0; visibility: hidden }
+  [data-view=search] .h-center { --anchor: 14dvh }
+  [data-view=search] .horizon .command { --result-height: 70dvh }
+}
+@media (max-height: 475px) and (max-width: 700px) {
+  .h-footer { bottom: 72px }
+  .h-date { display: none }
+}
+
+[data-view=search] .h-footer, .horizon[data-quiet] .h-wallpaper {
+  opacity: 0;
+  pointer-events: none;
+}
+[data-view=search] .h-footer { transform: translateY(8px) }

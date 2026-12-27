@@ -1,6 +1,7 @@
 import { createContext, useEffect, useRef, useState } from 'react'
 import useColorSchemeDetector from './useColorSchemeDetector'
 import settings from './schema'
+import { requestedEdition } from '../editions/edition'
 import LocalSettings from '../storage/settingsStorage'
 import { getStoredVersion, writeVersion, SETTINGS_VERSION } from './settingsMigration'
 import { resolveSettings, pickChanged } from './resolveSettings'
@@ -12,6 +13,7 @@ function loadSettings() {
   const localSettings = new LocalSettings()
   const { settings: resolved, needsVersionWrite } = resolveSettings(localSettings.object, getStoredVersion(), settings.defaults)
   if (needsVersionWrite) writeVersion(SETTINGS_VERSION)
+  resolved.appearance.edition = requestedEdition(location.search, resolved.appearance.edition)
   return { localSettings, resolved }
 }
 

@@ -135,3 +135,24 @@ describe('routeKey: blank query', () => {
     expect(route(state(ui.typed('  ')), key('Enter'))).toMatchObject({ intent: 'none' })
   })
 })
+
+describe('site filtering and quiet mode', () => {
+  it('lets a focused site filter handle editing and keeps menu navigation', () => {
+    const menu = state(ui.macrosToggled(false))
+    const filter = ctx({ inFilter: true, inQuery: false })
+    for (const k of ['j', 'Backspace', 'ArrowLeft']) expect(route(menu, key(k), filter)).toBeNull()
+    expect(route(menu, key('Enter'), filter).intent).toBe('menuSubmit')
+    expect(route(menu, key('Escape'), filter).intent).toBe('escape')
+  })
+
+  it('keeps the first character while leaving clock-only mode', () => {
+    const quiet = state(ui.clockToggled())
+    expect(route(quiet, key('A'), ctx({ onControl: true }))).toMatchObject({ intent: 'complete', text: 'A' })
+  })
+})
+
+it('does not let hidden suggestions intercept AI panel navigation', () => {
+  const ai = state(ui.typed('g'), ui.selected({ type: 'macro', suggestion: 'gm' }), ui.aiAsked())
+  expect(ai.selection).toBeNull()
+  for (const k of ['Tab', 'ArrowDown', 'ArrowUp']) expect(route(ai, key(k))).toBeNull()
+})

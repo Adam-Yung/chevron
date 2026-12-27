@@ -23,6 +23,8 @@ import useIntents from './useIntents'
 import { IntentsContext } from './IntentsContext'
 import classes from './App.module.css'
 import './global.css'
+import Home from '../editions/Home'
+import EditionPicker from '../editions/EditionPicker'
 
 const Settings = lazy(() => import('../features/settings-panel/Settings'))
 const Cheatsheet = lazy(() => import('../features/cheatsheet/Cheatsheet'))
@@ -41,21 +43,50 @@ function useInput() {
   return intents
 }
 
-function Overlays() {
+function Overlays({ edition }) {
   const overlay = useUi(s => s.overlay)
   const dispatch = useDispatch()
   const close = useCallback(() => dispatch(ui.overlayClosed()), [dispatch])
   return (
     <Suspense fallback={null}>
-      {overlay === 'settings' && <Settings onClose={close} />}
+      {overlay === 'settings' && <Settings edition={edition} onClose={close} />}
+      {overlay === 'editions' && <EditionPicker onClose={close} />}
       {/* Mounted only while open: mounted always, its chunk was fetched at boot, competing with the first paint on slow networks. */}
       {overlay === 'cheatsheet' && <Cheatsheet open onClose={close} />}
     </Suspense>
   )
 }
 
+function useEditionLink(edition) {
+  useEffect(() => {
+    // Keep links to a specific edition in sync after switching in-app, including on file://.
+    const url = new URL(location.href)
+    if (url.searchParams.has('edition') && url.searchParams.get('edition') !== edition) {
+      url.searchParams.set('edition', edition)
+      try { window.history.replaceState(null, '', url) } catch { /* Opaque file origins may disallow rewrites. */ }
+    }
+  }, [edition])
+}
+
+function Classic({ view, openMacro }) {
+  return <>
+    <div className={classes.container}>
+      <Stage view={view} onOpenMacro={openMacro} />
+      <QueryField />
+      <Corners />
+    </div>
+    <Dock onOpenMacro={openMacro} />
+    <GestureHints />
+  </>
+}
+
 export default function App() {
   useDocumentTheme()
+  const { appearance, general } = useContext(SettingsContext)
+  const edition = appearance.edition
+  const classic = edition === 'classic'
+  const speed = Math.max(0, Number(general.animationSpeed) || 0)
+  useEditionLink(edition)
   const { openMacro, perform } = useInput()
   const view = useUi(s => s.view)
   const overlay = useUi(s => s.overlay)
@@ -71,19 +102,16 @@ export default function App() {
 
   return (
     <IntentsContext.Provider value={perform}>
-    <div className={`app ${isTouch ? 'is-touch' : ''}`} data-view={view}>
-      <div className={classes.container}>
-        <Stage view={view} onOpenMacro={openMacro} />
-        <QueryField />
-        <Corners />
+      <div className={`app ${isTouch ? 'is-touch' : ''}`} data-view={view} data-edition={classic ? undefined : edition}
+        style={{ '--motion': speed + 'ms' }} data-still={!speed || undefined}>
+        {classic
+          ? <Classic view={view} openMacro={openMacro} />
+          : <Home view={view} onOpen={openMacro} edition={edition} />}
+        <LaunchOverlay />
+        <Notice />
+        <Overlays edition={edition} />
+        <OfflineIndicator />
       </div>
-      <Dock onOpenMacro={openMacro} />
-      <LaunchOverlay />
-      <Notice />
-      <Overlays />
-      <OfflineIndicator />
-      <GestureHints />
-    </div>
     </IntentsContext.Provider>
   )
 }

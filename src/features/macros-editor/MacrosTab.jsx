@@ -1,4 +1,5 @@
 import { memo, useState } from 'react'
+import { FiSearch } from 'react-icons/fi'
 import classes from './MacrosEditor.module.css'
 import { makeSolid } from './colorHelpers'
 import MacroRow from './MacroRow'
@@ -45,30 +46,51 @@ function addMacro({ macros, onChange, setOpenIdx }) {
   setOpenIdx(macros.length)
 }
 
-// Macros have no stable id and names repeat, so rows are keyed and tracked by index.
+function matches(macro, filter) {
+  return [macro.name, macro.category, macro.url, macro.triggers].some(value => String(value ?? '').toLowerCase().includes(filter))
+}
+
+// IDs are original indices even when filtered. Keep an expanded form visible while its name or trigger is being edited.
 function MacrosTab({ macros, onChange }) {
   const [openIdx, setOpenIdx] = useState(null)
-
+  const [query, setQuery] = useState('')
+  const filter = query.trim().toLowerCase()
+  const indices = macros.map((_, i) => i).filter(i => i === openIdx || matches(macros[i], filter))
   const list = { macros, onChange, setOpenIdx }
+
+  const moveToFront = i => {
+    onChange([macros[i], ...removeAt(macros, i)])
+    setOpenIdx(0)
+    setQuery('')
+  }
 
   return (
     <div>
-      {macros.length === 0 && <div className={classes['empty']}>No macros yet.</div>}
-      {macros.map((macro, i) => (
+      <div className={classes.tools}>
+        <label className={classes.filter}>
+          <FiSearch aria-hidden="true" />
+          <input type="search" aria-label="Filter macros" placeholder="Filter macros" value={query}
+            onChange={e => { setQuery(e.target.value); setOpenIdx(null) }} />
+        </label>
+        <button type="button" className={classes.addBtn} onClick={() => { setQuery(''); addMacro(list) }}>+ Add macro</button>
+      </div>
+      {!indices.length && <div className={classes.empty}>{macros.length ? 'No matching macros.' : 'No macros yet.'}</div>}
+      {indices.map(i => (
         <MacroRow
           key={i}
           index={i}
-          macro={macro}
+          macro={macros[i]}
           isOpen={openIdx === i}
           isFirst={i === 0}
           isLast={i === macros.length - 1}
+          filtered={Boolean(filter)}
           onToggle={() => setOpenIdx(open => (open === i ? null : i))}
           onSetField={(key, value) => onChange(patchAt(macros, i, { [key]: value }))}
           onRemove={() => removeMacro(list, i)}
           onMove={delta => moveMacro(list, i, delta)}
+          onMoveToFront={() => moveToFront(i)}
         />
       ))}
-      <button type="button" className={classes['addBtn']} onClick={() => addMacro(list)}>+ Add macro</button>
     </div>
   )
 }

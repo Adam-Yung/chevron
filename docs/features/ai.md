@@ -4,8 +4,7 @@
 > Serves: `answers`
 > Owns: `src/features/ai/**`, `src/lib/renderMarkdown*`
 
-Double-tap Space in the search field to send the query to an OpenAI-compatible chat endpoint and read the answer, streamed, beside
-the field. Nothing is sent otherwise.
+Double-tap Space in the field or choose Ask AI beneath a query on the new pages. A configured OpenAI-compatible endpoint streams the answer alongside the query.
 
 ## Setup (Settings, Query, AI)
 - `query.AI.enabled`: master switch.
@@ -21,7 +20,7 @@ the field. Nothing is sent otherwise.
 - Failures show a plain message: the server's own text for an HTTP error (for example a 401 for a wrong key), "Could not reach the AI
   endpoint" for network problems, and an error when a stream ends without any answer. Partial text is kept when a stream fails late.
 - A new question cancels the running request first, so answers cannot mix.
-- The panel closes with its X button or Esc. Editing the query also removes it.
+- The panel closes with its X button or Esc. Editing the query, opening Settings or opening the page picker dismisses it. Changing layouts must never repeat the request.
 
 ## Limits
 - Follow-up questions carry no context today: up to 12 earlier messages are kept by the panel, but the panel is removed as soon as

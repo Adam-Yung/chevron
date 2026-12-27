@@ -50,3 +50,15 @@
 }
 .coords { opacity: 0.45; font-size: 0.85em; margin-left: 8px; }
 .note { font-size: 0.8em; opacity: 0.5; margin-top: 6px; }
+.cityField { min-width: 0; }
+:global([data-edition]) .city, :global([data-edition]) .resolve {
+  border-color: var(--line);
+  background: var(--panel-fill);
+  border-radius: var(--control-radius);
+  min-height: 38px;
+  font-size: 14px;
+}
+:global([data-edition]) .city:focus { outline: 2px solid var(--accent); }
+:global([data-edition]) .resolve:not(:disabled) { background: var(--accent); color: var(--secondary); }
+:global([data-edition]) .error { color: var(--panel-danger); }
+:global([data-edition]) .note, :global([data-edition]) .coords { color: var(--muted); opacity: 1; }

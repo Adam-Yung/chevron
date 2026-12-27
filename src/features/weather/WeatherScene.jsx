@@ -1,7 +1,7 @@
 import classes from './WeatherModal.module.css'
 
 const SUN_RAYS = [0, 45, 90, 135, 180, 225, 270, 315]
-const STARS = [[15, 18], [80, 12], [60, 55], [25, 70], [88, 65], [50, 30], [10, 42]]
+const STARS = [[34, 10], [80, 12], [60, 55], [42, 53], [88, 65], [50, 30], [63, 20]]
 
 function Cloud({ dx, dur, op, scale, top, left }) {
   const style = { '--dx': dx, '--dur': dur, '--op': op, '--scale': scale, top, left }
@@ -17,7 +17,8 @@ function Drops({ count, x: [xStep, xWave, xFreq], delay: [dStep, dMod], dur: [ba
   return Array.from({ length: count }, (_, i) => (
     <div key={i} className={classes['raindrop']} style={{
       '--x': `${(i * xStep + Math[xFreq[0]](i * xFreq[1]) * xWave).toFixed(1)}%`,
-      '--delay': `${(i * dStep % dMod).toFixed(2)}s`,
+      '--delay': `${(-i * dStep % dMod).toFixed(2)}s`,
+      '--y': `${(i * 47) % 100}%`,
       '--dur': `${(base + (i % mod) * step).toFixed(digits)}s`,
       '--len': `${lBase + (i % lMod) * lStep}px`
     }} />
@@ -28,7 +29,8 @@ function Snow() {
   return Array.from({ length: 24 }, (_, i) => (
     <div key={i} className={classes['snowflake']} style={{
       '--x': `${(i * 4.2 + Math.sin(i * 2) * 8).toFixed(1)}%`,
-      '--delay': `${(i * 0.18 % 3.5).toFixed(2)}s`,
+      '--delay': `${(-i * 0.18 % 3.5).toFixed(2)}s`,
+      '--y': `${(i * 61) % 100}%`,
       '--dur': `${(2.5 + (i % 5) * 0.4).toFixed(1)}s`,
       '--size': `${3 + (i % 3) * 1.5}px`
     }} />
@@ -40,8 +42,8 @@ const SCENES = {
     <Sun />
     <div className={classes['sun-halo']} />
     {SUN_RAYS.map(deg => <div key={deg} className={classes['sun-ray']} style={{ '--deg': `${deg}deg` }} />)}
-    <Cloud dx="-8%" dur="22s" op="0.18" scale="1" />
-    <Cloud dx="-5%" dur="30s" op="0.12" scale="0.6" />
+    <Cloud dx="-8%" dur="22s" op="0.18" scale="0.7" top="55%" left="75%" />
+    <Cloud dx="-5%" dur="30s" op="0.13" scale="0.5" top="31%" left="46%" />
   </>,
   night: () => <>
     <div className={classes['moon']} />
@@ -85,7 +87,7 @@ const SCENES = {
 export default function WeatherScene({ scene }) {
   const render = SCENES[scene] ?? SCENES.sunny
   return (
-    <div className={`${classes['scene']} ${classes[`scene--${scene}`]}`} aria-hidden="true">
+    <div className={classes.scene} aria-hidden="true">
       {render()}
     </div>
   )

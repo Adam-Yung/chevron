@@ -14,14 +14,14 @@ const APP_CSS = /\/assets\/index\.[^/]+\.css$/
 const WORKER = /\/assets\/chevron\.worker[^/]*\.js$/
 
 // Opens the hosted build with requests matching `pattern` held until the returned release() is called.
-async function openHeld(app, pattern) {
+async function openHeld(app, pattern, path = '') {
   assert(existsSync(join(hostedDist, 'index.html')), `no hosted build at ${hostedDist}; run vite build --mode hosted --outDir dist-hosted`)
   const server = await startStaticServer(hostedDist)
   const page = await app.context.newPage()
   let release
   const held = new Promise(resolve => { release = resolve })
   await page.route(pattern, async route => { await held; await route.continue().catch(() => {}) })
-  page.goto(server.url).catch(() => {})
+  page.goto(server.url + path).catch(() => {})
   await page.waitForSelector('#boot-shell svg')
   return { page, release, close: async () => { release(); await page.close(); server.close() } }
 }
@@ -62,7 +62,7 @@ export default {
 
   async 'the shell leaves once the worker has drawn the chevron'(app) {
     // Hosted draws in the worker and reports `painted`; boot.mjs covers the main-thread painter on file://.
-    const held = await openHeld(app, /^$/)
+    const held = await openHeld(app, /^$/, '?edition=classic')
     try {
       await held.page.waitForSelector('textarea[role="combobox"]')
       assertEqual(await held.page.$('#boot-input'), null, 'boot input after mount')
@@ -75,7 +75,7 @@ export default {
 
   async 'the shell chevron never outlives the idle view'(app) {
     // With the chevron worker held, the canvas cannot draw; leaving idle must still remove the static idle chevron.
-    const held = await openHeld(app, WORKER)
+    const held = await openHeld(app, WORKER, '?edition=classic')
     try {
       await held.page.waitForSelector('textarea[role="combobox"]')
       assert(await held.page.$('#boot-shell'), 'shell should wait for the canvas while idle')

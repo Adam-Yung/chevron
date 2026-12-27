@@ -1,9 +1,9 @@
 # src/search/history.js
 
-Search history with frecency ranking. Entries `{ q, n, t }` (text, uses, last use), newest first, at most `HISTORY_LIMIT`.
-- The entries array is replaced on every change and subscribers are notified, so React reads it as an immutable snapshot.
-- Re-searching moves an entry to the front instead of duplicating it; matching ignores case.
-- The old `[{ id }]` format (MiniSearch era) is migrated on read; the MiniSearch dependency is no longer used here.
-- Another tab's write invalidates the cache through the `storage` event.
-- `createHistory` returns a `HistoryStore`. `snapshot` and `subscribe` are arrow fields because `useSyncExternalStore` calls them unbound;
-  the other methods are called on the store.
+Stores the latest 1,000 distinct queries as `{ q, n, t }` for text, use count and last use. Repeating a query moves it to the front with a case-insensitive match. Suggestions combine prefix, word-prefix and substring ranks with frequency and recency. Legacy entries with an `id` migrate on read.
+
+`createHistory` accepts a storage adapter and clock. Some opaque origins throw even when reading the `localStorage` property. `browserStorage` catches that failure. Reads then start empty and writes keep the in-memory copy if persistence is unavailable.
+
+Each change replaces the entries array and notifies subscribers. The bound `snapshot` and `subscribe` fields work with `useSyncExternalStore`. A storage event from another tab invalidates the cached snapshot.
+
+Reviewed: d7ffedb8

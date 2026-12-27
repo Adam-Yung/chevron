@@ -1,0 +1,265 @@
+@font-face {
+  font-family: Newsreader;
+  font-weight: 400;
+  src: url('./Newsreader.woff2') format('woff2');
+  font-display: swap;
+}
+@font-face {
+  font-family: Newsreader;
+  font-style: italic;
+  font-weight: 400;
+  src: url('./Newsreader-Italic.woff2') format('woff2');
+  font-display: swap;
+}
+
+.folio {
+  --folio-mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
+  width: min(84%, 1160px);
+  container-type: inline-size;
+  --hero-height: min(44vw, 43dvh, 435px);
+  --folio-flow: calc(1.25 * var(--motion)) var(--ease);
+  height: 100%;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+}
+.home-shell:has(.folio)::before, .folio-print::after {
+  background-image: url('data:image/svg+xml,%3Csvg width="128" height="128" xmlns="http://www.w3.org/2000/svg"%3E%3Cfilter id="n"%3E%3CfeTurbulence baseFrequency=".74" numOctaves="3" stitchTiles="stitch"/%3E%3CfeColorMatrix type="saturate" values="0"/%3E%3C/filter%3E%3Cpath filter="url(%23n)" d="M0 0h128v128H0z"/%3E%3C/svg%3E');
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: .085;
+}
+.folio-print::after { opacity: .28; mask-image: linear-gradient(transparent 1%, #000 42%); }
+.folio-header, .folio-index-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.folio-header {
+  padding-block: clamp(20px, 4dvh, 46px) clamp(12px, 2dvh, 23px);
+  border-bottom: 1px solid var(--line);
+}
+.folio .home-brand {
+  font: 600 26px var(--font-display);
+  letter-spacing: -.045em;
+}
+.folio .home-brand span { padding-top: 5px }
+.folio .home-brand svg { color: var(--accent); width: 30px }
+.folio .home-controls .edition-switch { border-radius: 6px }
+.folio-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 3dvh;
+}
+.folio-hero {
+  height: var(--hero-height);
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.folio-intro {
+  position: relative;
+  max-width: 40%;
+}
+.folio-day, .folio-index h2 {
+  font: 500 clamp(12px, 1.08vw, 14px)/1.3 var(--folio-mono);
+  letter-spacing: .085em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.folio-day { display: block; color: var(--accent) }
+.folio-day span + span { display: none }
+.folio-intro h1 {
+  margin: .29em 0 .14em;
+  font: 400 min(8.65vw, 11.9dvh, 116px)/.88 var(--font-display);
+  letter-spacing: -.052em;
+}
+.folio-intro h1 i { display: block; letter-spacing: -.054em }
+.folio-intro h1 span { margin-left: .068em; color: var(--accent) }
+.folio-glance, .folio-time {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.folio-glance { min-height: 34px }
+.folio-time {
+  gap: 9px;
+  font-size: 20px;
+  letter-spacing: -.03em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  min-width: 0;
+}
+.folio-time svg { width: 21px; height: 21px; flex-shrink: 0 }
+.folio-time span { text-overflow: ellipsis; white-space: nowrap; overflow: hidden }
+.folio .command-bar {
+  border-radius: 0;
+  background: var(--surface);
+  border: 1px solid #949186;
+  color: var(--primary);
+}
+.folio-index { margin-top: clamp(18px, 4.1dvh, 43px); min-height: min(28dvh, 240px) }
+.folio-index-header {
+  border-bottom: 1px solid #aaa99d;
+  padding-bottom: 8px;
+  transition: opacity var(--motion);
+}
+.folio-index h2 {
+  display: inline-flex;
+  margin: 0;
+  align-items: center;
+  color: var(--primary);
+  gap: 10px;
+}
+.folio-index h2::before {
+  content: '';
+  width: 10px;
+  height: 14px;
+  background-color: var(--accent);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+}
+.folio-index:not(:has(.pins)) h2 { visibility: hidden }
+.folio-index:not(:has(.pins)) .folio-index-header { border: 0 }
+.folio .sites-btn { margin-right: -10px; padding-inline: 10px; border-radius: 5px }
+.folio .pins {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0 clamp(22px, 3.7vw, 56px);
+}
+.folio .pin {
+  display: flex;
+  align-items: center;
+  gap: clamp(10px, 1vw, 17px);
+  min-width: 0;
+  height: clamp(46px, 6.85dvh, 66px);
+  position: relative;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(15px, 1.26vw, 18px);
+  font-weight: 480;
+  letter-spacing: -.025em;
+  transition: color var(--motion), transform var(--motion) var(--press);
+}
+.folio .pin::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--motion) var(--ease);
+}
+.folio .pin-key {
+  margin-left: auto;
+  text-transform: uppercase;
+  font: 500 12px var(--folio-mono);
+  color: var(--muted);
+  border-radius: 4px;
+  text-align: center;
+  min-width: 24px;
+  padding-block: 3px;
+  max-width: 30%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition: color var(--motion), background-color var(--motion), border-color var(--motion);
+}
+.folio .pin-key:empty { display: none }
+.folio .pin-art, .folio .pin-name { transition: transform var(--motion) var(--ease) }
+.folio .pin-art svg { width: 22px; height: 22px }
+@media (hover: hover) {
+  .folio .pin:hover { color: var(--accent) }
+  .folio .pin:hover::after { transform: scaleX(1) }
+  .folio .pin:hover .pin-art { transform: rotate(-7deg) scale(1.08) }
+  .folio .pin:hover .pin-name { transform: translateX(3px) }
+  .folio .pin:hover .pin-key {
+    color: var(--secondary);
+    background-color: var(--accent);
+    border-color: transparent;
+  }
+}
+.folio .pin:active { transform: scale(.96) }
+[data-view="search"] .folio-index-header { opacity: 0; pointer-events: none }
+
+.folio[data-ink="Vermilion"], .folio .folio-swatch[data-ink="Vermilion"] {
+  --sun: #db512d;
+  --accent: #b24420;
+}
+.folio[data-ink="Indigo"], .folio .folio-swatch[data-ink="Indigo"] {
+  --sun: #53649e;
+  --accent: #374c8f;
+  --tint: hue-rotate(65deg) saturate(1.55);
+}
+.folio[data-ink="Saffron"], .folio .folio-swatch[data-ink="Saffron"] {
+  --sun: #e69e27;
+  --accent: #9c5807;
+  --tint: sepia(.75) saturate(1.6);
+}
+.folio-inks {
+  display: flex;
+  margin-inline: auto 18px;
+  padding-right: 18px;
+  border-right: 1px solid var(--line);
+}
+.folio .folio-swatch {
+  width: 30px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  color: var(--sun);
+  border-radius: 50%;
+}
+.folio-swatch::before {
+  content: '';
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 0 var(--secondary), 0 0 0 0 currentColor;
+  transition: transform var(--motion) var(--press), box-shadow var(--motion) var(--ease);
+}
+.folio-swatch[aria-pressed="true"]::before {
+  box-shadow: 0 0 0 3px var(--secondary), 0 0 0 4px currentColor;
+}
+@media (hover: hover) {
+  .folio-swatch:hover::before { transform: scale(1.15) }
+}
+.folio-swatch:active::before { transform: scale(.82) }
+.folio :is(.home-brand svg, .folio-day, h1 span) { transition: color var(--motion) }
+.folio .command { --result-height: 29dvh }
+.folio .command-submit { border-radius: 3px }
+.folio .command-submit:hover { background: var(--accent) }
+.folio .command:has(.command-results) .command-bar {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 15%, transparent);
+}
+.folio .command, .folio-intro {
+  transition: transform var(--folio-flow), opacity var(--motion);
+}
+.folio-intro { transform-origin: top left }
+[data-view="search"] .folio .command { transform: translateY(calc(-.46 * var(--hero-height))); --result-height: 46dvh }
+[data-view="search"] .folio-intro { transform: translateY(calc(-.09 * var(--hero-height))) scale(.58) }
+[data-view="search"] .folio-print { transform: translateY(calc(-.46 * var(--hero-height))) scale(.59) }
+
+.folio-glance, .folio-day {
+  transform-origin: left center;
+  transition: transform var(--folio-flow);
+}
+@media (min-width: 681px) {
+  [data-view="search"] .folio-glance, [data-view="search"] .folio-day { transform: scale(1.45) }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .folio-intro h1, .folio .pin {
+    animation: folio-letterpress var(--motion) var(--ease) backwards;
+    animation-delay: calc(var(--i, 0) * var(--motion) * .04);
+  }
+  @keyframes folio-letterpress {
+    from { opacity: .15; translate: 0 7px }
+  }
+}

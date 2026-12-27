@@ -17,7 +17,7 @@ function PaneTitle({ children, subtitle }) {
 const WEATHER_SUBTITLE = (
   <>
     Requires a free <a href="https://openweathermap.org/api" target="_blank" rel="noreferrer">OpenWeatherMap</a> API key.
-    Enter your key, type a city, and click Resolve to auto-fill coordinates.
+    Enter your key and city, then choose Resolve to find your location.
   </>
 )
 
@@ -32,7 +32,7 @@ export default function SettingsPane({ tab, hidden, current, onChange }) {
   if (tab === 'macros') {
     return (
       <>
-        <PaneTitle subtitle="Edit macros, commands, and search engines. Saved to localStorage; bundled config is the fallback.">Macros</PaneTitle>
+        <PaneTitle subtitle="Star a site to pin it. Reorder the list to choose which sites appear first.">Macros</PaneTitle>
         <MacrosEditorBody />
       </>
     )

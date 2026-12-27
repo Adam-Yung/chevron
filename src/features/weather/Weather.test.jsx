@@ -16,11 +16,11 @@ const forecast = { list: [entry('2026-11-25T09:00:00', 40), entry('2026-11-26T09
 const place = '1,2,imperial'
 const respond = async url => ({ ok: true, json: async () => (url.includes('/forecast') ? forecast : current) })
 
-function mount(value = settings) {
+function mount(value = settings, compact = false) {
   const root = document.createElement('div')
   root.id = 'root'
   document.body.appendChild(root)
-  return render(<SettingsContext.Provider value={value}><Weather /></SettingsContext.Provider>, { container: root })
+  return render(<SettingsContext.Provider value={value}><Weather compact={compact} /></SettingsContext.Provider>, { container: root })
 }
 
 function openModal(view) {
@@ -44,6 +44,21 @@ describe('Weather row', () => {
   it('shows the cached temperature with no request while the cache is fresh', () => {
     const view = mount()
     expect(view.getByRole('button', { name: '50°F, clear sky. Click for weather details.' }).title).toBe('clear sky — click for forecast')
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('offers the forecast in a compact header without duplicating the clock', () => {
+    const view = mount(settings, true)
+    expect(view.getByRole('button').textContent.replace(/\s/g, '')).toBe('50°FOslo')
+    const dialog = openModal(view)
+    fireEvent.keyDown(dialog, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(view.getByRole('button', { name: 'Close weather' }))
+    expect(fetch).not.toHaveBeenCalled()
+  })
+
+  it('leaves compact headers empty if no conditions are available', () => {
+    const view = mount({ ...settings, weather: {} }, true)
+    expect(view.container.childElementCount).toBe(0)
     expect(fetch).not.toHaveBeenCalled()
   })
 

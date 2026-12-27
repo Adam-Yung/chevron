@@ -14,7 +14,7 @@ Two build profiles from one source tree, and an optional login service that serv
   administrator terminal.
 
 ## Rules that must hold
-- The static build has no module scripts and fetches no local file at boot; `config.js` and `icons.js` come before the bundle.
+- The static build inlines the favicon, `config.js` and `icons.js` before the application bundle. It embeds the worker, fonts and artwork. The hosted service worker precaches WebP assets.
 
 ## Limits
 - No guide or README section mentions the services; the npm scripts are the only entry point.
@@ -22,4 +22,4 @@ Two build profiles from one source tree, and an optional login service that serv
 
 ## How to check it
 `tools/vite/htmlTransforms.test.js`, `tools/vite/serviceWorker.test.js`, `test/installService.test.js`,
-the `hosted-offline` end-to-end spec.
+the `editions` and `hosted-offline` end-to-end specs.

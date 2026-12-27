@@ -1,8 +1,7 @@
 # src/features/settings-panel/Category/Category.jsx
 
-Renders one schema branch. Nested branches collapse; a theme branch gets a light/dark switch that only chooses which scheme's colours
-are edited (it does not change the app's scheme).
+Renders a schema branch with dividers between visible fields. Nested branches expand independently. A hidden branch stays hidden even if it was expanded before the edition changed. Hidden individual colour fields stay mounted because each dependant’s change handler is bound at render.
 
-- Hidden entries are rendered with `display: none` instead of skipped: colour dependants propagate by calling each dependant's own
-  `onChange`, which is bound at render.
-- Dividers go between visible items only.
+The light/dark switch inside a theme branch selects the colour set being edited and leaves the app’s active scheme alone.
+
+Reviewed: d7a5aa97

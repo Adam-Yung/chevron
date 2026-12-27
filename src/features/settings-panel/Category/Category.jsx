@@ -76,7 +76,7 @@ function Category({ path, template, current, hidden, onChange, visibility = true
         onToggleOpen={() => setIsOpened(open => !open)}
         onToggleScheme={() => setScheme(s => (s === 'light' ? 'dark' : 'light'))} />
     )}
-    {isOpened && (
+    {visibility && isOpened && (
       <div className={`${classes['list']} ${nested ? classes['list-nested'] : ''}`}>
         <Items {...{ template, current, path: itemsPath, isThemeColor: isTheme, hidden, onChange }} />
       </div>

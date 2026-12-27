@@ -20,6 +20,12 @@ describe('uiReducer: query and view', () => {
     expect(s.aiPrompt).toBe('')
   })
 
+  it.each(['settings', 'editions'])('opening %s ends the AI request but keeps the original query', overlay => {
+    const next = run(ui.typed('tell me'), ui.aiAsked(), ui.overlayOpened(overlay), ui.overlayClosed())
+    expect(next.aiPrompt).toBe('')
+    expect(next.query).toBe('tell me')
+  })
+
   it('ignores selection outside search', () => {
     expect(run(ui.selected({ suggestion: 'x', type: 'history' })).selection).toBeNull()
   })
@@ -148,5 +154,14 @@ describe('uiReducer: blank input', () => {
     expect(s.query).toBe(' ')
     expect(uiReducer(s, ui.selected({ suggestion: 'x', type: 'history' })).selection).toBeNull()
     expect(run(ui.typed(' a')).view).toBe('search')
+  })
+})
+
+describe('Horizon clock', () => {
+  it('leaves on Escape, typing, a new panel or the sites browser', () => {
+    for (const action of [ui.escaped(), ui.typed('x'), ui.overlayOpened('settings'), ui.macrosToggled(false)]) {
+      expect(run(ui.clockToggled(), action).clockOnly).toBe(false)
+    }
+    expect(run(ui.clockToggled()).clockOnly).toBe(true)
   })
 })

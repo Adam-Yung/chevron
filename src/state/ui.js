@@ -7,6 +7,7 @@ export const initialUiState = Object.freeze({
   /** @type {View} */
   view: 'idle',
   query: '',
+  clockOnly: false,
   /** @type {Selection | null} */
   selection: null,
   macroFilter: '',
@@ -16,7 +17,7 @@ export const initialUiState = Object.freeze({
   // The sites menu shows per-card key hints only when it was opened from the keyboard.
   hints: false,
   aiPrompt: '',
-  /** @type {null | 'settings' | 'cheatsheet'} */
+  /** @type {null | 'settings' | 'cheatsheet' | 'editions' | 'engines'} */
   overlay: null,
   // Ctrl held: the next submit skips macros and uses the search engine.
   forceEngine: false,
@@ -49,6 +50,7 @@ function escape(state) {
   if (state.aiPrompt) return { ...state, aiPrompt: '' }
   if (state.view === 'macros') return state.macroFilter ? { ...state, macroFilter: '' } : { ...state, view: 'idle' }
   if (state.query) return withQuery(state, '')
+  if (state.clockOnly) return { ...state, clockOnly: false }
   return state
 }
 
@@ -68,13 +70,20 @@ const handlers = {
   typed: (s, a) => withQuery(s, a.text.replace(MULTI_SPACE, ' ')),
   selected: (s, a) => (s.view === 'search' ? { ...s, selection: a.selection } : s),
   escaped: s => escape(s),
+  clockToggled: s => ({ ...s, clockOnly: !s.clockOnly }),
   macrosToggled: (s, a) => toggleMacros(s, a.viaKeyboard),
   macrosClosed: s => (s.view === 'macros' ? { ...s, view: 'idle' } : s),
   filterChanged: (s, a) => (s.view === 'macros' ? { ...s, macroFilter: a.text.toLowerCase(), menuCursor: null } : s),
   menuCursorMoved: (s, a) => moveCursor(s, a.delta, a.count),
-  aiAsked: s => (s.query.trim() ? { ...s, aiPrompt: s.query.trim() } : s),
+  menuPageChanged: (s, a) => s.view === 'macros' ? { ...s, menuCursor: a.first } : s,
+  aiAsked: s => (s.query.trim() ? { ...s, selection: null, aiPrompt: s.query.trim() } : s),
   aiClosed: s => ({ ...s, aiPrompt: '' }),
-  overlayOpened: (s, a) => ({ ...s, overlay: a.overlay }),
+  // Both panels can remount the answer or change its provider. Never silently resend a prompt.
+  overlayOpened: (s, a) => ({
+    ...s,
+    overlay: a.overlay,
+    aiPrompt: a.overlay === 'settings' || a.overlay === 'editions' ? '' : s.aiPrompt
+  }),
   overlayClosed: s => ({ ...s, overlay: null }),
   forceEngineChanged: (s, a) => ({ ...s, forceEngine: a.on }),
   leaving: (s, a) => ({ ...s, leaving: { url: a.url, macro: a.macro } }),
@@ -84,13 +93,16 @@ const handlers = {
 }
 
 // Fields that other fields depend on are corrected here, after every action, so no handler can leave a contradiction behind.
+function resetMenu(next) {
+  if (next.view === 'macros' || !(next.macroFilter || next.hints || next.menuCursor !== null)) return next
+  return { ...next, macroFilter: '', hints: false, menuCursor: null }
+}
+
 function enforceInvariants(state) {
-  let next = state
-  if (next.view !== 'macros' && (next.macroFilter || next.hints || next.menuCursor !== null)) {
-    next = { ...next, macroFilter: '', hints: false, menuCursor: null }
-  }
+  let next = resetMenu(state)
   if (next.view === 'search' && !hasText(next.query)) next = { ...next, view: 'idle' }
   if (next.view === 'idle' && hasText(next.query)) next = { ...next, view: 'search' }
+  if (next.clockOnly && (next.view !== 'idle' || next.overlay)) next = { ...next, clockOnly: false }
   if (!hasText(next.query) && (next.selection || next.aiPrompt)) next = { ...next, selection: null, aiPrompt: '' }
   return next
 }
@@ -110,6 +122,7 @@ export function uiReducer(state, action) {
 export const ui = {
   typed: text => ({ type: 'typed', text }),
   selected: selection => ({ type: 'selected', selection }),
+  clockToggled: () => ({ type: 'clockToggled' }),
   escaped: () => ({ type: 'escaped' }),
   macrosToggled: viaKeyboard => ({ type: 'macrosToggled', viaKeyboard }),
   macrosClosed: () => ({ type: 'macrosClosed' }),
@@ -119,6 +132,7 @@ export const ui = {
   overlayOpened: overlay => ({ type: 'overlayOpened', overlay }),
   overlayClosed: () => ({ type: 'overlayClosed' }),
   forceEngineChanged: on => ({ type: 'forceEngineChanged', on }),
+  menuPageChanged: first => ({ type: 'menuPageChanged', first }),
   menuCursorMoved: (delta, count) => ({ type: 'menuCursorMoved', delta, count }),
   leaving: (url, macro) => ({ type: 'leaving', url, macro }),
   noticed: text => ({ type: 'noticed', text }),

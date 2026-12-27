@@ -25,6 +25,7 @@ function routeMenuControl(k) {
 }
 
 function routeMacros(k, ctx) {
+  if (ctx.inFilter && !['Escape', 'Enter', 'ArrowUp', 'ArrowDown', 'Tab'].includes(k.key)) return null
   const control = routeMenuControl(k)
   if (control) return control
   if (k.ctrl || k.meta || k.alt) return null
@@ -44,7 +45,7 @@ function routeTab({ selection, query }, k) {
 }
 
 function routeSuggestionKeys(state, k, ctx) {
-  if (!ctx.hasSuggestions) return null
+  if (state.aiPrompt || !ctx.hasSuggestions) return null
   if (k.key === 'Tab') return routeTab(state, k)
   if (SUGGESTION_MOVES[k.key]) return intent('move', { delta: SUGGESTION_MOVES[k.key] })
   if (k.key === 'Delete' && k.shift) return intent('removeHistory')
@@ -70,13 +71,22 @@ function routeSearch(state, k, ctx) {
   return PRINTABLE.test(k.key) ? intent('focusQuery', { prevent: false }) : null
 }
 
+function startsTyping(k) {
+  return !k.ctrl && !k.meta && !k.alt && PRINTABLE.test(k.key) && k.key !== ' '
+}
+
+function routeView(state, k, ctx) {
+  if (state.overlay) return k.key === 'Escape' ? intent('escape') : null
+  if (state.view === 'macros') return routeMacros(k, ctx)
+  return routeSearch(state, k, ctx)
+}
+
 // The shapes of `state`, `k`, `ctx` and the returned intent (or null) are listed in the doc named at the top.
 export function routeKey(state, k, ctx) {
   if (k.type === 'shiftTap') return routeShiftTap(state, ctx)
   if (ctx.inPanel) return null
   if (k.repeat && (k.key === 'Enter' || k.key === 'Escape')) return null
+  if (state.clockOnly && startsTyping(k)) return k.key === '?' ? intent('openCheatsheet') : intent('complete', { text: k.key })
   if (ctx.onControl && (k.key === 'Enter' || k.key === ' ')) return null
-  if (state.overlay) return k.key === 'Escape' ? intent('escape') : null
-  if (state.view === 'macros') return routeMacros(k, ctx)
-  return routeSearch(state, k, ctx)
+  return routeView(state, k, ctx)
 }

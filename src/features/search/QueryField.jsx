@@ -21,49 +21,66 @@ function useBootHandoff(dispatch) {
     const early = takeBootInput()
     if (early) dispatch(ui.typed(early))
     // On touch screens focusing at load would pop the on-screen keyboard unasked.
+    if (document.activeElement?.closest('[data-keep-focus]')) return
     if (window.matchMedia?.('(pointer: coarse)').matches) return
     field?.focus({ preventScroll: true })
   }, [dispatch])
 }
 
-function AiPanel() {
+export function AiPanel({ className = classes['ai-completion'] }) {
   const prompt = useUi(s => s.aiPrompt)
   const dispatch = useDispatch()
   const close = useCallback(() => dispatch(ui.aiClosed()), [dispatch])
   if (!prompt) return null
   return (
     <Suspense fallback={null}>
-      <AIcompletion query={prompt} className={classes['ai-completion']} onClose={close} />
+      <AIcompletion query={prompt} className={className} onClose={close} />
     </Suspense>
   )
 }
 
-/** The search field: the always-focused target of typing, with the suggestion list and the AI panel around it. */
-function QueryField() {
+export function SearchInput({ className, placeholder = ' ', compact }) {
   const settings = useContext(SettingsContext)
   const query = useUi(s => s.query)
   const selection = useUi(s => s.selection)
-  const leaving = useUi(s => Boolean(s.leaving))
-  const dispatch = useDispatch()
+  const prompt = useUi(s => s.aiPrompt)
   const items = useSuggestionList()
-  const [boxRef, fontSize] = useAdaptiveFontSize(query, settings.query.field.fontSize)
-  const { pick, hover } = usePick()
+  const dispatch = useDispatch()
   useBootHandoff(dispatch)
-
   const activeIndex = selection ? items.findIndex(s => sameSuggestion(s, selection)) : -1
-  const open = Boolean(query) && items.length > 0
+  const open = Boolean(query.trim()) && items.length > 0 && !prompt
+  return (
+    <textarea id={QUERY_FIELD_ID} className={className} value={query} rows={1} placeholder={placeholder} wrap={compact ? 'off' : 'soft'}
+        onChange={e => dispatch(ui.typed(compact ? e.target.value.replace(/[\r\n]+/g, ' ') : e.target.value))}
+        role='combobox' aria-label='Search' aria-autocomplete='list' aria-expanded={open} aria-controls={SUGGESTIONS_LISTBOX_ID}
+        aria-activedescendant={open && activeIndex >= 0 ? suggestionOptionId(activeIndex) : undefined}
+        autoComplete='off' autoCorrect='off' autoCapitalize='off' spellCheck={false}
+        style={{ caretColor: settings.query.field.caret || (compact && query) ? undefined : 'transparent' }} />
+  )
+}
 
+export function SearchList() {
+  const query = useUi(s => s.query)
+  const selection = useUi(s => s.selection)
+  const items = useSuggestionList()
+  const { pick, hover } = usePick()
+  const prompt = useUi(s => s.aiPrompt)
+  if (prompt || !query.trim() || !items.length) return null
+  return <Suggestions items={items} selection={selection} query={query} onPick={pick} onHover={hover} />
+}
+
+/** Classic sizing stays isolated from the fixed-height search bars. */
+function QueryField() {
+  const settings = useContext(SettingsContext)
+  const query = useUi(s => s.query)
+  const leaving = useUi(s => Boolean(s.leaving))
+  const [boxRef, fontSize] = useAdaptiveFontSize(query, settings.query.field.fontSize)
   return (
     <div ref={boxRef} className={classes.container} data-leaving={leaving || undefined}
       style={{ '--font-size': fontSize + 'em', '--font-size-suggestions': settings.query.suggestions.fontSize + 'em' }}>
       <AiPanel />
-      <textarea id={QUERY_FIELD_ID} className={classes.field} value={query} rows={1} placeholder=' '
-        onChange={e => dispatch(ui.typed(e.target.value))}
-        role='combobox' aria-label='Search' aria-autocomplete='list' aria-expanded={open} aria-controls={SUGGESTIONS_LISTBOX_ID}
-        aria-activedescendant={activeIndex >= 0 ? suggestionOptionId(activeIndex) : undefined}
-        autoComplete='off' autoCorrect='off' autoCapitalize='off' spellCheck={false}
-        style={{ caretColor: settings.query.field.caret ? undefined : 'transparent' }} />
-      {open && <Suggestions items={items} selection={selection} query={query} onPick={pick} onHover={hover} />}
+      <SearchInput className={classes.field} />
+      <SearchList />
     </div>
   )
 }

@@ -16,7 +16,7 @@ Grouped by the first objective each page serves (ids in `docs/brief.md`). A part
 |---|---|---|
 | `docs/features/search.md` | built | typing, Enter, suggestions, history, new tab |
 | `docs/features/sites.md` | built | sites menu and dock |
-| `docs/features/shortcuts.md` | partial | keys, mouse, touch, cheatsheet |
+| `docs/features/shortcuts.md` | built | keys, mouse, touch, cheatsheet |
 
 ## `answers`
 
@@ -49,7 +49,7 @@ Grouped by the first objective each page serves (ids in `docs/brief.md`). A part
 
 | Page | State | Covers |
 |---|---|---|
-| `docs/features/look.md` | built | chevron and stage |
+| `docs/features/look.md` | built | start pages, chevron and stage |
 
 ## `dev-tooling`
 

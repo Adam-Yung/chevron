@@ -8,7 +8,7 @@ The cheatsheet is a dialog listing every shortcut. Its content is data in `src/f
 (`src/input/keyRouter.js`) decides what the keys do, and the two must be edited together.
 
 ## Opening and closing
-- `?` with an empty search field or in the sites menu, or the `?` button at the top left.
+- `?` with an empty search field or in the sites menu, or the keyboard button near Settings. Sleeve Patch has a `?` button at the top left.
 - Closes with Esc, the X, or a click on the backdrop. Focus returns to the search field, so typing continues at once.
 - With text in the field `?` is just a character.
 
@@ -42,8 +42,5 @@ pressed inside them.
 - Scroll up opens the menu and scroll down closes it (setting `appearance.gestures.enableTrackpad`).
 - Swipe up on the idle screen opens the menu, swipe left focuses the field; in the menu, down closes and sideways pages; while
   searching, right clears (setting `appearance.gestures.enableSwipe`).
-- First-time touch users see two swipe hints once.
-- The corner buttons (shortcuts, settings, sites menu) fade after first use where the pointer can hover.
-
-## Limits
-- The cheatsheet omits arrows, Tab and Enter in the sites menu.
+- Sleeve Patch shows two swipe hints on first use with a touch screen.
+- In Sleeve Patch the corner buttons (shortcuts, settings, sites menu) fade after first use where the pointer can hover.

@@ -16,4 +16,4 @@ Vite 8, Vitest 5 (Node 22.12+); `npm audit` reports 0 vulnerabilities.
 
 **Blockers waiting on the owner:** approve `docs/brief.md` (drafted overnight).
 
-**Look:** Sleeve Patch is the default (`docs/decisions/visual-style.md`), live since 2026-11-26. The previous look is the git tag `stable`.
+**Start page redesign branch** has three working layouts in the same app. Horizon opens by default, Folio and Signal are in the page picker and Sleeve Patch remains in Appearance. Each shares search, settings and pinned sites. The static build embeds configuration, icons, fonts and artwork. The branch has its own browser specs in `scripts/e2e/specs/editions.mjs`. GitHub Pages still follows `master`.

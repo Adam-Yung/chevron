@@ -247,7 +247,7 @@ window.CONFIG = {
     },
     {
       category: 'Music',
-      name: 'spotify',
+      name: 'Spotify',
       icon: 'spotify',
       url: 'https://open.spotify.com',
       normalisedURL: 'spotify.com',

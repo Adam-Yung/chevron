@@ -106,8 +106,13 @@ class HistoryStore {
   }
 }
 
+// Reading the property itself throws on opaque origins, before getItem can run.
+function browserStorage() {
+  try { return globalThis.localStorage } catch { return null }
+}
+
 /** @param {{ storage?: Storage, now?: () => number }} [deps] */
-export function createHistory({ storage = globalThis.localStorage, now = Date.now } = {}) {
+export function createHistory({ storage = browserStorage(), now = Date.now } = {}) {
   return new HistoryStore(storage, now)
 }
 

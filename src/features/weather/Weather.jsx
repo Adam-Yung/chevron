@@ -24,35 +24,35 @@ function useConfiguredWeather() {
   return { ...data, unitSymbol: UNIT_SYMBOLS[units] ?? UNIT_SYMBOLS.metric, maxDays: weather.forecastDays ?? 5 }
 }
 
-function Chip({ data, unitSymbol, onClick }) {
+function Chip({ data, unitSymbol, onClick, compact }) {
   const temp = Math.round(data.main?.temp ?? 0)
   const { icon, description = '' } = data.weather?.[0] ?? {}
   return (
     <button
       type="button"
-      className={classes['row']}
+      className={compact ? classes.compact : classes.row}
+      aria-haspopup="dialog"
       onClick={onClick}
       title={`${description} — click for forecast`}
       aria-label={`${temp}${unitSymbol}, ${description}. Click for weather details.`}>
-      <Time />
-      <span className={classes['sep']}>·</span>
-      <span className={classes['temp']}>{temp}{unitSymbol}</span>
-      <span className={classes['icon']}><WeatherIcon code={icon} size={48} /></span>
+      {!compact && <><Time /><span className={classes.sep}>·</span></>}
+      <span className={classes.temp}>{temp}{unitSymbol}</span>
+      <span className={classes.icon}><WeatherIcon code={icon} size={compact ? 32 : 48} /></span>
+      {compact && data.name && <span className={classes.place}>{data.name}</span>}
     </button>
   )
 }
 
-// The whole top row: clock, then temperature and icon as one button that opens the forecast modal. Without data it is the bare
-// clock, with no placeholder text, so the row does not change size while a fetch is in flight.
-export default function Weather() {
+// The compact chip sits beside an existing clock, so it leaves no placeholder when weather is unavailable.
+export default function Weather({ compact = false }) {
   const { current, forecast, stale, unitSymbol, maxDays } = useConfiguredWeather()
   const [showModal, setShowModal] = useState(false)
 
-  if (!current?.data) return <div className={classes['row-plain']}><Time /></div>
+  if (!current?.data) return compact ? null : <div className={classes['row-plain']}><Time /></div>
 
   return (
     <>
-      <Chip data={current.data} unitSymbol={unitSymbol} onClick={() => setShowModal(true)} />
+      <Chip compact={compact} data={current.data} unitSymbol={unitSymbol} onClick={() => setShowModal(true)} />
 
       {showModal && (
         <WeatherModal

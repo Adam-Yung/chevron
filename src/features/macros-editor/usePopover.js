@@ -25,19 +25,23 @@ export function usePopover() {
   }, [open])
 
   const toggle = useCallback(() => setOpen(isOpen => !isOpen), [])
-  const close = useCallback(() => setOpen(false), [])
+  const close = useCallback(() => {
+    setOpen(false)
+    triggerRef.current?.focus({ preventScroll: true })
+  }, [])
 
   const onBackdropPointerDown = useCallback(e => {
     const inside = popoverRef.current?.contains(e.target) || triggerRef.current?.contains(e.target)
-    if (!inside) setOpen(false)
-  }, [])
+    if (inside) return
+    e.preventDefault()
+    close()
+  }, [close])
 
   const onKeyDown = useCallback(e => {
     if (e.key !== 'Escape') return
     e.stopPropagation()
-    setOpen(false)
-    triggerRef.current?.focus()
-  }, [])
+    close()
+  }, [close])
 
   return { open, style, triggerRef, popoverRef, toggle, close, onBackdropPointerDown, onKeyDown }
 }

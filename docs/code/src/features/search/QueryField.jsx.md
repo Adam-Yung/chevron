@@ -1,10 +1,10 @@
 # src/features/search/QueryField.jsx
 
-The search textarea: the element that receives typing. It holds no logic of its own; text goes to the store on change, keys go to the
-router. Empty, it is transparent but still focused so the first keystroke lands in it. The font shrinks to keep a long query on one line
-(`useAdaptiveFontSize`), and the AI panel and suggestion list hang off it.
+The layouts share `SearchInput`, `SearchList` and `AiPanel`. Their query, selection and AI prompt come from the UI store. The default export composes these with adaptive font sizing for Sleeve Patch.
 
-On mount it takes over from the first-paint shell's field (`src/app/bootShell.js`) in a layout effect: what was typed before
-the app ran becomes the query, and focus moves in the same task, so no keystroke is dropped in between.
+- `SearchInput` takes over text from the boot shell in a layout effect. Desktop focus follows unless a panel marked `data-keep-focus` already owns it. Coarse pointers skip automatic focus.
+- Compact search bars disable wrapping, replace pasted line breaks with spaces and show a caret for non-empty text.
+- The combobox and list agree on when suggestions are available. Whitespace, an empty list or an active AI prompt hides the options and clears the active-descendant reference.
+- `AiPanel` loads the completion component only with a prompt, accepts a layout-specific class and dispatches `ui.aiClosed()` on dismissal.
 
-Reviewed: 6167eae7
+Reviewed: 4b656ec3

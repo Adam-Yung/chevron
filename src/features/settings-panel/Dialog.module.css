@@ -1,0 +1,124 @@
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: grid;
+  place-items: center;
+  z-index: var(--z-popover, 9000);
+  animation: dim min(var(--motion, 220ms), 220ms) ease-out;
+}
+
+.dialog {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background-color: var(--secondary, #111);
+  color: var(--query, #eee);
+  border-radius: 8px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  background-image: var(--weave);
+  outline: 2px dashed color-mix(in srgb, var(--accent) 70%, transparent);
+  outline-offset: -7px;
+  animation: enter min(var(--motion, 250ms), 300ms) cubic-bezier(.17,.85,.2,1);
+}
+
+@keyframes dim { from { opacity: 0 } }
+@keyframes enter { from { transform: translateY(12px) scale(.976) } }
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--line, rgba(128, 128, 128, 0.15));
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.2em;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.closeButton {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--control-radius, 8px);
+  background: transparent;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  transition: background 150ms ease, transform 200ms ease;
+}
+
+@media (hover: hover) {
+  .closeButton:hover { background: color-mix(in srgb, currentColor 11%, transparent); transform: rotate(8deg); }
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid var(--accent, var(--primary));
+  outline-offset: 2px;
+}
+
+:global([data-edition]) .backdrop {
+  --panel-radius: 24px;
+  --control-radius: 11px;
+  --panel-gutter: clamp(16px, 3vw, 30px);
+  --panel-fill: color-mix(in srgb, var(--primary) 4%, transparent);
+  --panel-hover: color-mix(in srgb, var(--primary) 8%, transparent);
+  --panel-danger: #ff9287;
+  background: rgb(5 9 17 / 47%);
+  backdrop-filter: blur(9px);
+}
+
+:global([data-edition="signal"]) .backdrop {
+  --panel-radius: 15px;
+  --control-radius: 6px;
+}
+
+:global([data-edition="folio"]) .backdrop {
+  --panel-radius: 12px;
+  --control-radius: 6px;
+  --panel-danger: #a03623;
+  background: rgb(37 32 24 / 24%);
+}
+
+:global([data-edition]) .dialog {
+  width: min(var(--panel-width), calc(100vw - 32px));
+  max-height: min(92vh, calc(100dvh - 32px));
+  background: var(--secondary);
+  color: var(--primary);
+  border: 1px solid var(--line);
+  border-radius: var(--panel-radius);
+  outline: none;
+  box-shadow: 0 28px 100px -30px rgb(0 0 0 / 55%), 0 3px 18px rgb(0 0 0 / 10%);
+  font-size: 15px;
+  line-height: 1.45;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--primary) 26%, transparent) transparent;
+  accent-color: var(--accent);
+}
+
+:global([data-edition]) .dialog * { box-sizing: border-box; scrollbar-width: thin; }
+:global([data-edition]) .dialog :is(input, textarea) { user-select: text; }
+:global([data-edition]) .dialog :is(button, a):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+:global([data-edition]) .dialog button:active:not(:disabled) { transform: scale(.97); }
+:global([data-edition]) .header { padding: 18px var(--panel-gutter); gap: 8px; }
+:global([data-edition]) .title { font-size: 23px; letter-spacing: -.035em; font-weight: 600; }
+:global([data-edition="folio"]) .title { font-size: 28px; font-weight: 500; }
+:global([data-edition]) .closeButton { border: 1px solid var(--line); flex-shrink: 0; }
+@media (max-width: 640px), (max-height: 500px) {
+  :global([data-edition]) .dialog {
+    width: min(var(--panel-width), calc(100vw - 16px));
+    max-height: calc(100dvh - 16px);
+    border-radius: min(16px, var(--panel-radius));
+  }
+  :global([data-edition]) .header { padding-block: 10px; }
+  :global([data-edition]) .title { font-size: 20px; }
+  :global([data-edition="folio"]) .title { font-size: 23px; }
+}

@@ -1,89 +1,47 @@
-import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import { FiX } from 'react-icons/fi'
+import { useContext, useState } from 'react'
 import { SettingsContext, SetSettingsContext } from '../../settings/SettingsProvider'
 import settings from '../../settings/schema'
 import SettingsSidebar from './SettingsSidebar'
 import SettingsPane from './SettingsPane'
+import Dialog, { DialogHeader } from './Dialog'
 import classes from './Settings.module.css'
 
-const NO_HIDDEN = []
+const PATCH_ONLY = ['chevron', 'appearance.colorScheme', 'appearance.activeTheme', 'appearance.themes', 'appearance.style', 'appearance.glassmorphism']
 
-// Takes the keyboard on open and gives it back on close.
-function useDialogFocus() {
-  const dialogRef = useRef(null)
-  useEffect(() => {
-    const opener = document.activeElement
-    // Only if focus is not already inside: a click or keystroke in the first frame must keep its field.
-    const frame = window.requestAnimationFrame(() => {
-      if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.focus()
-    })
-    return () => {
-      window.cancelAnimationFrame(frame)
-      opener?.focus?.()
-    }
-  }, [])
-  return dialogRef
-}
-
-// Every schema category becomes a tab; "macros" is synthetic and hosts the macros editor.
-function useTabs(showHidden) {
-  const tabs = useMemo(() => {
-    const hidden = showHidden ? NO_HIDDEN : settings.hidden
-    return [...Object.keys(settings.template).filter(key => !hidden.includes(key)), 'macros']
-  }, [showHidden])
-  const [chosen, setActiveTab] = useState(tabs[0])
-  const activeTab = tabs.includes(chosen) ? chosen : tabs[0]
-  return { tabs, activeTab, setActiveTab }
+// Keep the original controls and values for Sleeve Patch without showing them in the other layouts.
+function visibleSections(edition, showHidden) {
+  const hidden = showHidden ? [] : settings.hidden
+  const excluded = edition === 'classic' ? hidden : [...hidden, ...PATCH_ONLY]
+  return {
+    hidden: excluded,
+    tabs: [...Object.keys(settings.template).filter(key => !excluded.includes(key)), 'macros']
+  }
 }
 
 // Edits apply live and persist through SettingsProvider, so closing has nothing to confirm or discard.
-function Settings({ onClose }) {
+export default function Settings({ onClose, edition = 'classic' }) {
   const current = useContext(SettingsContext)
   const setCurrent = useContext(SetSettingsContext)
-  const dialogRef = useDialogFocus()
   const [showHidden, setShowHidden] = useState(false)
-  const { tabs, activeTab, setActiveTab } = useTabs(showHidden)
-
-  const handleKeyDown = useCallback(event => {
-    if (event.key !== 'Escape') return
-    event.stopPropagation()
-    event.preventDefault()
-    onClose()
-  }, [onClose])
+  const { tabs, hidden } = visibleSections(edition, showHidden)
+  const [chosen, setActiveTab] = useState(tabs[0])
+  const tab = tabs.includes(chosen) ? chosen : tabs[0]
 
   return (
-    <div className={classes['backdrop']} onClick={onClose} data-keep-focus="true">
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label="Settings"
-        tabIndex={-1}
-        className={classes['dialog']}
-        onClick={event => event.stopPropagation()}
-        onKeyDown={handleKeyDown}
-      >
-        <div className={classes['header']}>
-          <h2 className={classes['title']}>Settings</h2>
-          <button type="button" className={classes['closeButton']} onClick={onClose} aria-label="Close settings" title="Close (Esc)">
-            <FiX size="1.25em" />
-          </button>
-        </div>
-        <div className={classes['body']}>
-          <SettingsSidebar
-            tabs={tabs}
-            activeTab={activeTab}
-            onSelect={setActiveTab}
-            showHidden={showHidden}
-            onToggleHidden={() => setShowHidden(shown => !shown)}
-          />
-          <main className={classes['pane']} role="tabpanel">
-            <SettingsPane tab={activeTab} hidden={showHidden ? NO_HIDDEN : settings.hidden} current={current} onChange={setCurrent} />
-          </main>
+    <Dialog label="Settings" className={classes.dialog} onClose={onClose}>
+      <DialogHeader title="Settings" closeLabel="Close settings" onClose={onClose} />
+      <div className={classes.body}>
+        <SettingsSidebar
+          tabs={tabs}
+          activeTab={tab}
+          onSelect={setActiveTab}
+          showHidden={showHidden}
+          onToggleHidden={() => setShowHidden(shown => !shown)}
+        />
+        <div id="settings-pane" key={tab} className={classes.pane} role="tabpanel" aria-labelledby={`settings-tab-${tab}`}>
+          <SettingsPane tab={tab} hidden={hidden} current={current} onChange={setCurrent} />
         </div>
       </div>
-    </div>
+    </Dialog>
   )
 }
-
-export default Settings

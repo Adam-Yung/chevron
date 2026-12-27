@@ -1,3 +1,5 @@
 # src/features/cheatsheet/ShortcutTable.jsx
 
-Renders one section of `SHORTCUT_SECTIONS` as a table of key combos and labels. Presentation only.
+Displays a section of shortcuts with an icon, labels and keycaps. Each alternative occupies a single group. The chevron between Space keys marks successive presses, while + joins keys held together.
+
+Reviewed: 5ce6826c

@@ -8,10 +8,9 @@
     <meta name="description" content="Chevron — a keyboard-driven browser start page with search, macros, AI, and weather.">
     <meta name="theme-color" content="#26364a">
     <meta property="og:title" content="Chevron">
-    <meta property="og:description" content="Your browser's blank tab is wasted space. Chevron turns it into a command center.">
-    <meta property="og:image" content="https://i.imgur.com/Wa7HcuW.png">
+    <meta property="og:description" content="Three start pages with keyboard shortcuts, pinned sites, instant answers and offline support.">
     <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:card" content="summary">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="manifest" href="manifest.json">
     <!-- crossorigin: fonts are fetched in CORS mode; a preload without it is not reused and the font downloads twice. -->
@@ -43,20 +42,33 @@
       #boot-shell path:nth-child(4) { stroke-width: calc(var(--t) * 0.56) }
       #boot-shell path:nth-child(n+3) { display: var(--boot-stitch, inline) }
       #boot-input { position: absolute; top: 50%; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none }
+      html[data-start] { background: #132345 }
+      html[data-start="folio"] { background: #f8f5ec }
+      html[data-start="signal"] { background: #161718 }
+      html[data-start] #boot-shell::after { display: none }
+      html[data-start] #boot-shell svg { inset: 0; margin: auto; width: 86px; height: 86px; --boot-thickness: 6px; --boot-size: .38; --boot-chevron: #ffffff99 }
+      html[data-start="folio"] #boot-shell svg { --boot-chevron: #b24420 }
+      html[data-start="signal"] #boot-shell svg { --boot-chevron: #ff712f }
+      html[data-start] #boot-shell path:not(:nth-child(2)) { display: none }
     </style>
 
     <!-- Paint the saved theme's background and chevron before the bundle loads, so a dark theme never flashes white. Any problem
          with the stored settings just skips this; the app applies the theme itself a moment later. -->
     <script>
       try {
-        const settings = JSON.parse(localStorage.getItem('settings'))
+        let settings
+        try { settings = JSON.parse(localStorage.getItem('settings')) } catch {}
         const appearance = settings?.appearance
+        const editions = ['horizon', 'folio', 'signal', 'classic']
+        const requested = new URLSearchParams(location.search).get('edition')
+        const start = [requested, appearance?.edition].find(value => editions.includes(value)) || 'horizon'
+        if (start !== 'classic') document.documentElement.dataset.start = start
         const scheme = appearance?.colorScheme === 'auto' || !appearance?.colorScheme
           ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
           : appearance.colorScheme
         const colors = appearance?.themes?.[appearance.activeTheme]?.[scheme]
         const style = document.documentElement.style
-        if (colors?.background) style.backgroundColor = colors.background
+        if (start === 'classic' && colors?.background) style.backgroundColor = colors.background
         if (colors?.chevron) style.setProperty('--boot-chevron', colors.chevron)
         if (colors?.seam) style.setProperty('--boot-thread', colors.seam)
         if (colors?.accent) style.setProperty('--boot-accent', colors.accent)

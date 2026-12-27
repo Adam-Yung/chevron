@@ -161,6 +161,7 @@ export default {
   },
 
   async 'the colour picker opens fully inside the panel and applies a colour'(app) {
+    await app.goto('?edition=classic')
     await openPanel(app)
     await tab(app, 'Appearance')
     await app.page.locator(DIALOG).getByText('themes', { exact: true }).click()

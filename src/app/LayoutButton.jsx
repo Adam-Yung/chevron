@@ -2,14 +2,15 @@ import gC from '../lib/getClasses'
 import classes from './LayoutButton.module.css'
 
 function visit(id, onClick) {
-  localStorage.setItem(id + 'Visited', true)
+  try { localStorage.setItem(id + 'Visited', true) } catch { /* decorative only */ }
   onClick()
 }
 
 function LayoutButton({ id, style, children, onClick, ...rest }) {
   if (!id) throw new Error('`id` must be defined for a LayoutButton')
 
-  const isSettingsVisited = localStorage.getItem(id + 'Visited')
+  let isSettingsVisited
+  try { isSettingsVisited = localStorage.getItem(id + 'Visited') } catch { /* decorative only */ }
   return (
     <button
       type='button'

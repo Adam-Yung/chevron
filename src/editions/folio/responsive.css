@@ -1,0 +1,145 @@
+@media (max-width: 1080px) {
+  .folio { width: 90% }
+  .folio .pin { gap: 9px }
+  .folio .pin-art svg { width: 20px; height: 20px }
+  .folio .pins { column-gap: 24px }
+}
+@media (max-width: 915px) {
+  .folio .pins { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .folio-time { font-size: 17px }
+}
+@media (min-width: 681px) and (max-width: 915px) {
+  .folio .pin { height: clamp(42px, 5.85dvh, 66px) }
+}
+@media (max-width: 915px) and (max-height: 810px) {
+  .folio .pin:nth-child(n + 10) { display: none }
+}
+@media (max-width: 680px) {
+  .folio { --hero-height: min(39dvh, 85vw) }
+  .folio-header { padding-block: clamp(12px, 2.8dvh, 25px) 12px }
+  .folio .home-brand { gap: 6px; font-size: 22px }
+  .folio .home-brand svg { width: 26px }
+  .folio-inks { padding: 0; border-right: 0; margin-right: 12px }
+  .folio .folio-swatch { width: 25px }
+  .folio-swatch::before { width: 11px; height: 11px }
+  .folio-hero { align-items: start; justify-content: center }
+  .folio-intro {
+    max-width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    column-gap: 16px;
+    transform-origin: top center;
+    margin-top: min(3.2dvh, 6vw);
+  }
+  .folio-day { font-size: clamp(10px, 2.7vw, 12px); letter-spacing: .06em }
+  .folio-intro h1 {
+    margin: .32em 0 0;
+    font-size: min(13.6vw, 7.3dvh);
+    width: 100%;
+    text-align: center;
+    order: 1;
+  }
+  .folio-intro h1 i { display: inline }
+  .folio-glance { gap: 5px; min-height: 24px }
+  .folio-time { font-size: 14px; gap: 6px; max-width: 34vw }
+  .folio-time svg { width: 15px; height: 15px }
+  .folio .folio-print { width: 100%; height: min(56cqw, 62%); mask-image: linear-gradient(90deg, transparent, black 15%) }
+  .folio-index { margin-top: clamp(14px, 3dvh, 28px) }
+  .folio-index-header { padding-bottom: 3px }
+  .folio .pins { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 6vw }
+  .folio .pin { height: clamp(40px, 6.6dvh, 62px); font-size: 14px }
+  .folio .pin:nth-child(n + 9) { display: none }
+  .folio .pin-key { min-width: 20px; padding: 3px 4px; font-size: 11px }
+  .folio .pin-art svg { width: 18px; height: 18px }
+  [data-view="search"] .folio .command { transform: translateY(calc(-.88 * var(--hero-height))); --result-height: 56dvh }
+  [data-view="search"] .folio-intro { opacity: 0; visibility: hidden; transform: translateY(-40px) }
+  [data-view="search"] .folio-print { opacity: 0; transform: translateY(-22%) }
+}
+@media (max-width: 385px) {
+  .folio .home-brand span { display: none }
+  .folio .folio-swatch { width: 27px }
+}
+@media (max-width: 380px) {
+  .folio .pin-key { display: none }
+}
+@media (max-height: 670px) {
+  .folio-header { padding-block: 8px }
+  .folio-index { margin-top: 10px }
+  .folio-index-header { padding-bottom: 2px }
+  .folio-body { padding-bottom: 8px }
+  .folio .pin { height: 42px }
+}
+@media (max-height: 590px) {
+  .folio { --hero-height: 37dvh }
+  .folio .command { --result-height: 23dvh }
+  .folio-index { min-height: 25dvh }
+}
+@media (min-width: 681px) and (max-height: 590px) {
+  .folio-intro h1 { font-size: 10dvh }
+}
+@media (min-width: 916px) and (max-height: 590px) {
+  .folio .pin:nth-child(n + 9) { display: none }
+}
+@media (max-width: 915px) and (max-height: 590px) {
+  .folio .pin:nth-child(n + 7) { display: none }
+}
+@media (max-height: 500px) {
+  .folio { --hero-height: 33dvh }
+  .folio .command { --bar-size: 48px; --bar-pad: 5px; --result-height: 24dvh }
+  .folio .pin { height: 40px }
+  .folio-index { margin-top: 5px }
+  .folio-intro { max-width: 48% }
+  .folio-intro h1 { font-size: min(6.1vw, 10dvh); white-space: nowrap }
+  .folio-intro h1 i { display: inline }
+  .folio .folio-print { width: min(63%, 112dvh); height: 100% }
+  .folio-hero { justify-content: start; align-items: center }
+  .folio .folio-intro { display: block; margin-top: 0 }
+  .folio .folio-glance { min-height: 24px }
+  .folio-time { font-size: 14px }
+  .folio-time svg { width: 16px; height: 16px }
+  .folio .pin:nth-child(n + 5) { display: none }
+  .folio .pins { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  .folio .pin-key { display: none }
+  [data-view="search"] .folio .command { transform: translateY(calc(-.9 * var(--hero-height))); --result-height: 48dvh }
+  [data-view="search"] .folio-intro { opacity: 0; visibility: hidden }
+  [data-view="search"] .folio-print { opacity: 0 }
+}
+@media (max-width: 680px) and (max-height: 500px) {
+  .folio { --hero-height: 30dvh }
+  .folio .pins { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .folio-intro h1 { text-align: left }
+  .folio .folio-print { height: 74% }
+}
+@media (max-width: 570px) {
+  .folio-intro:has(.folio-glance button) .folio-day span:first-child { display: none }
+  .folio-intro:has(.folio-glance button) .folio-day span + span { display: inline }
+}
+@media (max-width: 320px), (max-height: 500px) and (max-width: 480px) {
+  .folio-intro { column-gap: 7px }
+  .folio-day span:first-child { display: none }
+  .folio-day span + span { display: inline }
+  .folio .folio-swatch { width: 24px }
+  .folio-inks { margin-right: 6px }
+  .folio .pin { font-size: 13px; gap: 6px }
+  .folio .pin-art svg { width: 16px; height: 16px }
+}
+@media (max-width: 300px) {
+  .folio .home-controls .edition-switch span { display: none }
+  .folio .home-controls .edition-switch svg:first-child { display: block }
+  .folio .home-controls .edition-switch svg:last-child { display: none }
+}
+@media (max-height: 360px) {
+  .folio { --hero-height: 27dvh }
+  .folio .folio-intro { max-width: 100% }
+  .folio .folio-print, .folio-intro h1, .folio .pins { display: none }
+  .folio-index { min-height: 0 }
+  .folio-index h2 { visibility: hidden }
+}
+@media (max-height: 265px) {
+  .folio { --hero-height: 0px }
+  .folio-hero { visibility: hidden }
+  .folio .command { --result-height: 26dvh }
+  [data-view="search"] .folio .command { --result-height: 28dvh }
+}
