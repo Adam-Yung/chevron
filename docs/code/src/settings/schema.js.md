@@ -7,4 +7,6 @@ The settings panel reads a tree of typed entries from `template`. `defaults` see
 - `general.redirectTarget` switches between `_self` and `_blank`. The latter opens results in a new tab. `general.locale` supplies autocomplete with a language and optional country.
 - Advanced paths include weather coordinates and derived theme colours. Dependants follow their source colours unless the theme defines its own value, as the default theme does for `chevron`.
 
-Reviewed: 1cfb1b73
+The default start page follows `DEFAULT_EDITION` from the editions module. This keeps the diff-based settings store consistent when a portable Halo user chooses Horizon.
+
+Reviewed: 15c394f8

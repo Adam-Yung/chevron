@@ -13,6 +13,32 @@ const selectedScene = page => page.locator('.halo-scene').evaluateAll(buttons =>
   buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true'))
 
 export default {
+  async 'only the orb is visible at rest and the shape fits short and tall screens'(app) {
+    const { page } = app
+    await app.goto(path)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    const shell = page.locator('.halo [data-halo]')
+    for (const [width, height] of [[1440, 900], [390, 844], [844, 390], [320, 568]]) {
+      await page.setViewportSize({ width, height })
+      await waitFor(page, 'orb')
+      await page.waitForFunction(() => document.querySelector('.halo-landscape img[data-painted]')?.naturalWidth > 0)
+      const size = await shell.boundingBox()
+      assert(Math.abs(size.width - size.height) < 1, 'resting control is round')
+      assertEqual(await page.locator('.halo-body').evaluate(el => getComputedStyle(el).opacity), '0', 'labels concealed')
+      await page.click('.halo-orb')
+      await waitFor(page, 'bar')
+      await app.settle(80)
+      const bar = await shell.boundingBox()
+      assert(bar.width > size.width && bar.width <= width, 'fits expanded search')
+      await page.click('.halo-scenes-btn')
+      await waitFor(page, 'scenes')
+      await app.settle(80)
+      const box = await shell.boundingBox()
+      assert(box.y >= 0 && box.y + box.height <= height, 'landscape browser in viewport')
+      await page.keyboard.press('Escape')
+    }
+  },
+
   async 'rapid typing, Escape and Shift keep one surface and every keystroke'(app) {
     const { page } = app
     await app.goto(path)

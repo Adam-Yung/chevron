@@ -15,6 +15,8 @@ Choose the current page name in the top right on the other layouts to switch. Yo
 
 To try this branch, run `npm ci` and `npm run dev`. Append `?edition=horizon`, `?edition=folio`, `?edition=signal` or `?edition=halo` to the address to start on a particular page. A link takes precedence over the saved choice. Without a saved choice, Chevron opens Horizon.
 
+For a portable copy that starts in Halo, run `npm run build -- --mode halo` and open `dist/index.html`. The `chevron-halo` download in GitHub Actions contains this build as `Halo.html`. In either build you can still choose and save another layout.
+
 Build with `npm run build` and copy **only** `dist/index.html` for a portable version. Artwork, fonts, site icons and default configuration are included. See [Get Started](#get-started) for other ways to run Chevron. The [published demo](https://adam-yung.github.io/chevron/) tracks `master`.
 
 ## What You Can Do

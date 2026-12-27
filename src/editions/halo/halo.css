@@ -100,6 +100,11 @@
   transform: translate3d(-50%, -50%, 0);
   transition: opacity var(--motion), filter var(--motion);
 }
+/* Keep the input anchored as asynchronous results change the height below it. */
+:is([data-halo=search], [data-halo=ai]) .halo-body {
+  top: 0;
+  transform: translate3d(-50%, 0, 0);
+}
 [data-halo=orb] .halo-body {
   opacity: 0;
   pointer-events: none;

@@ -63,7 +63,8 @@
         const appearance = settings?.appearance
         const editions = ['horizon', 'folio', 'signal', 'halo', 'classic']
         const requested = new URLSearchParams(location.search).get('edition')
-        const start = [requested, appearance?.edition].find(value => editions.includes(value)) || 'horizon'
+        const fallback = '%MODE%' === 'halo' ? 'halo' : 'horizon'
+        const start = [requested, appearance?.edition].find(value => editions.includes(value)) || fallback
         if (start !== 'classic') document.documentElement.dataset.start = start
         const scheme = appearance?.colorScheme === 'auto' || !appearance?.colorScheme
           ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')

@@ -1,4 +1,4 @@
-import { EDITIONS } from '../editions/edition'
+import { DEFAULT_EDITION, EDITIONS } from '../editions/edition'
 import * as types from './settingTypes'
 
 const searchEngines = {}
@@ -23,7 +23,7 @@ const template = {
     })
   },
   appearance: {
-    edition: new types.List('horizon', EDITIONS, { label: 'Start page', description: 'Change the layout while keeping your sites and preferences.' }),
+    edition: new types.List(DEFAULT_EDITION, EDITIONS, { label: 'Start page', description: 'Change the layout while keeping your sites and preferences.' }),
     colorScheme: new types.List('auto', ['auto', 'light', 'dark'], { description: 'Follow OS preference, or pin to light / dark.' }),
     activeTheme: new types.List('default', 'appearance.themes', { description: 'Currently applied theme.' }),
     themes: {

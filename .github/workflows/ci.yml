@@ -26,13 +26,21 @@ jobs:
           E2E_CHROMIUM: /usr/bin/google-chrome
         run: |
           node scripts/e2e/run.mjs editions
-          node scripts/e2e/run.mjs halo
+          node scripts/e2e/run.mjs "halo ›"
 
-      - name: Save portable start page
+      - name: Build and check the portable Halo edition
+        env:
+          E2E_CHROMIUM: /usr/bin/google-chrome
+        run: |
+          npm run build -- --mode halo
+          cp dist/index.html dist/Halo.html
+          node scripts/e2e/run.mjs "halo file"
+
+      - name: Save portable Halo start page
         uses: actions/upload-artifact@v4
         with:
-          name: chevron-portable
-          path: dist/index.html
+          name: chevron-halo
+          path: dist/Halo.html
           if-no-files-found: error
           retention-days: 14
 
