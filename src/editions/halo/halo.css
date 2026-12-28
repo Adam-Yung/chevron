@@ -6,6 +6,7 @@
 }
 .app[data-edition=halo] {
   color-scheme: light;
+  --perch-room: clamp(44px, 10.5dvh, 88px);
   --font: 'Nunito Pond', 'Onest Variable', system-ui, sans-serif;
   --font-display: var(--font);
   --primary: #57384f;
@@ -21,6 +22,7 @@
 .halo {
   --pane: min(670px, calc(100vw - 28px));
   --diameter: clamp(188px, 32vmin, 316px);
+  --panel-limit: calc(100dvh - 2 * var(--edge) - var(--perch-room));
   --edge: max(12px, env(safe-area-inset-bottom), env(safe-area-inset-top));
   --morph: calc(var(--motion) * 1.82) cubic-bezier(.19,.84,.26,1);
   position: relative;
@@ -71,6 +73,10 @@
 .halo [data-halo=bar] { --radius: 40px }
 .halo [data-halo=search]:has(.pond-perch[data-dock=search]):not([data-hop]) {
   --morph: calc(var(--motion) * 1.65) cubic-bezier(.19,.84,.26,1);
+}
+.halo :is([data-halo=sites],[data-halo=scenes],[data-halo=engines]) {
+  top: calc(50% + var(--perch-room) / 2);
+  max-height: var(--panel-limit);
 }
 .halo [data-halo=sites] { --pane: min(730px, calc(100vw - 30px)) }
 .halo [data-halo=scenes] { --pane: min(704px, calc(100vw - 28px)) }

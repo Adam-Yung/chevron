@@ -47,6 +47,7 @@ export default {
       await waitFor(page, 'scenes')
       await app.settle(80)
       const box = await shell.boundingBox()
+      assert((await page.locator('[data-dock=scenes] .pond-friend').boundingBox()).y > 0, 'frog sits above backdrops')
       assert(box.y >= 0 && box.y + box.height <= height, 'landscape browser in viewport')
       await page.keyboard.press('Escape')
     }
@@ -309,6 +310,76 @@ export default {
     await waitFor(page, 'orb')
   },
 
+  async 'one frog hops across Shift pages, settings and macro tabs and follows the cursor above the dialog'(app) {
+    const { page } = app
+    await app.goto(path)
+    const original = await page.locator('.pond-friend').elementHandle()
+    await page.evaluate(() => {
+      window.contacts = []
+      document.querySelector('.halo').addEventListener('pond-land', ({ detail }) => {
+        const dialog = document.querySelector('[role=dialog]')
+        const panel = dialog || document.querySelector('[data-halo]')
+        const splash = document.querySelector('.pond-splash')
+        window.contacts.push({
+          dock: document.querySelector('.pond-perch').dataset.dock,
+          onRim: Math.abs(detail.y - panel.getBoundingClientRect().top) < 1,
+          splash: !!splash && (!dialog || splash.parentElement.matches('.app'))
+        })
+      })
+    })
+    const perch = async dock => {
+      await page.waitForFunction(d => document.querySelector('.pond-perch')?.dataset.dock === d &&
+        !document.querySelector('[data-hop]') && window.contacts.at(-1)?.dock === d, dock, { timeout: 6000 })
+      const contact = await page.evaluate(() => window.contacts.at(-1))
+      assert(contact.onRim && contact.splash, 'splash at the feet on the visible rim')
+      const box = await original.boundingBox()
+      assert(box && box.y > 0 && box.height > 25, 'original frog remains in view')
+      return box.x
+    }
+    await page.keyboard.press('Shift')
+    await page.waitForSelector('.catalog .splide__arrow--next')
+    const first = await perch('sites')
+    await page.click('.catalog .splide__arrow--next')
+    assert(await perch('sites') > first + 100, 'page change moves the frog to the other side')
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('Enter')
+    await page.click('.preferences')
+    const general = await perch('dialog')
+    await page.mouse.move(1100, 730)
+    await page.waitForFunction(facing, 1)
+    await page.click('#settings-tab-macros')
+    const macros = await perch('dialog')
+    assert(macros > general, 'settings tab moves the frog')
+    await page.click('#macro-tab-engines')
+    assert(await perch('dialog') > macros, 'the nested editor has its own stops')
+    await page.keyboard.press('Escape')
+    await page.waitForSelector('.pond-mascot .pond-friend')
+    assert(await original.evaluate(node => node.isConnected), 'same frog returns through the backdrop')
+  },
+
+  async 'shortcuts and layout chooser keep the frog in view on small screens with motion off'(app) {
+    const { page } = app
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await app.goto(path)
+    for (const tool of ['.shortcuts', '.edition-switch']) {
+      await page.keyboard.press('Enter')
+      await page.click(tool)
+      await page.waitForSelector('.pond-perch[data-dock=dialog] .pond-friend')
+      for (const [width, height] of [[390, 844], [568, 320]]) {
+        await page.setViewportSize({ width, height })
+        await page.waitForFunction(() => {
+          const frog = document.querySelector('.pond-friend').getBoundingClientRect()
+          const panel = document.querySelector('[role=dialog]').getBoundingClientRect()
+          const feet = document.querySelector('.pond-perch').getBoundingClientRect()
+          return frog.top > 0 && frog.bottom < panel.top + 10 && Math.abs(feet.top - panel.top) < 1
+        })
+        assertEqual(await page.locator('[data-hop], .pond-splash').count(), 0, 'no flight or splash')
+      }
+      await page.keyboard.press('Escape')
+      await waitFor(page, 'orb')
+    }
+  },
+
   async 'rapid typing, Escape and Shift keep one surface and every keystroke'(app) {
     const { page } = app
     await app.goto(path)
@@ -338,10 +409,12 @@ export default {
     await page.keyboard.type('coffee')
     await page.click('.engine-btn')
     await waitFor(page, 'engines')
+    await page.waitForSelector('[data-dock=engines] .pond-friend')
     await page.keyboard.press('Escape')
     await waitFor(page, 'search')
     await page.locator('.command-actions button').filter({ hasText: 'Ask AI' }).click()
     await waitFor(page, 'ai')
+    await page.waitForSelector('[data-dock=ai] .pond-friend')
     await page.keyboard.press('Escape')
     await waitFor(page, 'search')
     assertEqual(await app.query(), 'coffee', 'query preserved')

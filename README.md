@@ -6,7 +6,7 @@
 
 Type to search, press **Shift** to open your sites or click the frog to reveal the controls. **Escape** takes you back to the pond. The picture button switches between **Petal pond**, **Mint spring** and **Firefly dusk**. The layers button changes layouts.
 
-Move your cursor around the pond and watch the frog follow it with both eyes. Hover over the frog to see it raise its magnifying glass. Start typing and it jumps from the lily pad to the top of search. Press **Escape** to send it home. Each landing throws up a little splash and ripples at its feet.
+Move your cursor around the pond and watch the frog follow it with both eyes. Hover over the frog to see it raise its magnifying glass. Start typing and it jumps from the lily pad to the top of search. It hops from side to side as you page through sites and follows you across Settings tabs, including the macro editor. Press **Escape** to send it home. Each landing throws up a little splash and ripples at its feet.
 
 Two little fish explore the whole pond and dart ahead when a ripple reaches them. Watch the bees land on the daisies and lotus, fold their wings and rest before taking off. Tap near a bee to see it scatter pollen.
 

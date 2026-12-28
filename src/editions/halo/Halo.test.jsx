@@ -52,6 +52,7 @@ describe('Bubble', () => {
 
   it('keeps the same frog attached to the launcher as search and sites open', () => {
     const { shape, send } = mount()
+    const frog = shape.querySelector('.pond-friend')
     const friend = shape.querySelector('.pond-mascot')
     expect(friend).toHaveAttribute('aria-hidden', 'true')
     send(ui.haloOpened())
@@ -60,6 +61,8 @@ describe('Bubble', () => {
     expect(shape.querySelector('.pond-mascot')).toBe(friend)
     send(ui.escaped())
     send(ui.macrosToggled(true))
-    expect(shape.querySelector('.pond-mascot')).toBe(friend)
+    expect(shape.querySelector('[data-dock=sites] .pond-friend')).toBe(frog)
+    send(ui.escaped())
+    expect(shape.querySelector('[data-dock=pad] .pond-friend')).toBe(frog)
   })
 })

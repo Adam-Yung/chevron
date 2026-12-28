@@ -1,4 +1,5 @@
-import { memo, useLayoutEffect, useRef } from 'react'
+import { memo, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import Foreleg from './Lens'
 import { guideFrog } from './hop'
 import './frog.css'
@@ -97,16 +98,24 @@ function LaunchPad() {
 }
 
 const Frog = memo(function Frog({ mode }) {
+  // Keep one drawing alive as its host crosses the dialog backdrop.
+  const [rider] = useState(() => document.createElement('div'))
   const mascot = useRef(null)
   const guide = useRef(null)
   useLayoutEffect(() => {
+    rider.className = 'pond-rider'
+    rider.setAttribute('aria-hidden', 'true')
+    mascot.current.append(rider)
     guide.current = guideFrog(mascot.current)
-    return () => guide.current.dispose()
-  }, [])
+    return () => {
+      guide.current.dispose()
+      rider.remove()
+    }
+  }, [rider])
   useLayoutEffect(() => guide.current.move(mode), [mode])
   return <div ref={mascot} className="pond-mascot" aria-hidden="true">
     <LaunchPad />
-    <div className="pond-perch">
+    {createPortal(<div className="pond-perch">
       <div className="pond-flight">
         <svg viewBox="0 0 320 320">
           <defs>
@@ -123,7 +132,7 @@ const Frog = memo(function Frog({ mode }) {
           <g className="pond-frog"><Friend /></g>
         </svg>
       </div>
-    </div>
+    </div>, rider)}
   </div>
 })
 export default Frog
