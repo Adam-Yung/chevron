@@ -1,12 +1,14 @@
 # Bubble
 
-[Open Bubble](https://adam-yung.github.io//chevron/halo/?edition=bubble&v=gaze)
+[Open Bubble](https://adam-yung.github.io//chevron/halo/?edition=bubble&v=friends)
 
 ![A smiling frog and two daisies in a soap bubble on a pink pond](src/editions/bubble-preview.webp)
 
 Type to search, press **Shift** to open your sites or click the frog to reveal the controls. **Escape** takes you back to the pond. The picture button switches between **Petal pond**, **Mint spring** and **Firefly dusk**. The layers button changes layouts.
 
 Move your cursor around the pond and watch the frog follow it with both eyes. Hover over the frog to see it raise its magnifying glass. Start typing and it jumps from the lily pad to the top of search. Press **Escape** to send it home. Each landing throws up a little splash and ripples at its feet.
+
+Two little fish swim in the pond and dart ahead when a ripple reaches them. Tap near a bee to see it scatter pollen as it visits the flowers.
 
 Drag the bubble across the water and release it. Ripples follow the outline as it stretches into a search bar or lifts into a results panel. Each keystroke sends a small wave from the text cursor. Tap the water to rock the lily pads, or tap the sleeping frog for a surprise.
 
@@ -134,7 +136,7 @@ Then point any browser on your network to `http://<server-ip>:8080`.
 
 ### Option 5: GitHub Pages (cloud-hosted)
 
-[Open the published preview](https://adam-yung.github.io//chevron/halo/?edition=bubble&v=gaze). The double slash keeps an older offline copy of the homepage from intercepting your first visit. The Pages workflow publishes a pinned build of this branch in its own directory, leaving the main homepage in place.
+[Open the published preview](https://adam-yung.github.io//chevron/halo/?edition=bubble&v=friends). The double slash keeps an older offline copy of the homepage from intercepting your first visit. The Pages workflow publishes a pinned build of this branch in its own directory, leaving the main homepage in place.
 
 ---
 

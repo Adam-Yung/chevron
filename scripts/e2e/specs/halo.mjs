@@ -203,6 +203,31 @@ export default {
     assertEqual(await page.evaluate(() => window.landings.join()), 'true', 'only the final destination splashes')
   },
 
+  async 'bees visit both flower beds, lift on tap and settle with reduced motion'(app) {
+    const { page } = app
+    await app.goto('?edition=bubble')
+    const bees = page.locator('.pond-bee')
+    await page.waitForSelector('.pond-south .pond-bee')
+    assertEqual(await bees.count(), 2, 'one visitor per flower bed')
+    const flying = () => bees.evaluateAll(nodes => nodes.every(node =>
+      node.getAnimations().some(a => a.playState === 'running' && a.animationName.startsWith('visit-'))))
+    assert(await flying(), 'both flight paths are active')
+    const near = page.locator('.pond-north .bee-lift')
+    const tap = async () => {
+      const box = await near.boundingBox()
+      await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    }
+    await tap()
+    const pollen = () => page.locator('.bee-pollen').evaluateAll(els => els.flatMap(el => el.getAnimations()).length)
+    assertEqual(await pollen(), 1, 'only the nearest bee sheds pollen')
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.waitForFunction(() => !document.querySelector('.pond-bee').getAnimations({ subtree: true }).length)
+    await tap()
+    assertEqual(await pollen(), 0, 'still mode keeps the bees at rest')
+    assert(!await flying(), 'flight is stopped')
+    await waitFor(page, 'orb')
+  },
+
   async 'a tap wakes the second frog and reduced motion settles the entire pond'(app) {
     const { page } = app
     await app.goto('?edition=bubble')

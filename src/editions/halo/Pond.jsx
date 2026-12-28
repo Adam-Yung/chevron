@@ -1,5 +1,6 @@
 import { memo, useLayoutEffect, useRef } from 'react'
 import { Daisy } from './Frog'
+import { Bee } from './Bee'
 import './pond.css'
 
 function Lotus() {
@@ -103,6 +104,7 @@ function Lilies() {
         <g transform="scale(1.75)"><Daisy x={-8} y={-9} tilt={-12}/></g>
       </Pad>
       <Pad x={7} y={222} size={.62} angle={8} flip color="var(--pad-deep)"/>
+      <Bee />
     </svg>
     <svg className="pond-art pond-south" viewBox="0 0 420 296">
       <Pad x={422} y={104} size={.96} angle={8} color="var(--pad-deep)" />
@@ -113,6 +115,7 @@ function Lilies() {
       <Pad x={106} y={265} size={.75} angle={6} color="var(--pad-deep)">
         <g transform="scale(1.4)"><Daisy x={-13} y={-14} tilt={-10}/><Daisy x={15} y={-5} tilt={14}/></g>
       </Pad>
+      <Bee />
     </svg>
     <svg className="pond-art pond-sky" viewBox="0 0 120 106">
       <Dragonfly /><Moon />
@@ -132,6 +135,24 @@ function wakeFrog(sleeper, x, y) {
   const box = sleeper.getBoundingClientRect()
   if (x < box.left - 8 || x > box.right + 8 || y < box.top - 8 || y > box.bottom + 8) return
   sleeper.setAttribute('data-awake', '')
+}
+
+function surpriseBee(bee, x, y) {
+  const lift = bee.querySelector('.bee-lift')
+  const box = lift.getBoundingClientRect()
+  const distance = Math.hypot(x - box.x - box.width / 2, y - box.y - box.height / 2)
+  if (distance > Math.max(26, box.width) || lift.getAnimations().length) return
+  lift.animate([
+    { transform: 'none' },
+    { transform: 'translateY(-14px) rotate(-16deg)', offset: .26 },
+    { transform: 'translateY(3px) rotate(7deg)', offset: .68 },
+    { transform: 'none' }
+  ], { duration: 770, easing: 'ease-in-out' })
+  bee.querySelector('.bee-pollen').animate([
+    { transform: 'scale(.5)', opacity: 0 },
+    { transform: 'scale(1)', opacity: 1, offset: .32 },
+    { transform: 'translateY(8px) scale(1.46)', opacity: 0 }
+  ], { duration: 730, easing: 'ease-out' })
 }
 
 function rockLeaves(leaves, x, y, power, span) {
@@ -160,17 +181,20 @@ export const Pond = memo(function Pond() {
   useLayoutEffect(() => {
     const root = garden.current.closest('.halo')
     const leaves = [...garden.current.querySelectorAll('.pond-leaf')]
+    const bees = [...garden.current.querySelectorAll('.pond-bee')]
+    const moving = [...leaves, ...garden.current.querySelectorAll('.bee-pollen, .bee-lift')]
     const sleeper = garden.current.querySelector('.pond-sleeper')
     const sleep = () => sleeper.removeAttribute('data-awake')
     const rock = ({ detail }) => {
       const rect = root.getBoundingClientRect()
       const x = rect.left + detail.x * rect.width, y = rect.top + detail.y * rect.height
       if (detail.kind === 'tap' || detail.kind === 'drag') wakeFrog(sleeper, x, y)
+      if (detail.kind === 'tap') bees.forEach(bee => surpriseBee(bee, x, y))
       rockLeaves(leaves, x, y, detail.power, Math.min(rect.width, rect.height))
     }
     const rest = () => {
       sleep()
-      for (const leaf of leaves) leaf.getAnimations().forEach(a => a.cancel())
+      for (const element of moving) element.getAnimations().forEach(a => a.cancel())
     }
     const heart = sleeper.querySelector('.pond-heart')
     heart.addEventListener('animationend', sleep)

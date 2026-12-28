@@ -1,4 +1,4 @@
-import { createTadpoles } from './tadpoles'
+import { createFish } from './fish'
 
 // Fixed seeds keep a still frame composed. The points advance independently
 // of the controls and a nearby wave displaces them along its direction of travel.
@@ -56,9 +56,9 @@ function paint(ctx, i, scene, phase) {
 }
 
 export function createDrift() {
-  const tadpoles = createTadpoles()
+  const fish = createFish()
   return (ctx, w, h, t, scene, activity) => {
-    tadpoles(ctx, w, h, t, scene, activity)
+    fish(ctx, w, h, t, scene, activity)
     const scale = Math.max(.66, Math.min(1.4, Math.min(w, h) / 855))
     const count = scene === 2 ? 64 : 37
     for (let i = 0; i < count; i++) {

@@ -123,3 +123,9 @@
 }
 @keyframes flutter { to { transform: scale(.85,1) } }
 @media (max-aspect-ratio: 3/4) { .pond-sky { top: 9%; right: 10% } }
+
+/* On a small square screen the bubble has reached its minimum diameter.
+   Keep the flowers and their visitors outside that ring. */
+@media (max-width: 560px) and (max-height: 520px) {
+  .pond-north, .pond-south { width: min(54vmin, calc(66vmin - 85px)) }
+}
