@@ -108,8 +108,13 @@ function MacrosMenu({ active, onOpen, catalog = false }) {
   useWheelPaging(containerRef, sliderRef, active && (settings.appearance.gestures?.enableTrackpad ?? true))
   useGesturePaging(sliderRef, active)
 
+  // A filter rebuilds the slider at page zero without a move event.
+  const showPage = (slider, page = slider.index) => {
+    if (catalog) containerRef.current?.dispatchEvent(new CustomEvent('sites-page', { bubbles: true, detail: page }))
+  }
   // A pointer page change must also change the site Enter will launch.
-  const onMove = (_, page) => {
+  const onMove = (slider, page) => {
+    showPage(slider, page)
     // Splide registers this handler on mount, so read the current cursor at event time.
     const state = store.getState()
     if (state.view !== 'macros' || Math.floor((state.menuCursor ?? 0) / perPage) === page) return
@@ -122,7 +127,7 @@ function MacrosMenu({ active, onOpen, catalog = false }) {
   return (
     // The container always renders, even around the empty state, so the wheel listener bound to it never ends up on a detached node.
     <div ref={containerRef} data-grid={catalog || undefined} className={classes.container} style={{ '--gap': menu.gap + 'px', '--grid-rows': rows, '--grid-cols': cols }}>
-      {filter && !visible.length ? <Empty filter={filter} /> : <Splide ref={sliderRef} onMove={onMove} tag='section' aria-label='Sites' extensions={{ Grid }} options={options} key={`${filter}:${cols}x${rows}`}>
+      {filter && !visible.length ? <Empty filter={filter} /> : <Splide ref={sliderRef} onMounted={showPage} onMove={onMove} tag='section' aria-label='Sites' extensions={{ Grid }} options={options} key={`${filter}:${cols}x${rows}`}>
         {visible.map((macro, i) => (
           <SplideSlide key={i}>
             <div className={classes['slide-inner']} style={{ '--i': i % perPage }}>

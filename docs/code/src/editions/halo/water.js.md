@@ -8,8 +8,8 @@ A tap on water makes a ripple at the pointer. A control or keystroke lights the 
 
 When the frog lands, `pond-land` gives the viewport coordinates of the feet and the rendered scale. Water converts the point into pond coordinates, rocks nearby leaves, emits a wake from the contact rim and paints the foreground splash on its existing clock. New modes shorten the active splash. Resizing, hiding the page, switching to stillness or leaving the pond removes it.
 
-The pointer guides the frog’s gaze even when it leaves the bubble for the search bar. The pond clock updates the gaze before skipping any idle frames. Resizing, landing or changing modes requests a fresh measurement. The bubble reflection returns to centre independently when the shell changes modes. A `pond-still` event lets other illustrations cancel running animations immediately when the user requests reduced motion.
+Pointer tracking on the app keeps the gaze active above dialogs. A dialog landing uses its own measured contour and draws the splash above its backdrop. The pond clock updates the gaze before skipping any idle frames. Resizing, landing or changing modes requests a fresh measurement. The bubble reflection returns to centre independently when the shell changes modes. A `pond-still` event lets other illustrations cancel running animations immediately when the user requests reduced motion.
 
 See `water.test.js`, `ripples.test.js` and `scripts/e2e/specs/halo.mjs` for tests of geometry, timing and interruptions.
 
-Reviewed: 9664c33c
+Reviewed: c26acaf6

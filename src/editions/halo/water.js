@@ -2,6 +2,7 @@ import { createRipples } from './ripples'
 import { createSplash } from './splash'
 import { readContour, edgePoint, caretPoint } from './contour'
 import { createDrift } from './drift'
+import { activeDialog } from './perches'
 import { createGaze } from './gaze'
 import { CANCEL_DRAG } from '../../input/gestureEvents'
 
@@ -104,7 +105,6 @@ function gestures(root, b, view, wake, gaze) {
     const { w, h, still } = view
     if (b.drag && b.drag.id === e.pointerId) b.move(e, w, h, still)
     if (still) return
-    gaze.follow(e)
     if (view.mode === 'orb') {
       view.glintX = clamp((e.clientX - view.left - w / 2 - b.x) / (b.r * 1.7), 1)
       view.glintY = clamp((e.clientY - view.top - h / 2 - b.y) / (b.r * 1.7), 1)
@@ -135,9 +135,12 @@ function gestures(root, b, view, wake, gaze) {
     }
     b.moved = false
   }
+  const page = root.closest('.app') || root
+  function track(e) {
+    if (!view.still) gaze.follow(e)
+  }
   function leave(e) {
     if (e.target !== root) return
-    gaze.center()
     view.glintX = view.glintY = 0
   }
   function cancel(e) {
@@ -150,11 +153,15 @@ function gestures(root, b, view, wake, gaze) {
     end({ pointerId, timeStamp: Infinity })
     if (button.hasPointerCapture(pointerId)) button.releasePointerCapture(pointerId)
   }
+  page.addEventListener('pointermove', track, true)
+  page.addEventListener('pointerleave', gaze.center)
   window.addEventListener(CANCEL_DRAG, cancel)
   window.addEventListener('blur', cancel)
   const events = { pointermove: move, pointerdown: start, pointerup: end, pointercancel: end, lostpointercapture: end, click, pointerleave: leave }
   for (const [key, fn] of Object.entries(events)) root.addEventListener(key, fn, true)
   return () => {
+    page.removeEventListener('pointermove', track, true)
+    page.removeEventListener('pointerleave', gaze.center)
     window.removeEventListener(CANCEL_DRAG, cancel)
     window.removeEventListener('blur', cancel)
     for (const [key, fn] of Object.entries(events)) root.removeEventListener(key, fn, true)
@@ -197,8 +204,10 @@ function disturbances(root, view, surface, activity, contour) {
     if (view.still || document.hidden) return
     const point = { x: detail.x - view.left, y: detail.y - view.top }
     impact('land', point, 1)
-    waves.emit('land', contour(), 1, point)
-    surface.splash.land(point, detail.scale, detail.home)
+    const app = root.closest('.app')
+    const dialog = activeDialog(app)
+    waves.emit('land', dialog ? readContour(dialog, view) : contour(), 1, point)
+    surface.splash.land(point, detail.scale, detail.home, dialog ? app : root)
   }
   function trail(kind, power) {
     if (view.still) return
@@ -248,7 +257,7 @@ export function startWater(canvas, scene, mode) {
   if (!surface) return
   const shell = root.querySelector('[data-halo]')
   const light = shell.querySelector('.halo-orb i')
-  const gaze = createGaze(shell.querySelector('.pond-eyes'))
+  const gaze = createGaze((root.closest('.app') || root).querySelector('.pond-eyes'))
   const b = float(shell)
   const view = { mode, w: 0, h: 0, left: 0, top: 0, time: 0, still: false, glintX: 0, glintY: 0 }
   const activity = { x: .5, y: .5, impact: 0, open: 0, still: false }

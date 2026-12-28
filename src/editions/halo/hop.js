@@ -1,3 +1,5 @@
+import { followPanels } from './perches'
+
 // Both positions are measured at the feet, in viewport coordinates. Size is the
 // rendered width of the 320-unit drawing, including any zoom on the bubble.
 function feet(anchor) {
@@ -19,13 +21,6 @@ export function airborne(from, to, t) {
     y: mix(from.y, to.y, t) - arch * t * (1 - t),
     size: mix(from.size, to.size, t)
   }
-}
-
-function dockFor(mode) {
-  if (mode === 'orb') return 'pad'
-  if (mode === 'search' || mode === 'ai') return 'search'
-  if (mode === 'bar') return 'bar'
-  return 'away'
 }
 
 // When Escape interrupts a leap, carry the existing angle and extended legs
@@ -69,6 +64,7 @@ export function guideFrog(mascot) {
   const perch = mascot.querySelector('.pond-perch')
   const flight = mascot.querySelector('.pond-flight')
   const body = mascot.querySelector('.pond-frog')
+  const rider = perch.parentElement
   let frame = 0, bounce, current
 
   function stop() {
@@ -76,6 +72,7 @@ export function guideFrog(mascot) {
     bounce?.cancel()
     current = null
     delete shell.dataset.hop
+    delete rider.dataset.hop
     flight.style.transform = ''
     body.style.transform = ''
     body.style.removeProperty('--kick')
@@ -87,11 +84,11 @@ export function guideFrog(mascot) {
     root.dispatchEvent(new CustomEvent('pond-land', { detail }))
   }
   function jump(from, home, speed) {
-    const direction = home ? -1 : 1
+    const direction = feet(perch).x < from.x ? -1 : 1
     const lead = from.pose ? 0 : .29 * speed
     const travel = speed * (from.pose ? 1.9 : 2.02)
     const start = performance.now()
-    shell.dataset.hop = home ? 'back' : 'out'
+    rider.dataset.hop = shell.dataset.hop = home ? 'back' : 'out'
     function update(now) {
       const target = feet(perch)
       if (!target.size) return stop()
@@ -106,26 +103,30 @@ export function guideFrog(mascot) {
     }
     update(start)
   }
-  function move(mode) {
-    const next = dockFor(mode), previous = perch.dataset.dock
-    if (previous === next) return
+  function visit(dock, position) {
+    const previous = perch.dataset.dock
     const from = current || feet(perch)
     stop()
-    perch.dataset.dock = next
-    if (!previous || previous === 'away' || next === 'away' || !from.size) return
+    perch.dataset.dock = dock
+    position()
+    if (!previous || !from.size) return
     const speed = duration(shell)
-    if (speed) jump(from, next === 'pad', speed)
+    if (speed) jump(from, dock === 'pad', speed)
   }
-  function nod({ detail }) {
-    if (detail.kind !== 'type' || current || bounce?.playState === 'running') return
-    if (perch.dataset.dock === 'search') bounce = settle(body, duration(shell), .045)
+  const panels = followPanels(mascot, rider, visit)
+  const app = root.closest('.app') || root
+  function nod() {
+    if (current || bounce?.playState === 'running') return
+    const speed = duration(shell)
+    if (speed && perch.dataset.dock !== 'pad') bounce = settle(body, speed, .045)
   }
   function dispose() {
+    panels.dispose()
     stop()
-    root.removeEventListener('pond-impact', nod)
+    app.removeEventListener('input', nod)
     root.removeEventListener('pond-still', stop)
   }
-  root.addEventListener('pond-impact', nod)
+  app.addEventListener('input', nod)
   root.addEventListener('pond-still', stop)
-  return { move, dispose }
+  return { move: panels.move, dispose }
 }

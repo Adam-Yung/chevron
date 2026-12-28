@@ -100,7 +100,7 @@ export function createSplash(root) {
   function clear() {
     canvas.remove()
   }
-  function land({ x, y }, scale, home) {
+  function land({ x, y }, scale, home, layer = root) {
     if (!ctx) return
     const size = Math.max(.48, Math.min(1.2, scale * (home ? 1 : 1.2)))
     const ratio = Math.min(2, window.devicePixelRatio || 1) * size
@@ -116,7 +116,8 @@ export function createSplash(root) {
     age = 0
     end = duration
     depth = home ? 20 : 10
-    root.append(canvas)
+    canvas.style.zIndex = layer === root ? '5' : 'calc(var(--z-popover) + 2)'
+    layer.append(canvas)
     draw(0)
   }
   function draw(dt) {

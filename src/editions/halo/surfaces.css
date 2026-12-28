@@ -95,13 +95,13 @@
 .halo-input .command-ai button:hover { background: var(--blush) }
 .halo [data-halo=engines] .command-bar { flex-wrap: wrap; height: auto; gap: 0 8px }
 .halo [data-halo=engines] .command-bar > button { height: 44px }
-.halo [data-halo=engines] .engine-list { width: 100%; order: 3; max-height: min(58dvh, 440px) }
+.halo [data-halo=engines] .engine-list { width: 100%; order: 3; max-height: min(58dvh, 440px, calc(var(--panel-limit) - 100px)) }
 .halo [data-halo=engines] .engine-list button { min-height: 44px; font-weight: 650 }
 .halo-input :is(.command-actions,.engine-list) button:focus-visible { outline-offset: -2px }
 
 /* Backdrop postcards */
 .halo-gallery {
-  max-height: calc(100dvh - 2 * var(--edge));
+  max-height: var(--panel-limit);
   overflow: auto;
   padding: 14px 20px 22px;
 }
@@ -165,6 +165,8 @@
 .halo .catalog { position: static; background: none; backdrop-filter: none }
 .halo .catalog:not([data-open]) { display: none }
 .halo .catalog-window {
+  max-height: var(--panel-limit);
+  overflow-y: auto;
   width: 100%;
   background: none;
   border: none;
@@ -198,6 +200,7 @@
 
 /* Match sheet-style dialogs without affecting the other layouts. */
 .app[data-edition=halo] [data-keep-focus]:has(> [role=dialog]) {
+  padding-top: var(--perch-room);
   --panel-danger: #a13142;
   --panel-hover: var(--soft);
   --panel-fill: #fff2e1;
@@ -206,6 +209,8 @@
   backdrop-filter: blur(6px);
 }
 .app[data-edition=halo] [role=dialog][aria-modal] {
+  max-height: calc(100dvh - var(--perch-room) - 28px);
+  min-height: 0;
   border: 2.5px solid var(--pond-ink);
   box-shadow: 0 5px var(--pond-ink), 0 15px #7a557a33;
 }
@@ -258,7 +263,7 @@
 }
 @media (max-height: 540px) {
   .halo .catalog-window { gap: 9px; padding: 10px }
-  .halo .catalog [data-grid] { --grid-h: max(72px, calc(100dvh - 2 * var(--edge) - 188px)) }
+  .halo .catalog [data-grid] { --grid-h: max(72px, calc(var(--panel-limit) - 188px)) }
   .halo-scene img { max-height: min(20dvh, 92px) }
 }
 @media (max-height: 520px) and (max-width: 680px) {
@@ -267,7 +272,7 @@
 }
 @media (max-height: 380px) {
   .halo .catalog-window { grid-template-columns: minmax(0,1fr) auto }
-  .halo .catalog [data-grid] { --grid-h: max(62px, calc(100dvh - 2 * var(--edge) - 142px)) }
+  .halo .catalog [data-grid] { --grid-h: max(62px, calc(var(--panel-limit) - 142px)) }
   .halo-gallery { padding: 6px 12px 12px }
   .halo-gallery header { margin-bottom: 5px }
   .halo-scene span { padding-block: 7px; font-size: 12px }

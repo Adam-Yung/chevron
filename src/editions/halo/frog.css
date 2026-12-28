@@ -6,7 +6,7 @@
   z-index: 4;
   pointer-events: none;
 }
-.pond-mascot svg {
+.pond-mascot svg, .pond-rider svg {
   position: absolute;
   width: 100%;
   display: block;
@@ -45,7 +45,22 @@
   width: var(--diameter);
 }
 .pond-perch[data-dock=bar] { left: calc(50% + var(--pane) * .12) }
-.pond-perch[data-dock=away] { opacity: 0 }
+/* Dialogs are siblings of the pond and have their own stacking context. */
+.pond-rider {
+  color: #603750;
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+}
+.app > .pond-rider { position: fixed; z-index: calc(var(--z-popover) + 1) }
+.pond-perch[data-dock=dialog] { left: var(--seat-x); top: var(--seat-y) }
+.pond-perch[data-dock=sites] { left: var(--seat-x, 36%) }
+.pond-perch[data-dock=scenes] { left: 50% }
+.pond-perch[data-dock=engines] { left: 29% }
+.pond-perch[data-dock=ai] { left: 34% }
+.pond-perch:is([data-dock=sites],[data-dock=scenes],[data-dock=engines],[data-dock=dialog]) {
+  width: calc(var(--perch-room) * 1.72);
+}
 .pond-perch::before {
   content: '';
   position: absolute;
@@ -93,5 +108,5 @@
   to { translate: 0 4px }
 }
 @media (max-height: 540px) {
-  .pond-perch[data-dock=search] { width: clamp(74px, calc(36dvh - 70px), 110px) }
+  .pond-perch:is([data-dock=search],[data-dock=ai]) { width: clamp(74px, calc(36dvh - 70px), 110px) }
 }
