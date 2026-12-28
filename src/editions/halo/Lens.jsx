@@ -1,10 +1,27 @@
 import './lens.css'
 
-// The drawing is in its raised pose. The hand always turns about the shoulder,
-// and the lens swivels in the grip so that its handle never leaves the hand.
-export default function Lens() {
-  return <g className="pond-shoulder">
-    <path fill="#c5e785" d="M188 159Q193 151 204 143Q218 133 219 150Q216 159 200 171"/>
+// Both forelegs plant their toes on the same baseline. The wrist of the
+// right foreleg carries the glass as the shoulder turns and the elbow bends.
+export default function Foreleg({ lens }) {
+  return <g className={lens ? 'pond-shoulder' : 'pond-left-arm'} strokeWidth="3">
+    <g transform="translate(192 166) rotate(-43.45)">
+      <g className="pond-sleeve">
+        <path stroke="none" fill="#c5e887" d="M-1-10Q13-13 27-10V10Q14 10 1 10Z"/>
+        <path fill="none" d="M-1-10Q13-13 26-10M1 10Q14 10 26 10"/>
+      </g>
+      <g className="pond-fingers">
+        <g className="pond-toes">
+          <path fill="#c5e887" d="M-1-10C-1-16 11-15 9-6C15-6 15 6 9 6C11 15-1 16-1 10"/>
+          <path d="M9-6l-2 1M9 6L7 5" strokeWidth="2.2"/>
+        </g>
+        {lens && <g transform="rotate(43.45) translate(-211 -148)"><Glass /></g>}
+      </g>
+    </g>
+  </g>
+}
+
+function Glass() {
+  return <>
     <g className="pond-wrist">
       <g className="pond-loupe">
         <defs>
@@ -29,5 +46,5 @@ export default function Lens() {
       </g>
     </g>
     <path className="pond-grip" fill="#cbeb88" d="M205 155C196 150 202 140 208 140Q215 137 219 142Q226 153 214 156Q209 158 205 155Z"/>
-  </g>
+  </>
 }

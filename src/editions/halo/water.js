@@ -2,6 +2,7 @@ import { createRipples } from './ripples'
 import { createSplash } from './splash'
 import { readContour, edgePoint, caretPoint } from './contour'
 import { createDrift } from './drift'
+import { createGaze } from './gaze'
 import { CANCEL_DRAG } from '../../input/gestureEvents'
 
 const clamp = (v, limit) => Math.max(-limit, Math.min(limit, v))
@@ -81,7 +82,7 @@ function float(shell) {
   return Object.assign(b, { render, move, frame, reset })
 }
 
-function gestures(root, b, view, wake, look) {
+function gestures(root, b, view, wake, gaze) {
   const button = root.querySelector('.halo-orb')
   let last = -100, waterPointer
   function start(e) {
@@ -103,8 +104,11 @@ function gestures(root, b, view, wake, look) {
     const { w, h, still } = view
     if (b.drag && b.drag.id === e.pointerId) b.move(e, w, h, still)
     if (still) return
-    const x = e.clientX - view.left - w / 2 - b.x, y = e.clientY - view.top - h / 2 - b.y
-    if (view.mode === 'orb') look(clamp(x / (b.r * 1.7), 1), clamp(y / (b.r * 1.7), 1))
+    gaze.follow(e)
+    if (view.mode === 'orb') {
+      view.glintX = clamp((e.clientX - view.left - w / 2 - b.x) / (b.r * 1.7), 1)
+      view.glintY = clamp((e.clientY - view.top - h / 2 - b.y) / (b.r * 1.7), 1)
+    }
     if (e.timeStamp - last < 95) return
     if (waterPointer === e.pointerId && e.buttons === 1) {
       last = e.timeStamp
@@ -131,9 +135,14 @@ function gestures(root, b, view, wake, look) {
     }
     b.moved = false
   }
-  const leave = e => { if (e.target === root) look(0, 0) }
-  function cancel() {
-    look(0, 0)
+  function leave(e) {
+    if (e.target !== root) return
+    gaze.center()
+    view.glintX = view.glintY = 0
+  }
+  function cancel(e) {
+    if (e.type === 'blur') gaze.center()
+    view.glintX = view.glintY = 0
     waterPointer = null
     if (!b.drag) return
     const pointerId = b.drag.id
@@ -239,21 +248,14 @@ export function startWater(canvas, scene, mode) {
   if (!surface) return
   const shell = root.querySelector('[data-halo]')
   const light = shell.querySelector('.halo-orb i')
-  const eyes = shell.querySelector('.pond-eyes')
+  const gaze = createGaze(shell.querySelector('.pond-eyes'))
   const b = float(shell)
-  const view = { mode, w: 0, h: 0, left: 0, top: 0, time: 0, still: false, gazeX: 0, gazeY: 0 }
+  const view = { mode, w: 0, h: 0, left: 0, top: 0, time: 0, still: false, glintX: 0, glintY: 0 }
   const activity = { x: .5, y: .5, impact: 0, open: 0, still: false }
   const contour = () => readContour(shell, view)
   const wake = disturbances(root, view, surface, activity, contour)
   let id = 0, previous = 0, lx = 0, ly = 0
 
-  function look(x, y) {
-    if (view.gazeX === x && view.gazeY === y) return
-    view.gazeX = x
-    view.gazeY = y
-    eyes?.style.setProperty('--look-x', (x * 3.5).toFixed(2) + 'px')
-    eyes?.style.setProperty('--look-y', (y * 2.8).toFixed(2) + 'px')
-  }
   function stillFrame() {
     if (!view.still) return
     surface.frame(scene, 0, 0, activity, contour())
@@ -268,6 +270,7 @@ export function startWater(canvas, scene, mode) {
       surface.resize(view.w, view.h)
     }
     if (view.mode === 'orb') b.r = Math.max(1, Math.min(shell.offsetWidth, view.w, view.h) / 2)
+    gaze.reposition()
     stillFrame()
   }
   function state(newScene, newMode) {
@@ -276,7 +279,8 @@ export function startWater(canvas, scene, mode) {
       const kind = newMode === 'orb' ? 'close' : view.mode === 'orb' ? 'open' : 'panel'
       view.mode = newMode
       b.reset()
-      look(0, 0)
+      view.glintX = view.glintY = 0
+      gaze.reposition()
       wake.morph(kind)
     }
     stillFrame()
@@ -284,8 +288,8 @@ export function startWater(canvas, scene, mode) {
   function shine(dt) {
     if (!light) return
     const rate = 1 - Math.exp(-5 * dt)
-    lx += (view.gazeX - lx) * rate
-    ly += (view.gazeY - ly) * rate
+    lx += (view.glintX - lx) * rate
+    ly += (view.glintY - ly) * rate
     const x = lx * 7 + 2.4 * Math.sin(view.time * .53)
     const y = ly * 6 + 1.5 * Math.cos(view.time * .77)
     light.style.transform = 'translate(' + x.toFixed(2) + '%, ' + y.toFixed(2) + '%)'
@@ -299,7 +303,9 @@ export function startWater(canvas, scene, mode) {
   }
   function tick(now) {
     id = requestAnimationFrame(tick)
-    if (now - previous < 30 && activity.impact === 0 && !b.drag && !b.x && !b.y) return
+    const moving = b.drag || b.x || b.y
+    gaze.update(moving || shell.hasAttribute('data-hop'))
+    if (now - previous < 30 && activity.impact === 0 && !moving) return
     const elapsed = Math.max(0, (now - previous) / 1000)
     const dt = Math.min(.1, elapsed)
     previous = now
@@ -316,11 +322,14 @@ export function startWater(canvas, scene, mode) {
     cancelAnimationFrame(id)
     view.still = activity.still = still
     if (still) root.dispatchEvent(new Event('pond-still'))
-    if (document.hidden || still) surface.splash.clear()
+    if (document.hidden || still) {
+      surface.splash.clear()
+      gaze.center()
+    }
     if (document.hidden) return
     if (still) {
       b.reset()
-      look(0, 0)
+      view.glintX = view.glintY = 0
       lx = ly = 0
       surface.waves.clear()
       if (light) light.style.transform = ''
@@ -336,14 +345,16 @@ export function startWater(canvas, scene, mode) {
   observer.observe(root)
   observer.observe(shell)
   const stopMotion = observeMotion(root, refresh)
-  const stopGestures = gestures(root, b, view, wake, look)
+  const stopGestures = gestures(root, b, view, wake, gaze)
   root.addEventListener('input', wake.input)
   root.addEventListener('pond-land', wake.land)
+  root.addEventListener('pond-land', gaze.reposition)
   function dispose() {
     stopMotion()
     stopGestures()
     root.removeEventListener('input', wake.input)
     root.removeEventListener('pond-land', wake.land)
+    root.removeEventListener('pond-land', gaze.reposition)
     surface.splash.clear()
     observer.disconnect()
     cancelAnimationFrame(id)

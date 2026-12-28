@@ -1,5 +1,5 @@
 import { memo, useLayoutEffect, useRef } from 'react'
-import Lens from './Lens'
+import Foreleg from './Lens'
 import { guideFrog } from './hop'
 import './frog.css'
 
@@ -14,8 +14,8 @@ function Raft() {
       <ellipse cx="69" cy="217" rx="9" ry="4.8" fill="#d9ec96"/>
       <ellipse cx="240" cy="222" rx="6.5" ry="3.7" fill="#d9ec96"/>
     </g>
-    <Daisy x={87} y={200} tilt={10} />
-    <Daisy x={235} y={197} tilt={-14} />
+    <Daisy x={75} y={194} tilt={10} />
+    <Daisy x={245} y={193} tilt={-14} />
   </g>
 }
 
@@ -27,42 +27,56 @@ export function Daisy({ x, y, tilt = 0 }) {
   </g>
 }
 
-function Face() {
-  return <>
-    <g stroke="none" fill="#fa9e91" opacity=".84">
-      <ellipse cx="108" cy="119" rx="11" ry="6" />
-      <ellipse cx="212" cy="119" rx="11" ry="6" />
-    </g>
-    <path stroke="#ffe3ba" strokeWidth="2" d="M105 117l-2 4m8-4l-2 4m100-4l-2 4m8-4l-2 4"/>
-    <g className="pond-eyes">
-      {[117, 203].map(x => <g key={x} className="pond-eye" stroke="none" fill="currentColor">
-        <ellipse cx={x} cy="100" rx="5.9" ry="6.7"/>
-        <circle cx={x-1.5} cy="97.7" r="1.7" fill="#fff"/>
-      </g>)}
-    </g>
-    <path className="pond-squint" strokeWidth="4" d="M109 102Q116 91 125 101M195 101Q203 91 211 102" fill="none"/>
-    <path className="pond-smile" d="M121 127Q160 146 199 127" fill="none"/>
-    <path className="pond-laugh" d="M140 129Q160 135 180 129C174 152 147 154 140 129Z" fill="#fa8e90"/>
-  </>
+function Eyes() {
+  return <g className="pond-eyes">
+    {[117, 203].map(x => <g key={x} className="pond-eye">
+      <ellipse cx={x} cy="100" rx="17.7" ry="18.6" fill="#fffdeb" strokeWidth="2.7"/>
+      <g className="pond-pupil" stroke="none">
+        <ellipse cx={x} cy="100" rx="10.55" ry="11.7" fill="url(#frog-pupil)"/>
+        <circle cx={x-3.5} cy="95.4" r="3.45" fill="white"/>
+        <circle cx={x+4} cy="102.5" r="1.55" fill="#ffffee"/>
+      </g>
+    </g>)}
+  </g>
 }
 
-function Legs() {
-  return <g fill="url(#frog-lime)" strokeWidth="3.1">
-    <path className="pond-left-arm" d="M123 174C99 149 95 187 108 191Q114 192 123 174Z"/>
-    <path className="pond-left-leg" d="M129 212C116 170 86 183 99 210S136 236 129 212Z"/>
-    <path className="pond-right-leg" d="M193 207C200 174 230 181 219 213S187 235 193 207Z"/>
+function Face() {
+  return <g>
+    <path fill="url(#frog-lime)" d="M79 125C79 115 85 110 87 101C88 82 99 71 116 71C129 71 138 77 144 86Q160 83 176 86C182 77 191 71 204 71C221 71 232 82 233 101C235 110 241 115 241 125C241 153 205 165 160 165C115 165 79 153 79 125Z"/>
+    <path fill="#aed977" stroke="none" d="M87 137C117 167 207 163 235 136C217 172 102 172 87 137Z"/>
+    <path stroke="#f4ffba" strokeWidth="4" d="M96 92Q99 82 110 79M191 82l4-2"/>
+    <g stroke="none" fill="#ffa395">
+      <ellipse cx="106" cy="128" rx="13.3" ry="7.4"/>
+      <ellipse cx="214" cy="128" rx="13.3" ry="7.4"/>
+    </g>
+    <path stroke="#ffdbb4" strokeWidth="2.4" d="M102 126l-2 4m9-4l-2 4m104-4l-2 4m9-4l-2 4"/>
+    <Eyes />
+    <path className="pond-squint" strokeWidth="5" d="M103 105Q116 87 130 105M190 105Q204 87 217 105" fill="none"/>
+    <path className="pond-smile" d="M134 129C140 139 154 139 160 131C166 139 180 139 186 129" fill="none"/>
+    <path className="pond-laugh" d="M141 130Q160 135 179 130C173 151 147 151 141 130Z" fill="#fa8e90"/>
+  </g>
+}
+
+function Haunch({ mirror = false }) {
+  return <g transform={mirror ? 'translate(320 0) scale(-1 1)' : undefined}>
+    <g className="pond-haunch" strokeWidth="3.2">
+      <path fill="#afd776" d="M131 188C116 158 90 169 94 192Q96 206 109 213L135 213Z"/>
+      <path fill="#c1e581" d="M131 221C110 223 100 219 96 216C91 211 95 208 100 209Q96 201 106 202L116 206Q100 190 111 184"/>
+      <path d="M116 206l6 4" strokeWidth="2.7"/>
+    </g>
   </g>
 }
 
 function Friend() {
   return <g className="pond-friend">
-    <path fill="url(#frog-lime)" d="M111 154C83 147 77 129 88 110C94 100 92 89 100 78C111 61 133 66 143 81Q160 78 177 81C188 62 215 63 223 83C228 96 226 100 233 114C241 134 230 148 209 154C235 198 207 226 159 226C108 226 89 192 111 154Z"/>
-    <path fill="#fffedc" stroke="none" d="M118 210C117 174 132 158 158 159C195 158 205 183 202 210C182 228 142 228 118 210Z"/>
-    <path fill="#a1c671" stroke="none" opacity=".72" d="M106 179C107 218 165 235 206 207C177 239 90 225 106 179"/>
-    <path stroke="#edffb3" strokeWidth="4" d="M104 88Q107 79 116 77M191 79l3-1"/>
+    <Haunch />
+    <Haunch mirror />
+    <path fill="#c5e887" d="M124 143C91 188 105 220 160 220C215 220 229 188 196 143Z"/>
+    <path fill="#fffbdc" stroke="none" d="M119 196C119 155 201 155 201 196C193 224 127 224 119 196Z"/>
+    <path fill="#98bf69" opacity=".48" stroke="none" d="M114 167Q158 183 206 167L202 151H119Z"/>
     <Face />
-    <Legs />
-    <Lens />
+    <g transform="translate(320 0) scale(-1 1)"><Foreleg /></g>
+    <Foreleg lens />
   </g>
 }
 
@@ -96,6 +110,11 @@ const Frog = memo(function Frog({ mode }) {
       <div className="pond-flight">
         <svg viewBox="0 0 320 320">
           <defs>
+            <linearGradient id="frog-pupil" x2="0" y2="1">
+              <stop stopColor="#462a44"/>
+              <stop offset=".67" stopColor="#59324b"/>
+              <stop offset="1" stopColor="#9e6175"/>
+            </linearGradient>
             <linearGradient id="frog-lime" x2="0" y2="1">
               <stop stopColor="#d0ef8d"/>
               <stop offset="1" stopColor="#bce384"/>

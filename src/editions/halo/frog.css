@@ -64,13 +64,14 @@
 [data-hop] .pond-raft-shadow { opacity: .12 }
 .pond-frog, .pond-friend { transform-origin: 160px 225px }
 .pond-frog { --kick: 0 }
-.pond-left-leg { transform-origin: 105px 190px; transform: rotate(calc(43deg * var(--kick))) }
-.pond-right-leg { transform-origin: 212px 190px; transform: rotate(calc(-48deg * var(--kick))) }
-.pond-left-arm { transform-origin: 114px 170px; transform: rotate(calc(68deg * var(--kick))) }
+.pond-haunch {
+  transform-origin: 121px 181px;
+  transform: translate(calc(-8px * var(--kick)), calc(4px * var(--kick))) rotate(calc(-20deg * var(--kick)));
+}
 .pond-squint, .pond-laugh { opacity: 0 }
 .pond-friend { animation: frog-breathe 5.5s ease-in-out infinite; transition: rotate var(--motion) var(--press) }
 .pond-eye { transform-box: fill-box; transform-origin: center; animation: frog-blink 6s infinite }
-.pond-eyes { transform: translate(var(--look-x,0px), var(--look-y,0px)); transition: transform .22s ease-out }
+.pond-pupil { transform: translate(var(--look-x,0px), var(--look-y,0px)); transition: transform .12s cubic-bezier(.2,.72,.32,1) }
 .pond-stars { animation: stars-sway 3.5s ease-in-out infinite alternate }
 [data-drag] .pond-friend { rotate: -6deg }
 .halo [data-halo][data-drag] :is(.pond-squint,.pond-laugh) { opacity: 1 }

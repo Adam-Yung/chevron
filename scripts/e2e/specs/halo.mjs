@@ -12,6 +12,19 @@ const openGallery = async page => {
 const selectedScene = page => page.locator('.halo-scene').evaluateAll(buttons =>
   buttons.findIndex(button => button.getAttribute('aria-pressed') === 'true'))
 
+// Measure each pupil inside its own eye so a blink, breath or smaller perch
+// cannot pass as a change in gaze. Directions are up-left, neutral, down-right.
+const facing = direction => {
+  const eyes = [...document.querySelectorAll('.pond-eye')]
+  return eyes.length === 2 && eyes.every(eye => {
+    const white = eye.querySelector(':scope > ellipse').getBoundingClientRect()
+    const pupil = eye.querySelector('.pond-pupil').getBoundingClientRect()
+    const x = (pupil.x + pupil.width / 2 - white.x) / white.width - .5
+    const y = (pupil.y + pupil.height / 2 - white.y) / white.height - .5
+    return direction ? x * direction > .04 && y * direction > .04 : Math.hypot(x, y) < .025
+  })
+}
+
 export default {
   async 'only the orb is visible at rest and the shape fits short and tall screens'(app) {
     const { page } = app
@@ -88,6 +101,27 @@ export default {
     await checkLine('sites')
   },
 
+  async 'both pupils follow the pointer on the pad and search rim, then rest on leave or reduced motion'(app) {
+    const { page } = app
+    await app.goto('?edition=bubble')
+    const look = async (x, y, direction) => {
+      await page.mouse.move(x, y)
+      await page.waitForFunction(facing, direction, { timeout: 3000 })
+    }
+    await look(300, 60, -1)
+    await look(990, 710, 1)
+    await look(-1, -1, 0)
+    await page.keyboard.type('2')
+    await page.waitForSelector('[data-halo=search]:not([data-hop])')
+    await look(670, 65, -1)
+    await look(910, 310, 1)
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.waitForFunction(facing, 0, { timeout: 3000 })
+    await page.mouse.move(330, 30)
+    await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+    assert(await page.evaluate(facing, 0), 'reduced motion keeps the pupils centered')
+  },
+
   async 'the magnifying glass turns in the hand, centers over the eye and lowers on leave'(app) {
     const { page } = app
     await app.goto('?edition=bubble')
@@ -100,7 +134,7 @@ export default {
     await page.mouse.move(640, 400)
     await page.waitForFunction(() => {
       const lens = document.querySelector('.pond-loupe > circle').getBoundingClientRect()
-      const eye = document.querySelector('.pond-eye:last-child ellipse').getBoundingClientRect()
+      const eye = document.querySelector('.pond-eye:last-child > ellipse').getBoundingClientRect()
       const dx = lens.x + lens.width / 2 - eye.x - eye.width / 2
       const dy = lens.y + lens.height / 2 - eye.y - eye.height / 2
       return lens.width > 25 && Math.hypot(dx, dy) < 1
