@@ -22,7 +22,13 @@ describe('workboxOptions', () => {
     expect(workboxOptions('/chevron/').navigateFallback).toBe('/chevron/index.html')
   })
 
-  it('leaves the standalone Halo preview to Pages even after visiting the homepage', () => {
+  it('activates updated start pages while a tab from the previous release stays open', () => {
+    const { clientsClaim, skipWaiting } = workboxOptions('/chevron/')
+    expect(skipWaiting).toBe(true)
+    expect(clientsClaim).toBe(true)
+  })
+
+  it('leaves the standalone copy to Pages even after visiting the homepage', () => {
     const { navigateFallbackDenylist } = workboxOptions('/chevron/')
     const excluded = path => navigateFallbackDenylist.some(re => re.test(path))
     expect(excluded('/chevron/halo')).toBe(true)
