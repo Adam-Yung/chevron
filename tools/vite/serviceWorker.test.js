@@ -21,4 +21,14 @@ describe('workboxOptions', () => {
   it('falls back to the app shell under the deploy base', () => {
     expect(workboxOptions('/chevron/').navigateFallback).toBe('/chevron/index.html')
   })
+
+  it('leaves the standalone Halo preview to Pages even after visiting the homepage', () => {
+    const { navigateFallbackDenylist } = workboxOptions('/chevron/')
+    const excluded = path => navigateFallbackDenylist.some(re => re.test(path))
+    expect(excluded('/chevron/halo')).toBe(true)
+    expect(excluded('/chevron/halo/')).toBe(true)
+    expect(excluded('/chevron/halo/index.html?edition=halo')).toBe(true)
+    expect(excluded('/chevron/')).toBe(false)
+    expect(excluded('/chevron/halogen')).toBe(false)
+  })
 })
