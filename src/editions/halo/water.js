@@ -1,4 +1,5 @@
 import { createRipples } from './ripples'
+import { createSplash } from './splash'
 import { readContour, edgePoint, caretPoint } from './contour'
 import { createDrift } from './drift'
 import { CANCEL_DRAG } from '../../input/gestureEvents'
@@ -6,11 +7,12 @@ import { CANCEL_DRAG } from '../../input/gestureEvents'
 const clamp = (v, limit) => Math.max(-limit, Math.min(limit, v))
 const quarter = Math.PI / 2
 
-function makeSurface(canvas) {
+function makeSurface(canvas, root) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   const drift = createDrift()
   const waves = createRipples()
+  const splash = createSplash(root)
   let width, height
   function resize(w, h) {
     width = w
@@ -20,13 +22,15 @@ function makeSurface(canvas) {
     canvas.height = Math.round(h * scale)
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
     waves.clear()
+    splash.clear()
   }
   function frame(scene, time, dt, activity, shape) {
     ctx.clearRect(0, 0, width, height)
     drift(ctx, width, height, time, scene, activity)
     waves.draw(ctx, dt, Math.min(width, height), scene, time, shape)
+    splash.draw(dt)
   }
-  return { ctx, waves, frame, resize }
+  return { ctx, waves, splash, frame, resize }
 }
 
 // Solve the damped return directly so the spring settles consistently even across long frames.
@@ -180,6 +184,13 @@ function disturbances(root, view, surface, activity, contour) {
     impact('tap', point, power)
     waves.emit('tap', { ...point, w: 0, h: 0, rx: 0, ry: 0 }, power)
   }
+  function land({ detail }) {
+    if (view.still || document.hidden) return
+    const point = { x: detail.x - view.left, y: detail.y - view.top }
+    impact('land', point, 1)
+    waves.emit('land', contour(), 1, point)
+    surface.splash.land(point, detail.scale, detail.home)
+  }
   function trail(kind, power) {
     if (view.still) return
     const shape = contour()
@@ -204,6 +215,7 @@ function disturbances(root, view, surface, activity, contour) {
   }
   function morph(kind) {
     if (view.still) return
+    surface.splash.release()
     const shape = contour()
     const linked = recent && view.time - recent.time < .18
     // An outside tap already sends a ripple from the water. Inside actions draw
@@ -217,14 +229,14 @@ function disturbances(root, view, surface, activity, contour) {
     waves.emit('idle', shape, view.mode === 'orb' ? .57 : .33)
     next = view.time + 5.3 + .8 * Math.sin(view.time * quarter)
   }
-  return { drop, trail, edge, input, morph, idle }
+  return { drop, land, trail, edge, input, morph, idle }
 }
 
 export function startWater(canvas, scene, mode) {
   if (!window.CanvasRenderingContext2D) return
-  const surface = makeSurface(canvas)
-  if (!surface) return
   const root = canvas.closest('.halo')
+  const surface = makeSurface(canvas, root)
+  if (!surface) return
   const shell = root.querySelector('[data-halo]')
   const light = shell.querySelector('.halo-orb i')
   const eyes = shell.querySelector('.pond-eyes')
@@ -304,6 +316,7 @@ export function startWater(canvas, scene, mode) {
     cancelAnimationFrame(id)
     view.still = activity.still = still
     if (still) root.dispatchEvent(new Event('pond-still'))
+    if (document.hidden || still) surface.splash.clear()
     if (document.hidden) return
     if (still) {
       b.reset()
@@ -325,10 +338,13 @@ export function startWater(canvas, scene, mode) {
   const stopMotion = observeMotion(root, refresh)
   const stopGestures = gestures(root, b, view, wake, look)
   root.addEventListener('input', wake.input)
+  root.addEventListener('pond-land', wake.land)
   function dispose() {
     stopMotion()
     stopGestures()
     root.removeEventListener('input', wake.input)
+    root.removeEventListener('pond-land', wake.land)
+    surface.splash.clear()
     observer.disconnect()
     cancelAnimationFrame(id)
   }

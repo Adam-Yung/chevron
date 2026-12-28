@@ -1,14 +1,15 @@
 import { memo, useLayoutEffect, useRef } from 'react'
+import Lens from './Lens'
+import { guideFrog } from './hop'
 import './frog.css'
 
-// All the parts live in the same 320-unit coordinate system. At half height
-// the pond turns into the lip of the open panel and the feet tuck out of view.
+// Both drawings share the same coordinates, with the feet at (160, 225).
 function Raft() {
   return <g className="pond-raft" strokeWidth="2.8">
     <path fill="#8da766" d="M49 210Q45 227 67 241L82 247 98 234Q89 243 90 250C123 266 202 262 224 252L223 236 234 248C254 241 273 226 271 209Z"/>
     <path fill="#a8ce81" d="M49 216C48 205 59 193 77 187Q86 185 104 197L94 184Q117 172 169 176Q205 176 216 182L206 196Q221 186 231 188C276 200 289 224 234 241Q230 230 219 225L223 245C186 257 122 256 91 243Q91 236 100 227Q86 231 82 239Q54 230 49 216Z"/>
     <g stroke="none">
-      <ellipse cx="159" cy="217" rx="69" ry="18" fill="#7e7966" opacity=".63"/>
+      <ellipse className="pond-raft-shadow" cx="159" cy="217" rx="69" ry="18" fill="#7e7966" opacity=".63"/>
       <path fill="#daee97" d="M145 242C137 235 170 240 187 235S207 241 196 242Q155 247 145 242Z"/>
       <ellipse cx="69" cy="217" rx="9" ry="4.8" fill="#d9ec96"/>
       <ellipse cx="240" cy="222" rx="6.5" ry="3.7" fill="#d9ec96"/>
@@ -47,22 +48,9 @@ function Face() {
 
 function Legs() {
   return <g fill="url(#frog-lime)" strokeWidth="3.1">
-    <path d="M123 174C99 149 95 187 108 191Q114 192 123 174Z"/>
-    <path d="M129 212C116 170 86 183 99 210S136 236 129 212Z"/>
-    <path d="M193 207C200 174 230 181 219 213S187 235 193 207Z"/>
-  </g>
-}
-
-function Hand() {
-  return <g className="pond-hand">
-    <g className="pond-loupe">
-      <path strokeWidth="11" d="M216 179l15-18"/>
-      <path stroke="#f6a377" strokeWidth="5" d="M216 179l15-18"/>
-      <circle cx="243" cy="146" r="21" fill="#fff5da"/>
-      <circle cx="243" cy="146" r="15.4" fill="#bfeaea" strokeWidth="2.7"/>
-      <path stroke="white" strokeWidth="4" d="M234 145q2-8 10-9"/>
-    </g>
-    <path fill="#c6e887" d="M211 179C208 171 214 168 218 166C230 164 232 178 222 183Q215 186 211 179Z"/>
+    <path className="pond-left-arm" d="M123 174C99 149 95 187 108 191Q114 192 123 174Z"/>
+    <path className="pond-left-leg" d="M129 212C116 170 86 183 99 210S136 236 129 212Z"/>
+    <path className="pond-right-leg" d="M193 207C200 174 230 181 219 213S187 235 193 207Z"/>
   </g>
 }
 
@@ -74,8 +62,7 @@ function Friend() {
     <path stroke="#edffb3" strokeWidth="4" d="M104 88Q107 79 116 77M191 79l3-1"/>
     <Face />
     <Legs />
-    <path className="pond-arm" fill="#c5e785" d="M186 165Q164 187 178 192Q184 195 195 181"/>
-    <Hand />
+    <Lens />
   </g>
 }
 
@@ -84,53 +71,40 @@ function Star({ x, y, size }) {
     d="M0-12Q2-2 10 0Q2 1 0 12Q-2 2-10 0Q-2-2 0-12Z"/>
 }
 
-function PeekingHands() {
-  return <g className="pond-paws" strokeWidth="3.7" fill="#c2e688">
-    {[114, 206].map(x => <g key={x} transform={`translate(${x} 159)`}>
-      <path d="M-13 0C-11-16 13-15 14 0C16 13 6 14 5 9Q0 19-5 9C-8 15-16 10-13 0Z"/>
-      <path d="M-5 8v-4M5 8v-4" strokeWidth="2.7"/>
-    </g>)}
-  </g>
+function LaunchPad() {
+  return <svg className="pond-base" viewBox="0 0 320 320">
+    <g className="pond-stars">
+      <Star x={76} y={98} size={.76}/>
+      <Star x={232} y={75} size={.8}/>
+      <Star x={248} y={91} size={.45}/>
+    </g>
+    <Raft />
+  </svg>
 }
 
-const Frog = memo(function Frog() {
+const Frog = memo(function Frog({ mode }) {
   const mascot = useRef(null)
+  const guide = useRef(null)
   useLayoutEffect(() => {
-    const root = mascot.current.closest('.halo')
-    const head = mascot.current.querySelector('.pond-frog')
-    let nod
-    const respond = ({ detail }) => {
-      if (detail.kind !== 'type' || nod?.playState === 'running') return
-      nod = head.animate([
-        { translate: '0 0' }, { translate: '0 7px', offset: .32 }, { translate: '0 0' }
-      ], { duration: 310, easing: 'ease-in-out' })
-    }
-    const stop = () => nod?.cancel()
-    root.addEventListener('pond-impact', respond)
-    root.addEventListener('pond-still', stop)
-    return () => {
-      stop()
-      root.removeEventListener('pond-impact', respond)
-      root.removeEventListener('pond-still', stop)
-    }
+    guide.current = guideFrog(mascot.current)
+    return () => guide.current.dispose()
   }, [])
+  useLayoutEffect(() => guide.current.move(mode), [mode])
   return <div ref={mascot} className="pond-mascot" aria-hidden="true">
-    <svg viewBox="0 0 320 320" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinejoin="round" strokeLinecap="round">
-      <defs>
-        <linearGradient id="frog-lime" x2="0" y2="1">
-          <stop stopColor="#d0ef8d"/>
-          <stop offset="1" stopColor="#bce384"/>
-        </linearGradient>
-      </defs>
-      <g className="pond-stars">
-        <Star x={76} y={98} size={.76}/>
-        <Star x={232} y={75} size={.8}/>
-        <Star x={248} y={91} size={.45}/>
-      </g>
-      <Raft />
-      <g className="pond-frog"><Friend /></g>
-      <PeekingHands />
-    </svg>
+    <LaunchPad />
+    <div className="pond-perch">
+      <div className="pond-flight">
+        <svg viewBox="0 0 320 320">
+          <defs>
+            <linearGradient id="frog-lime" x2="0" y2="1">
+              <stop stopColor="#d0ef8d"/>
+              <stop offset="1" stopColor="#bce384"/>
+            </linearGradient>
+          </defs>
+          <g className="pond-frog"><Friend /></g>
+        </svg>
+      </div>
+    </div>
   </div>
 })
 export default Frog

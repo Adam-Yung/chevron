@@ -94,6 +94,15 @@ describe('wave sources', () => {
     expect([x + w / 2, y + h / 2]).toEqual([135, 165])
   })
 
+  it('holds the landing wake at the contact rim when the frog immediately hops back', () => {
+    const ctx = canvas(), waves = createRipples()
+    waves.emit('land', panel, 1, { x: 271, y: 80 })
+    waves.draw(ctx, .12, 770, 0, 1, orb)
+    const [x, y, w, h] = ctx.roundRect.mock.calls[0]
+    expect([x + w / 2, y + h / 2]).toEqual([380, 225])
+    expect(ctx.createRadialGradient.mock.calls[0].slice(0, 2)).toEqual([271, 80])
+  })
+
   it('keeps a tap in the pond at its own coordinates as the panel closes', () => {
     const ctx = canvas(), waves = createRipples()
     waves.emit('tap', { x: 860, y: 485, w: 0, h: 0, rx: 0, ry: 0 }, 1)

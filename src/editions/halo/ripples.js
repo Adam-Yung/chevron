@@ -2,7 +2,7 @@ import { edgePoint, expand } from './contour'
 
 // The broad, tinted stroke is the trough on the far side of the white waterline.
 const ink = ['#ba6c9a', '#499f96', '#775296']
-const life = { tap: 1.24, drag: .92, return: 1.5, type: 1.02, open: 1.8, close: 1.62, panel: 1.47, idle: 2.7 }
+const life = { tap: 1.24, drag: .92, land: 1.08, return: 1.5, type: 1.02, open: 1.8, close: 1.62, panel: 1.47, idle: 2.7 }
 const follows = new Set(['type', 'open', 'close', 'panel', 'idle'])
 
 function trace(ctx, shape, offset) {
@@ -77,6 +77,12 @@ export function createRipples() {
     if (rings.length >= 10) rings.shift()
     rings.push({ kind, shape, power, point, age: 0 })
   }
+  // A landing is a real collision. Keep the wake on the rim at contact,
+  // even when the frog immediately hops back or the bubble is dragged away.
+  function source(ring, current) {
+    if (ring.kind === 'land') return ring.shape
+    return follows.has(ring.kind) || ring.point ? current : ring.shape
+  }
   function draw(ctx, dt, span, scene, time, current) {
     const scale = Math.max(.68, Math.min(1.26, span / 770))
     ctx.save()
@@ -85,7 +91,7 @@ export function createRipples() {
       const ring = rings[i]
       ring.age += dt
       if (ring.age >= life[ring.kind]) rings.splice(i, 1)
-      else drawWave(ctx, follows.has(ring.kind) || ring.point ? current : ring.shape, ring, scale, ink[scene])
+      else drawWave(ctx, source(ring, current), ring, scale, ink[scene])
     }
     waterline(ctx, current, scale, time)
     ctx.restore()

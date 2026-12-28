@@ -88,9 +88,8 @@ export default function Halo({ controls, sites, weather, search, browser }) {
   const body = useShape(mode)
   const { open, backdrop, focus } = useActions(mode)
   return <main className="halo" data-pond={scene} style={{ '--tint': tintOf(scene) }} onPointerDown={backdrop}>
-    <Landscape scene={scene} mode={mode} />
     <section data-halo={mode} aria-label="Launcher">
-      <Frog />
+      <Frog mode={mode} />
       <div className="pond-clip">
         <Orb active={mode === 'orb'} open={open} />
         <div className="halo-body" ref={body}>
@@ -103,5 +102,7 @@ export default function Halo({ controls, sites, weather, search, browser }) {
         </div>
       </div>
     </section>
+    {/* Measure the frog's launch point before the water resets a floating shell. */}
+    <Landscape scene={scene} mode={mode} />
   </main>
 }

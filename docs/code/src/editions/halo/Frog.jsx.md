@@ -1,7 +1,7 @@
 # src/editions/halo/Frog.jsx
 
-One inline SVG carries the frog from a seated pose on a lily pad to a small face peeking over search. The artwork shares a 320-unit view box with the bubble. It stays out of the accessibility tree and allows pointer events to reach the semantic button.
+The frog and lily pad are separate 320-unit drawings. On the pad the two view boxes coincide. The flight drawing has its origin at the frog’s feet (160, 225). Its zero-height parent anchors it to the search rim even while the panel moves. The pad and flowers remain in the bubble. Both drawings ignore pointer events and stay out of the accessibility tree.
 
-Hover or keyboard focus reveals the magnifying glass. The water simulation guides the gaze and sets the drag state. A typing impact nods the frog, with at most one nod running at a time. The still event cancels any remaining motion.
+The launcher sends mode changes to `guideFrog` in `hop.js`. The same frog stays mounted while the shoulders, legs and smile change with flight. `Lens.jsx` handles the magnifying glass. Pointer gaze, breathing and blinking operate within the moving drawing.
 
-Reviewed: 6b48c2c5
+Reviewed: e4bc177c

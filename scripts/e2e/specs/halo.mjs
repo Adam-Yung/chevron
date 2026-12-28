@@ -53,7 +53,9 @@ export default {
     })
     await app.goto('?edition=bubble')
     await page.evaluate(() => {
-      document.querySelector('.halo').addEventListener('pond-impact', e => { window.impact = e.detail })
+      document.querySelector('.halo').addEventListener('pond-impact', e => {
+        if (e.detail.kind !== 'land') window.impact = e.detail
+      })
     })
     const checkLine = async mode => {
       await waitFor(page, mode)
@@ -86,6 +88,87 @@ export default {
     await checkLine('sites')
   },
 
+  async 'the magnifying glass turns in the hand, centers over the eye and lowers on leave'(app) {
+    const { page } = app
+    await app.goto('?edition=bubble')
+    await page.evaluate(() => {
+      window.armMotion = []
+      document.querySelector('.pond-shoulder').addEventListener('transitionrun', e => {
+        if (e.target === e.currentTarget) window.armMotion.push(e.propertyName)
+      })
+    })
+    await page.mouse.move(640, 400)
+    await page.waitForFunction(() => {
+      const lens = document.querySelector('.pond-loupe > circle').getBoundingClientRect()
+      const eye = document.querySelector('.pond-eye:last-child ellipse').getBoundingClientRect()
+      const dx = lens.x + lens.width / 2 - eye.x - eye.width / 2
+      const dy = lens.y + lens.height / 2 - eye.y - eye.height / 2
+      return lens.width > 25 && Math.hypot(dx, dy) < 1
+    }, null, { timeout: 4000 })
+    await page.mouse.move(100, 120)
+    await page.waitForFunction(() => document.querySelector('.pond-loupe > circle').getBoundingClientRect().width < 1)
+    assert((await page.evaluate(() => window.armMotion.length)) >= 2, 'both directions interpolate the arm')
+  },
+
+  async 'typing lands the frog on the search rim once and Escape splashes down inside the bubble'(app) {
+    const { page } = app
+    await app.goto('?edition=bubble')
+    await page.evaluate(() => {
+      const shell = document.querySelector('[data-halo]')
+      const frog = document.querySelector('.pond-mascot .pond-frog')
+      window.landings = []
+      document.querySelector('.halo').addEventListener('pond-land', ({ detail }) => {
+        // Measure at impact, before the squash and rebound finish.
+        const splash = document.querySelector('.pond-splash')
+        window.landings.push({
+          ...detail, shell: shell.getBoundingClientRect().toJSON(),
+          frog: frog.getBoundingClientRect().toJSON(), splash: splash?.getBoundingClientRect().toJSON()
+        })
+      })
+    })
+    const settled = count => page.waitForFunction(n =>
+      window.landings.length >= n && !document.querySelector('[data-hop]'), count, { timeout: 5000 })
+    await page.keyboard.type('2+2')
+    await settled(1)
+    assertEqual(await app.query(), '2+2', 'the hop never blocks typing')
+    await page.keyboard.press('Escape')
+    await settled(2)
+    const landings = await page.evaluate(() => window.landings)
+    assertEqual(landings.map(p => p.home).join(), 'false,true', 'one splash per landing')
+    for (const { x, y, frog, splash } of landings) {
+      assert(x > frog.left && x < frog.right, 'splash centred under the frog')
+      assert(Math.abs(y - frog.bottom) < frog.height * .2, 'splash at the feet')
+      assert(splash && Math.abs(splash.left + splash.width / 2 - x) < 2, 'water effect aligned with impact')
+      assert(y > splash.top && y < splash.bottom, 'splash covers the contact point')
+    }
+    const [rim, pad] = landings
+    assert(Math.abs(rim.y - rim.shell.top) < 8, 'first landing touches the raised search bar')
+    assert(rim.x > rim.shell.left + rim.shell.width / 2 && rim.x < rim.shell.right, 'perch on the right side of the bar')
+    assert(pad.y > pad.shell.top + pad.shell.height / 2 && pad.y < pad.shell.bottom, 'return lands on the pad')
+    assertEqual(await app.query(), '', 'Escape clears search')
+  },
+
+  async 'Escape during takeoff cancels the unfinished search landing'(app) {
+    const { page } = app
+    await app.goto('?edition=bubble')
+    await page.evaluate(() => {
+      const shell = document.querySelector('[data-halo]')
+      window.landings = []
+      document.querySelector('.halo').addEventListener('pond-land', e => window.landings.push(e.detail.home))
+      // Interrupt the first frame in the browser, regardless of the speed of the test runner.
+      const observe = new MutationObserver(() => {
+        if (!shell.hasAttribute('data-hop')) return
+        observe.disconnect()
+        requestAnimationFrame(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
+      })
+      observe.observe(shell, { attributes: true, attributeFilter: ['data-hop'] })
+    })
+    await page.keyboard.type('a')
+    await page.waitForSelector('[data-halo=orb]:not([data-hop])', { timeout: 5000 })
+    assertEqual(await app.query(), '', 'the first key can be interrupted')
+    assertEqual(await page.evaluate(() => window.landings.join()), 'true', 'only the final destination splashes')
+  },
+
   async 'a tap wakes the second frog and reduced motion settles the entire pond'(app) {
     const { page } = app
     await app.goto('?edition=bubble')
@@ -98,6 +181,17 @@ export default {
     await tap()
     assertEqual(await page.locator('.pond-sleeper[data-awake]').count(), 0, 'no animation on new taps')
     assertEqual(await page.locator('.pond-leaf').evaluateAll(els => els.flatMap(el => el.getAnimations()).length), 0, 'no delayed leaf motion')
+    await page.evaluate(() => {
+      window.hops = 0
+      document.querySelector('.halo').addEventListener('pond-land', () => window.hops++)
+      new MutationObserver(() => window.hops++).observe(document.querySelector('[data-halo]'),
+        { attributes: true, attributeFilter: ['data-hop'] })
+    })
+    await page.keyboard.type('2')
+    await waitFor(page, 'search')
+    await page.keyboard.press('Escape')
+    await waitFor(page, 'orb')
+    assertEqual(await page.evaluate(() => window.hops), 0, 'reduced motion skips both the flight and the splash')
   },
 
   async 'dragging leaves search closed and Escape releases a captured pointer'(app) {

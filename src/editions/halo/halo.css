@@ -46,6 +46,14 @@
   transition: width var(--morph), height var(--morph), transform var(--morph), top var(--morph),
     border-radius var(--morph), background-color var(--morph), box-shadow var(--morph);
 }
+/* Leave time for the frog to push off before the rim moves away. A later
+   results resize uses the normal fast response once the frog is perched. */
+.halo [data-halo]:is([data-halo=orb], [data-halo=bar], [data-halo=search]) {
+  --morph: calc(var(--motion) * 1.82) cubic-bezier(.65,0,.25,1);
+}
+.halo [data-halo=orb]:not([data-hop]):has(.halo-orb:hover) {
+  --morph: calc(var(--motion) * 1.45) cubic-bezier(.19,.84,.26,1);
+}
 .pond-clip {
   isolation: isolate;
   position: absolute;
@@ -61,6 +69,9 @@
   box-shadow: 0 0 0 2.5px #795472, inset 0 0 0 3px #fff9ef9e, 3px 12px 0 3px #89528323;
 }
 .halo [data-halo=bar] { --radius: 40px }
+.halo [data-halo=search]:has(.pond-perch[data-dock=search]):not([data-hop]) {
+  --morph: calc(var(--motion) * 1.65) cubic-bezier(.19,.84,.26,1);
+}
 .halo [data-halo=sites] { --pane: min(730px, calc(100vw - 30px)) }
 .halo [data-halo=scenes] { --pane: min(704px, calc(100vw - 28px)) }
 .halo [data-halo=engines] { --pane: min(460px, calc(100vw - 28px)) }
@@ -101,7 +112,7 @@
   overflow: hidden;
   opacity: 1;
   touch-action: none;
-  transition: opacity calc(var(--motion) * 1.05) var(--ease);
+  transition: opacity calc(var(--motion) * 1.05) var(--ease) calc(var(--motion) * .48);
   background:
     radial-gradient(ellipse 70% 65% at 45% 30%, #fffef2b3, transparent),
     radial-gradient(ellipse at 50% 86%, #92dae6aa, transparent 58%),
@@ -110,7 +121,11 @@
     linear-gradient(155deg, #fff9d687, #ffeff6b8 56%, #f2cafa96);
   box-shadow: inset 0 0 0 3px #ffffffe3, inset 0 -11px 0 -3px #c9b4fc75;
 }
-.app .halo .halo-orb[inert] { opacity: 0; pointer-events: none }
+.app .halo .halo-orb[inert] {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: calc(var(--motion) * .35);
+}
 .halo-orb::before, .halo-orb i, .halo-orb .pond-sheen {
   position: absolute;
   inset: 0;
@@ -138,7 +153,8 @@
   }
 }
 @media (max-height: 540px) {
-  .halo [data-halo=search], .halo [data-halo=ai] { top: max(52px, 18dvh) }
+  .halo [data-halo=search] .command { --result-height: min(57dvh, calc(100dvh - 136px)) }
+  .halo [data-halo=search], .halo [data-halo=ai] { top: max(82px, 18dvh) }
 }
 @media (max-width: 590px) {
   .halo { --pane: calc(100vw - 24px) }

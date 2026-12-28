@@ -1,0 +1,39 @@
+/* A single progress value keeps the lens in the hand during a mid-lift reversal. */
+@property --pond-reach {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: true;
+}
+.pond-friend { --raise: 0 }
+[data-halo=orb]:not([data-drag],[data-hop]):has(.halo-orb:focus-visible) .pond-friend { --raise: 1 }
+@media (hover: hover) {
+  [data-halo=orb]:not([data-drag],[data-hop]):has(.halo-orb:hover) .pond-friend { --raise: 1 }
+}
+
+.pond-shoulder, .pond-eyes .pond-eye:last-child {
+  --pond-reach: var(--raise);
+  transition: --pond-reach calc(var(--motion) * (1.55 + .65 * var(--raise))) cubic-bezier(.34,-.055,.23,1.14);
+}
+.pond-shoulder {
+  transform-origin: 194px 165px;
+  /* Once the glass folds, spread this arm alongside the other one in flight. */
+  --spread: calc(var(--kick, 0) * clamp(0, 1 - 2 * var(--pond-reach), 1));
+  transform: rotate(calc((1 - var(--pond-reach)) * 173deg - var(--spread) * 114deg));
+}
+.pond-wrist {
+  transform-origin: 211px 148px;
+  transform: rotate(calc((1 - var(--pond-reach)) * (1 - .6 * var(--pond-reach)) * -91deg));
+}
+.pond-grip, .pond-loupe {
+  /* The glass opens out of the palm in the first half of the arc. */
+  --open: clamp(0, calc(var(--pond-reach) * 1.92), 1);
+  transform-origin: 211px 148px;
+  transform: scale(calc(var(--open) * var(--open) * (3 - 2 * var(--open))));
+}
+.pond-glint {
+  transform: translateX(clamp(-30px, calc((var(--pond-reach) - .84) * 265px), 30px));
+}
+.pond-eyes .pond-eye:last-child {
+  /* Magnify the live, blinking eye only when the glass passes over it. */
+  scale: clamp(1, calc(1 + (var(--pond-reach) - .86) * 5.6), 1.58);
+}
