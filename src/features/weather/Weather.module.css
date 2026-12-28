@@ -55,14 +55,36 @@
   display: block;
 }
 
-.loading {
-  font-size: 0.38em;
-  opacity: 0.5;
-  margin-left: 0.6em;
-  animation: pulse 1.5s ease-in-out infinite;
+.compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  padding: 1px 8px 1px 4px;
+  border: none;
+  border-radius: 9px;
+  font: 500 14px/1 var(--font), sans-serif;
+  transition: background 180ms ease;
 }
 
-@keyframes pulse {
-  0%, 100% { opacity: 0.5; }
-  50% { opacity: 0.2; }
+.compact .icon { order: -1; }
+.compact .icon svg { height: 100%; width: 100%; }
+.compact .temp { font-weight: 600; font-size: inherit; opacity: 1; }
+.place {
+  font-size: 13px;
+  margin-inline-start: 5px;
+  max-width: 12ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (hover: hover) {
+  .compact:hover { background: color-mix(in srgb, currentColor 9%, transparent); }
+}
+@media (max-width: 760px) {
+  .place { display: none; }
+  .compact { font-size: 13px; gap: 0; padding-inline: 0 4px; }
 }

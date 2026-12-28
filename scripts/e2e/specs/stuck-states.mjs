@@ -70,6 +70,7 @@ export default {
   },
 
   async 'a site launched by its trigger keeps its banner on the growing disc'(app) {
+    await app.goto('?edition=classic')
     // A 204 keeps the start page up, so the launch screen can be read.
     await app.context.route(/youtube\.com/, route => route.fulfill({ status: 204 }))
     await app.page.keyboard.type('y')

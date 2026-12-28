@@ -1,0 +1,148 @@
+@font-face {
+  font-family: 'Onest Variable';
+  src: url('./OnestLatin.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.app[data-edition] {
+  --font: 'Onest Variable', system-ui, sans-serif;
+  --font-display: var(--font);
+  --ease: cubic-bezier(.2,.75,.18,1);
+  --press: cubic-bezier(.2,1.5,.42,1);
+  --soft: color-mix(in srgb, var(--primary) 8%, transparent);
+  --border-radius: 18px;
+  font-family: var(--font);
+  color: var(--primary);
+  background: var(--secondary);
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-font-smoothing: antialiased;
+}
+.app[data-edition]::after { display: none }
+.app[data-edition=horizon] {
+  --primary: #f8faff;
+  --secondary: #101832;
+  --surface: #1e2a48;
+  --line: #364262;
+  --muted: #b4c1df;
+  --accent: #a2d5ff;
+}
+.app[data-edition=folio] {
+  --primary: #2c2c24;
+  --secondary: #f8f5ec;
+  --surface: #fffdf6;
+  --line: #d9d4c7;
+  --muted: #736f64;
+  --accent: #b24420;
+  --font-display: Newsreader, Georgia, serif;
+  --border-radius: 9px;
+  color-scheme: light;
+}
+.app[data-edition=signal] {
+  --primary: #f4f2eb;
+  --secondary: #161718;
+  --surface: #242526;
+  --line: #39393b;
+  --muted: #a0a1a2;
+  --accent: #ff712f;
+  --border-radius: 12px;
+}
+.app[data-still] *, .app[data-still] *::before, .app[data-still] *::after,
+.app[data-edition] *:is([inert]) * { animation-play-state: paused }
+.app[data-still] *, .app[data-still] *::before, .app[data-still] *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+:where(.home-shell, .switcher, .catalog), :where(.home-shell, .switcher, .catalog) * { box-sizing: border-box }
+:where(.home-shell, .switcher, .catalog) button {
+  background: none;
+  padding: 0;
+  border: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+:where(.home-shell, .switcher, .catalog) button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.home-shell {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  isolation: isolate;
+}
+.home-brand, .home-controls, .home-controls button, .sites-btn {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+.home-brand {
+  font-size: 20px;
+  letter-spacing: -.055em;
+  gap: 9px;
+  font-weight: 650;
+}
+.home-brand svg { width: 32px; height: 28px }
+.home-controls { gap: 6px }
+.home-controls button, .sites-btn {
+  gap: 9px;
+  min-width: 40px;
+  min-height: 40px;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 24px;
+  transition: color var(--motion), background var(--motion), transform var(--motion) var(--press), opacity var(--motion);
+}
+.home-controls svg, .sites-btn svg { width: 21px; height: 21px; stroke-width: 1.8 }
+.home-controls .edition-switch {
+  padding-inline: 14px;
+  margin-right: 6px;
+  border: 1px solid var(--line);
+}
+.edition-switch svg:first-child, .sites-btn svg { width: 19px; height: 19px }
+.edition-switch svg:last-child { width: 15px; height: 15px }
+.sites-btn { padding-inline: 14px }
+.sites-btn kbd, .pin-key {
+  font: 500 12px var(--font);
+  border-radius: 5px;
+  padding: 2px 5px;
+  border: 1px solid var(--line);
+}
+.sites-btn:disabled, .pins:not([data-shown]) { opacity: 0; pointer-events: none }
+@media (hover: hover) {
+  .home-controls button:hover, .sites-btn:hover { background-color: var(--soft); transform: translateY(-2px) }
+}
+.home-controls button:active, .sites-btn:active { transform: scale(.94) }
+.home-controls .preferences svg { transition: transform calc(var(--motion) * 1.5) var(--ease) }
+.home-controls .preferences:hover svg { transform: rotate(45deg) }
+.pins { transition: opacity var(--motion) var(--ease) }
+.pin-art { display: inline-flex; align-items: center; justify-content: center }
+.pin-art svg { width: 24px; height: 24px }
+.pin-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100% }
+@media (max-width: 560px) {
+  .home-brand { gap: 6px; font-size: 17px }
+  .home-brand svg { width: 26px }
+  .home-controls { gap: 0 }
+  .home-controls .edition-switch { min-height: 36px; padding-inline: 11px; gap: 6px; font-size: 13px; margin-right: 3px }
+  .edition-switch svg:first-child { display: none }
+  .sites-btn kbd { display: none }
+}
+@media (max-width: 355px) {
+  .home-brand span { display: none }
+}
+
+/* A page is usable immediately, even when entered from the chooser. */
+.home-shell > div { animation: edition-in calc(1.45 * var(--motion)) var(--ease) }
+@keyframes edition-in { from { opacity: .48; transform: translateY(5px) } }
+.app[data-edition] [role=status] > span { outline: none }
+
+[data-edition] [data-testid=offline-pill] {
+  left: 50%;
+  bottom: 10px;
+  translate: -50% 0;
+  outline: none;
+  border-radius: var(--border-radius);
+  box-shadow: 0 2px 12px rgb(0 0 0 / .18);
+}

@@ -1,0 +1,44 @@
+/* A single progress value keeps the lens in the hand during a mid-lift reversal. */
+@property --pond-reach {
+  syntax: "<number>";
+  initial-value: 0;
+  inherits: true;
+}
+.pond-friend { --raise: 0; --pond-reach: 0 }
+[data-halo=orb]:not([data-drag],[data-hop]):has(.halo-orb:focus-visible) .pond-friend { --raise: 1 }
+@media (hover: hover) {
+  [data-halo=orb]:not([data-drag],[data-hop]):has(.halo-orb:hover) .pond-friend { --raise: 1 }
+}
+
+.pond-shoulder, .pond-eyes .pond-eye:last-child {
+  --pond-reach: var(--raise);
+  transition: --pond-reach calc(var(--motion) * (1.55 + .65 * var(--raise))) cubic-bezier(.34,-.055,.23,1.14);
+}
+.pond-shoulder, .pond-left-arm {
+  transform-origin: 192px 166px;
+  /* Once the glass folds, spread this arm alongside the other one in flight. */
+  --spread: calc(var(--kick, 0) * clamp(0, 1 - 2 * var(--pond-reach), 1));
+  transform: rotate(calc((1 - var(--pond-reach)) * 149.71deg - var(--spread) * 76deg));
+}
+/* The planted hand is 50 units from the shoulder and the raised hand
+   is 26.17 units away. Keep the fingers round as the arm folds. */
+.pond-sleeve { transform: scaleX(calc(1.91 - .91 * var(--pond-reach))) }
+.pond-fingers { transform: translateX(calc(50px - 23.83px * var(--pond-reach))) }
+.pond-wrist {
+  transform-origin: 211px 148px;
+  transform: rotate(calc((1 - var(--pond-reach)) * (1 - .6 * var(--pond-reach)) * -91deg));
+}
+/* The glass opens out of the palm as the fingers curl around the handle. */
+.pond-shoulder .pond-fingers { --open: clamp(0, calc(var(--pond-reach) * 1.92), 1) }
+.pond-shoulder .pond-toes { transform: scaleX(calc(1 - .62 * var(--open))) }
+.pond-grip, .pond-loupe {
+  transform-origin: 211px 148px;
+  transform: scale(calc(var(--open) * var(--open) * (3 - 2 * var(--open))));
+}
+.pond-glint {
+  transform: translateX(clamp(-30px, calc((var(--pond-reach) - .84) * 265px), 30px));
+}
+.pond-eyes .pond-eye:last-child {
+  /* Magnify the live, blinking eye only when the glass passes over it. */
+  scale: clamp(1, calc(1 + (var(--pond-reach) - .86) * 2.1), 1.24);
+}

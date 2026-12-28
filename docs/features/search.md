@@ -10,7 +10,7 @@ before the page is ready is kept (Enter only counts once it is). What Enter does
 
 | You type | Enter does |
 |---|---|
-| A macro trigger (`gh`, `yt`) | Opens that site |
+| A macro trigger (`git`, `yt`) | Opens that site |
 | Trigger + command (`yt?lofi`, `y/dQw4w9WgXcQ`) | Runs the macro's command (search the site, open an id) |
 | A web address (`github.com/foo`, `localhost:3000`) | Opens it directly (local addresses over http) |
 | Math, units, currency, time zones | Copies the answer (see `docs/features/instant-answers.md`) |
@@ -30,7 +30,10 @@ turned off in Settings.
 Local suggestions appear on the same keystroke. Google's arrive after a short pause and are cached, so retyping or backspacing never
 waits. Offline, everything except Google's suggestions and currency still works.
 
-## The blob
+## Destination preview
+Horizon, Folio and Signal show the current action beneath the field. Select the engine icon to change the default engine. Escape closes the list and restores the field. A visible AI answer suppresses the suggestion controls until dismissed.
+
+## The Sleeve Patch blob
 While you type, the chevron becomes a line on the left that springs out into a curve, and the shape inside it shows where Enter will go, in that site's or engine's first colour, dyed to sit on the canvas.
 
 When Enter opens a result in the same tab, a disc grows from the blob over the screen and keeps the blob's scrolling banner; for a

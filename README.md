@@ -1,40 +1,39 @@
-# Chevron
+# Bubble
 
-<p align="center">
-  <img width="80%" src="https://i.imgur.com/Wa7HcuW.png">
-</p>
+[Open Bubble](https://adam-yung.github.io/chevron/)
 
-<p align="center">
-  <strong>Your browser's blank tab is wasted space. Chevron turns it into a command center.</strong><br/>
-  Search, calculate, convert currencies, launch bookmarks, ask AI — all from a single animated interface that works offline.
-</p>
+![A smiling frog and two daisies in a soap bubble on a pink pond](src/editions/bubble-preview.webp)
 
-<p align="center">
-  <a href="https://adam-yung.github.io/chevron/">Try the Live Demo</a> &nbsp;·&nbsp;
-  <a href="https://github.com/Adam-Yung/chevron/releases/latest">Download</a> &nbsp;·&nbsp;
-  <a href="#get-started">Get Started</a>
-</p>
+Type to search, press **Shift** to open your sites or click the frog to reveal the controls. **Escape** takes you back to the pond. The picture button switches between **Petal pond**, **Mint spring** and **Firefly dusk**. The layers button changes layouts.
 
----
+Move your cursor around the pond and watch the frog follow it with both eyes. Hover over the frog to see it raise its magnifying glass. Start typing and it jumps from the lily pad to the top of search. Press **Escape** to send it home. Each landing throws up a little splash and ripples at its feet.
 
-## Why Chevron?
+Two little fish explore the whole pond and dart ahead when a ripple reaches them. Watch the bees land on the daisies and lotus, fold their wings and rest before taking off. Tap near a bee to see it scatter pollen.
 
-Every time you open a new tab, you get a blank page or a cluttered browser default. Chevron replaces that dead space with a fast, beautiful launcher that keeps your hands on the keyboard and your focus on what matters.
+Drag the bubble across the water and release it. Ripples follow the outline as it stretches into a search bar or lifts into a results panel. Each keystroke sends a small wave from the text cursor. Tap the water to rock the lily pads, or tap the sleeping frog for a surprise.
 
-- **Instant** — loads from a single HTML file, no server required, works offline
-- **Private** — all data stays in your browser's local storage, no accounts, no telemetry
-- **Portable** — runs anywhere: desktop browsers, Android tablets via Termux, Raspberry Pi kiosks, self-hosted servers
-- **Customizable** — 6 theme presets, full color control, editable macros, configurable search engines
+Turn on reduced motion in your system settings or set animation speed to zero for a still pond.
 
----
+## Other start pages
+
+| [Horizon](src/editions/horizon-preview.webp) | [Folio](src/editions/folio-preview.webp) | [Signal](src/editions/signal-preview.webp) |
+|---|---|---|
+| ![A twilight lake behind the clock](src/editions/horizon-preview.webp) | ![A landscape print and a directory on cream paper](src/editions/folio-preview.webp) | ![An orange dot matrix clock and waveform](src/editions/signal-preview.webp) |
+| Cycle through three landscapes or hide the controls for a quiet clock. Typing brings search back. | Pick a print ink and browse a directory of your sites. The greeting changes with the time of day. | Switch between three interactive waveforms, launch sites from raised keys and start a 25-minute focus session. |
+
+You can switch layouts in **Settings → Appearance → Start page** too. Search, history and saved sites follow you. The original Sleeve Patch layout is still available there.
+
+A fresh install opens Bubble. Use `?edition=bubble`, `?edition=horizon`, `?edition=folio` or `?edition=signal` to select a specific layout. A link overrides the saved choice.
+
+Run `npm ci` and `npm run dev` for local development. For a portable copy, run `npm run build` and open `dist/index.html`. All artwork, fonts, icons and configuration are included.
 
 ## What You Can Do
 
 ### Search smarter
-Start typing and Chevron shows suggestions from Google autocomplete and your personal history. Press Enter to search. That's it — no clicking, no menus.
+Start typing and Bubble shows suggestions from Google autocomplete and your personal history. Press Enter to search. That's it — no clicking, no menus.
 
 ### Launch anything with macros
-Set up short triggers for your most-visited sites. Type `gh` and press Enter to go straight to GitHub. Type `so?how to center a div` to search Stack Overflow directly. Macros are fully customizable with colors, icons, and keyboard shortcuts.
+Set up short triggers for your most-visited sites. Type `git` and press Enter to go straight to GitHub. Type `so?how to center a div` to search Stack Overflow directly. Macros are fully customizable with colors, icons, and keyboard shortcuts.
 
 ### Get instant answers
 No need to open a calculator app or Google a conversion:
@@ -52,50 +51,49 @@ Type a web address (`github.com/you`, `localhost:3000`) and Enter goes straight 
 new tab.
 
 ### Ask AI inline
-Double-tap Space to stream an answer from ChatGPT, Ollama, LM Studio, or any OpenAI-compatible endpoint. The response appears right above the search bar — no context switching.
+Double-tap Space to stream an answer from ChatGPT, Ollama, LM Studio, or any OpenAI-compatible endpoint. The response appears beside your query. Press Esc to return to suggestions.
 
 ### See the weather at a glance
 A minimal weather chip shows current conditions. Click it for a 5-day forecast. Powered by OpenWeatherMap (free tier).
 
 ### Browse your macros visually
-Your pinned sites sit in a dock at the bottom of the start screen. Tap Shift (or right-click, or scroll up) to open the full card
-grid with the clock: type to filter, arrows and Enter to open, or Shift plus a card's letter to jump directly.
+Choose **All sites**, tap Shift, right-click or scroll up to open the grid. Type to filter, move with the arrows and press Enter to open a site. Shift plus a card’s letter opens it directly. Star and reorder entries in **Settings → Macros** to change which sites appear first.
 
 ### Stay in control
-Press `?` to see every keyboard shortcut. Open Settings to configure everything from search engines to animation behavior. Export your config as JSON and carry it between machines.
+Press `?` to see every keyboard shortcut. Open Settings to configure everything from search engines to animation behavior. Export your macros, commands and engines as JSON to carry them between machines.
 
 ---
 
 ## Get Started
 
-Chevron works anywhere a modern browser runs. Choose the setup that fits your workflow:
+Bubble works anywhere a modern browser runs. Choose the setup that fits your workflow:
 
 ### Option 1: Local file (simplest)
 
 Open the HTML file directly in your browser. Zero dependencies, works offline, nothing to install.
 
-1. [Download the latest release](https://github.com/Adam-Yung/chevron/releases/latest)
+1. Download the `bubble` artifact from a successful [branch build](https://github.com/Adam-Yung/chevron/actions/workflows/ci.yml?query=branch%3Amaster) while signed in to GitHub.
 2. Unzip anywhere
 3. Set your browser's homepage or new-tab URL to the file:
    ```
-   file:///path/to/chevron/dist/index.html
+   file:///path/to/Bubble.html
    ```
 
 **Best for:** Single machine, maximum privacy, offline-first use.
 
 ### Option 2: Local HTTP server (recommended for daily use)
 
-Serving over localhost fixes the Chromium address-bar focus issue — when you open a new tab, the cursor lands in Chevron's search field instead of the browser's URL bar.
+Serving over localhost fixes the Chromium address-bar focus issue — when you open a new tab, the cursor lands in Bubble's search field instead of the browser's URL bar.
 
 **Using Python (already on most systems):**
 ```bash
-cd /path/to/chevron/dist
+cd /path/to/dist
 python3 -m http.server 8080
 ```
 
 **Using Node.js:**
 ```bash
-npx http-server /path/to/chevron/dist -p 8080
+npx http-server /path/to/dist -p 8080
 ```
 
 Then set `http://localhost:8080` as your new-tab page.
@@ -106,13 +104,13 @@ Then set `http://localhost:8080` as your new-tab page.
 
 ### Option 3: Android tablet or phone (Termux)
 
-Run Chevron as your mobile browser's startpage without any cloud service:
+Run Bubble as your mobile browser's startpage without any cloud service:
 
 1. Install [Termux](https://f-droid.org/packages/com.termux/) from F-Droid
 2. Inside Termux:
    ```bash
    pkg install python
-   cd ~/storage/shared/Download   # or wherever you unzipped Chevron
+   cd ~/storage/shared/Download   # or wherever you unzipped Bubble
    python3 -m http.server 8080
    ```
 3. Open Chrome → Settings → Homepage → `http://localhost:8080`
@@ -122,12 +120,12 @@ Run Chevron as your mobile browser's startpage without any cloud service:
 
 ### Option 4: Self-hosted on your network
 
-Serve Chevron from a Raspberry Pi, NAS, or home server so every device on your network can use it:
+Serve Bubble from a Raspberry Pi, NAS, or home server so every device on your network can use it:
 
 ```bash
 # On your server
-git clone https://github.com/Adam-Yung/chevron.git
-cd chevron
+git clone https://github.com/Adam-Yung/chevron.git bubble
+cd bubble
 npm install && npm run build
 python3 -m http.server 8080 --directory dist --bind 0.0.0.0
 ```
@@ -138,13 +136,7 @@ Then point any browser on your network to `http://<server-ip>:8080`.
 
 ### Option 5: GitHub Pages (cloud-hosted)
 
-Host your own instance for free on GitHub — accessible from anywhere with an internet connection.
-
-1. Fork the repository
-2. Go to **Settings → Pages → Source: GitHub Actions**
-3. Push to `master`; the **Deploy Pages** workflow publishes `https://<you>.github.io/chevron/`
-
-**Best for:** Access from multiple machines without running a server. Depends on your internet connection, so not ideal as a primary daily driver.
+[Open the start page](https://adam-yung.github.io/chevron/). The pond opens by default and the page remembers your chosen layout. Use [the Bubble link](https://adam-yung.github.io/chevron/?edition=bubble) to open the pond directly. Existing bookmarks under `/chevron/halo/` load a standalone copy built from the same commit.
 
 ---
 
@@ -154,11 +146,11 @@ Host your own instance for free on GitHub — accessible from anywhere with an i
 |---|---|---|---|---|
 | Local file | Yes | No* | No | 1 minute |
 | Local HTTP server | Yes | Yes | No | 2 minutes |
-| Termux (Android) | Yes | Yes | No | 5 minutes |
+| Termux (Android) | Yes | No | No | 5 minutes |
 | Self-hosted LAN | Yes | Yes | Yes | 10 minutes |
-| GitHub Pages | No | Yes | Yes | 3 minutes |
+| GitHub Pages | After first load | Yes | Yes | 3 minutes |
 
-*Chromium doesn't focus page content for `file://` URLs by default.
+*The browser can reserve focus for its address bar on a new tab. Bubble skips autofocus on touch screens so the on-screen keyboard stays closed.
 
 ---
 
@@ -167,8 +159,7 @@ Host your own instance for free on GitHub — accessible from anywhere with an i
 ### Settings panel
 Click the gear icon (top-right) to configure:
 - **General** — search engine, language, history on/off
-- **Appearance** — theme presets (midnight, forest, burgundy, slate, dune, noir) or full custom colors. The default look is a
-  sewn sleeve patch; the earlier glass look is the `stable` git tag
+- **Appearance** — start page, pinned sites and gestures. Sleeve Patch also offers theme presets and custom colors.
 - **Query** — font sizes, suggestion limits, AI provider setup
 - **Weather** — API key, location, units
 
@@ -200,7 +191,7 @@ The script looks for a vector icon (Simple Icons, then the site's own favicon.sv
   mysite: '<svg xmlns="http://www.w3.org/2000/svg" ...>...</svg>',
 ```
 
-Export your config to carry it between machines. Import any compatible JSON file to restore.
+Import a compatible JSON file to restore your macros, commands and engines. Your page choice, scenes, ink, waveform and focus timer stay in this browser.
 
 ### AI setup
 
@@ -213,7 +204,7 @@ Export your config to carry it between machines. Import any compatible JSON file
 
 Pick the **OpenAI** provider for LM Studio and other OpenAI-compatible servers.
 
-Chevron never probes localhost unless you explicitly configure a local provider with both a URL and model name.
+Bubble never probes localhost unless you explicitly configure a local provider with both a URL and model name.
 
 ---
 
@@ -249,7 +240,7 @@ Two build profiles:
 
 | Command | Output | Use case |
 |---|---|---|
-| `npm run build` | Single `index.html` (~1 MB, everything inlined) | Local file, release zip, Termux |
+| `npm run build` | Single `index.html` (~2.3 MB, everything inlined) | Local file, release zip, Termux |
 | `npm run build:hosted` | Multi-file with cache-friendly hashes | HTTP servers, GitHub Pages |
 
 ---

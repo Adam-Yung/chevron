@@ -1,6 +1,8 @@
 # src/app/bootShell.js
 
-The app's side of the first-paint shell in `index.html`. The shell itself:
+The app's side of the first-paint shell in `index.html`. Bubble, Horizon, Folio and Signal use their own background colours and dismiss the shell when `Home` mounts. Both `?edition=bubble` and previously shared `?edition=halo` links use the same startup colours.
+
+The details below describe Sleeve Patch and the shared early input field.
 
 - **Why a shell:** on a cold visit over Slow 4G nothing contentful painted for about 4 s; the user saw a flat colour. The shell is
   the idle screen's chevron, drawn as inline SVG at the canvas's exact position, size, thickness and colour, so the moment React's

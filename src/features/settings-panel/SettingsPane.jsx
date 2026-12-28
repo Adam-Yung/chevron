@@ -1,5 +1,4 @@
-import settings from '../../settings/schema'
-import camelCaseToTitle from '../../lib/camelCaseToTitle'
+import settings, { tabLabel } from '../../settings/schema'
 import MacrosEditorBody from '../macros-editor/MacrosEditorBody'
 import Category from './Category/Category'
 import GeocodeRow from './GeocodeRow'
@@ -17,7 +16,7 @@ function PaneTitle({ children, subtitle }) {
 const WEATHER_SUBTITLE = (
   <>
     Requires a free <a href="https://openweathermap.org/api" target="_blank" rel="noreferrer">OpenWeatherMap</a> API key.
-    Enter your key, type a city, and click Resolve to auto-fill coordinates.
+    Enter your key and city, then choose Resolve to find your location.
   </>
 )
 
@@ -32,7 +31,7 @@ export default function SettingsPane({ tab, hidden, current, onChange }) {
   if (tab === 'macros') {
     return (
       <>
-        <PaneTitle subtitle="Edit macros, commands, and search engines. Saved to localStorage; bundled config is the fallback.">Macros</PaneTitle>
+        <PaneTitle subtitle="Star a site to pin it. Reorder the list to choose which sites appear first.">Macros</PaneTitle>
         <MacrosEditorBody />
       </>
     )
@@ -48,7 +47,7 @@ export default function SettingsPane({ tab, hidden, current, onChange }) {
   }
   return (
     <>
-      <PaneTitle>{camelCaseToTitle(tab, true)}</PaneTitle>
+      <PaneTitle>{tabLabel(tab)}</PaneTitle>
       <CategoryFields path={tab} hidden={hidden} current={current} onChange={onChange} />
     </>
   )

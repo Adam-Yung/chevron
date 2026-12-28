@@ -5,23 +5,22 @@
     <!-- Double-tap zoom is stopped with CSS touch-action (src/app/global.css), never user-scalable=no: blocking pinch-zoom
          fails low-vision users. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover" />
-    <meta name="description" content="Chevron — a keyboard-driven browser start page with search, macros, AI, and weather.">
-    <meta name="theme-color" content="#26364a">
-    <meta property="og:title" content="Chevron">
-    <meta property="og:description" content="Your browser's blank tab is wasted space. Chevron turns it into a command center.">
-    <meta property="og:image" content="https://i.imgur.com/Wa7HcuW.png">
+    <meta name="description" content="Bubble is a quiet start page with instant search, shortcuts and pinned sites.">
+    <meta name="theme-color" content="#ffcedc">
+    <meta property="og:title" content="Bubble">
+    <meta property="og:description" content="Four start pages with keyboard shortcuts, pinned sites, instant answers and offline support.">
     <meta property="og:type" content="website">
-    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:card" content="summary">
     <link rel="icon" type="image/svg+xml" href="favicon.svg">
     <link rel="manifest" href="manifest.json">
     <!-- crossorigin: fonts are fetched in CORS mode; a preload without it is not reused and the font downloads twice. -->
     <link rel="preload" href="fonts/Onest/Onest.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/Graduate/Graduate.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="font.css">
-    <title>Chevron</title>
+    <title>Bubble</title>
 
-    <!-- First-paint shell (docs/code/src/app/bootShell.js.md): the idle chevron and a hidden field that keeps keys typed before React
-         mounts. The defaults below are the default theme's; the script swaps in the saved theme and chevron settings. -->
+    <!-- Early typing goes to a hidden field until React mounts. The modern layouts start with a bubble.
+         Sleeve Patch uses its own inline stitched stripe to preserve custom colour and size. -->
     <style>
       html { background-color: #cbbd94; --boot-chevron: #a8402c; --boot-thread: #efe6cc; --boot-accent: #71500d;
         background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
@@ -43,20 +42,53 @@
       #boot-shell path:nth-child(4) { stroke-width: calc(var(--t) * 0.56) }
       #boot-shell path:nth-child(n+3) { display: var(--boot-stitch, inline) }
       #boot-input { position: absolute; top: 50%; left: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; resize: none }
+      html[data-start] { background: #132345 }
+      html[data-start="folio"] { background: #f8f5ec }
+      html[data-start="signal"] { background: #161718 }
+      html[data-start="halo"] { background: var(--pond-boot, #ffcedc) }
+      html[data-start] #boot-shell svg, html[data-start] #boot-shell::after { display: none }
+      html[data-start] #boot-shell::before {
+        content: ''; position: absolute; inset: 0; margin: auto; width: 56px; height: 56px; border-radius: 50%;
+        border: 1px solid rgb(152 232 248 / 60%);
+        background: radial-gradient(ellipse at 32% 20%, #fff9, transparent 13%);
+        box-shadow: inset 0 2px 4px #aeffedaa, inset 0 -2px 4px #ffabc9aa;
+      }
+      html[data-start="halo"] #boot-shell::before {
+        --bubble: clamp(188px, 32vmin, 316px); box-sizing: border-box; width: var(--bubble); height: var(--bubble);
+        border: 2px solid #795472;
+        /* Match the resting bubble's reflections while the app stylesheet loads. */
+        background:
+          url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 320' fill='none' stroke='white' stroke-linecap='round'%3E%3Cpath stroke-width='11' d='M47 86Q60 63 86 48'/%3E%3Cpath stroke-width='8' d='M102 39l7-3M284 207q-5 15-16 28'/%3E%3Cpath stroke-width='4' d='M248 57Q263 68 271 82M90 275q28 17 60 18'/%3E%3C/svg%3E"),
+          radial-gradient(ellipse at 27% 17%, #fff, transparent 13%),
+          linear-gradient(140deg,#cdfff2,#fffae9,#ffe0f1,#c3ebff);
+        box-shadow: inset 0 0 0 3px #ffffffe3, 3px 12px 0 3px #89528323;
+      }
+      html[data-start="folio"] #boot-shell::before { border-color: #b2442080 }
+      html[data-start="signal"] #boot-shell::before { border-color: #ff712f80 }
     </style>
 
-    <!-- Paint the saved theme's background and chevron before the bundle loads, so a dark theme never flashes white. Any problem
-         with the stored settings just skips this; the app applies the theme itself a moment later. -->
+    <!-- Paint the chosen layout before the bundle loads. The app applies the full theme when it mounts. -->
     <script>
       try {
-        const settings = JSON.parse(localStorage.getItem('settings'))
+        let settings
+        try { settings = JSON.parse(localStorage.getItem('settings')) } catch {}
         const appearance = settings?.appearance
+        const editions = ['horizon', 'folio', 'signal', 'halo', 'classic']
+        const edition = new URLSearchParams(location.search).get('edition')
+        const requested = edition === 'bubble' ? 'halo' : edition
+        const fallback = 'halo'
+        const start = [requested, appearance?.edition].find(value => editions.includes(value)) || fallback
+        if (start !== 'classic') document.documentElement.dataset.start = start
         const scheme = appearance?.colorScheme === 'auto' || !appearance?.colorScheme
           ? (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
           : appearance.colorScheme
         const colors = appearance?.themes?.[appearance.activeTheme]?.[scheme]
         const style = document.documentElement.style
-        if (colors?.background) style.backgroundColor = colors.background
+        if (start === 'halo') {
+          const pond = localStorage.getItem('bubble.pond.scene')
+          if (pond === '1' || pond === '2') style.setProperty('--pond-boot', pond === '1' ? '#b2ebdb' : '#ac99da')
+        }
+        if (start === 'classic' && colors?.background) style.backgroundColor = colors.background
         if (colors?.chevron) style.setProperty('--boot-chevron', colors.chevron)
         if (colors?.seam) style.setProperty('--boot-thread', colors.seam)
         if (colors?.accent) style.setProperty('--boot-accent', colors.accent)

@@ -1,0 +1,97 @@
+/* The lily pad stays inside the shell. The frog can clear the rim in either direction. */
+.pond-mascot {
+  color: #603750;
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.pond-mascot svg {
+  position: absolute;
+  width: 100%;
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.pond-mascot .pond-base {
+  left: 50%;
+  top: 50%;
+  width: var(--diameter);
+  transform: translate(-50%,-50%);
+  transition: opacity var(--motion), transform var(--morph);
+  transition-delay: calc(var(--motion) * .48);
+}
+[data-halo]:not([data-halo=orb]) .pond-base {
+  opacity: 0;
+  transform: translate(-50%,-42%) scale(.62);
+  transition-delay: calc(var(--motion) * .27);
+}
+.pond-perch {
+  position: absolute;
+  top: 0;
+  left: calc(50% + var(--pane) * .18);
+  width: clamp(108px, 18vmin, 158px);
+  height: 0;
+  transform: translateX(-50%);
+  transition: opacity var(--motion);
+}
+.pond-perch[data-dock=pad] {
+  left: 50%;
+  top: calc(50% + var(--diameter) * .203125);
+  width: var(--diameter);
+}
+.pond-perch[data-dock=bar] { left: calc(50% + var(--pane) * .12) }
+.pond-perch[data-dock=away] { opacity: 0 }
+.pond-perch::before {
+  content: '';
+  position: absolute;
+  left: 22%;
+  width: 56%;
+  height: 6px;
+  top: -2px;
+  background: #73486440;
+  border-radius: 50%;
+  transition: opacity calc(var(--motion) * .55);
+}
+[data-hop] .pond-perch::before, .pond-perch[data-dock=pad]::before { opacity: 0 }
+.pond-flight { position: relative; height: 0 }
+.pond-flight svg { left: 0; top: 0; transform: translateY(-70.3125%) }
+.pond-raft-shadow { transition: opacity var(--motion) }
+[data-hop] .pond-raft-shadow { opacity: .12 }
+.pond-frog, .pond-friend { transform-origin: 160px 225px }
+.pond-frog { --kick: 0 }
+.pond-haunch {
+  transform-origin: 121px 181px;
+  transform: translate(calc(-8px * var(--kick)), calc(4px * var(--kick))) rotate(calc(-20deg * var(--kick)));
+}
+.pond-squint, .pond-laugh { opacity: 0 }
+.pond-friend { animation: frog-breathe 5.5s ease-in-out infinite; transition: rotate var(--motion) var(--press) }
+.pond-eye { transform-box: fill-box; transform-origin: center; animation: frog-blink 6s infinite }
+.pond-pupil { transform: translate(var(--look-x,0px), var(--look-y,0px)); transition: transform .12s cubic-bezier(.2,.72,.32,1) }
+.pond-stars { animation: stars-sway 3.5s ease-in-out infinite alternate }
+[data-drag] .pond-friend { rotate: -6deg }
+.halo [data-halo][data-drag] :is(.pond-squint,.pond-laugh) { opacity: 1 }
+.halo [data-halo][data-drag] :is(.pond-eyes,.pond-smile) { opacity: 0 }
+.pond-smile, .pond-laugh { transition: opacity calc(var(--motion) * .42) ease }
+[data-hop] .pond-laugh { opacity: 1 }
+[data-hop] .pond-smile { opacity: 0 }
+
+@keyframes frog-breathe {
+  0%, 100% { transform: scale(1,1) }
+  54% { transform: scale(.992,1.025) }
+}
+@keyframes frog-blink {
+  0%, 39%, 43%, 79%, 82%, 85%, 88%, 100% { transform: scaleY(1) }
+  41%, 80.5%, 86.5% { transform: scaleY(.07) }
+}
+@keyframes stars-sway {
+  from { translate: 0 -2px }
+  to { translate: 0 4px }
+}
+@media (max-height: 540px) {
+  .pond-perch[data-dock=search] { width: clamp(74px, calc(36dvh - 70px), 110px) }
+}

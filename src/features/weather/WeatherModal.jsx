@@ -1,7 +1,6 @@
-import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { FiDroplet, FiWind, FiEye, FiThermometer, FiX } from 'react-icons/fi'
-import { closeOnBackdrop, closeOnEscape } from '../../app/dialogEvents'
+import Dialog, { dialogRoot } from '../settings-panel/Dialog'
 import { WeatherIcon, iconToScene } from './WeatherIcon'
 import WeatherScene from './WeatherScene'
 import { buildForecastDays, tempColor, toCardinal } from './forecast'
@@ -43,12 +42,12 @@ function Conditions({ current, units }) {
     <div className={classes['hero-body']}>
       <div className={classes['hero-icon']}><WeatherIcon code={icon} size={80} /></div>
       <div className={classes['hero-info']}>
-        <div className={classes['hero-temp']} style={{ color: tempColor(temp, units) }}>{temp}{units}</div>
+        <div className={classes['hero-temp']} style={{ '--temperature': tempColor(temp, units) }}>{temp}{units}</div>
         <div className={classes['hero-desc']}>{description}</div>
         <div className={classes['hero-hilo']}>
-          <span style={{ color: tempColor(high, units) }}>↑ {high}{units}</span>
+          <span style={{ '--temperature': tempColor(high, units) }}>↑ {high}{units}</span>
           <span style={{ opacity: 0.4, margin: '0 6px' }}>·</span>
-          <span style={{ color: tempColor(low, units) }}>↓ {low}{units}</span>
+          <span style={{ '--temperature': tempColor(low, units) }}>↓ {low}{units}</span>
         </div>
       </div>
     </div>
@@ -80,48 +79,22 @@ function ForecastStrip({ days, units }) {
           <div className={classes['day-label']}>{label.split(',')[0]}</div>
           <div className={classes['day-date']}>{label.split(',').slice(1).join(',').trim()}</div>
           <div className={classes['day-icon']}><WeatherIcon code={icon} size={36} /></div>
-          <div className={classes['day-high']} style={{ color: tempColor(high, units) }}>↑ {high}{units}</div>
-          <div className={classes['day-low']} style={{ color: tempColor(low, units) }}>↓ {low}{units}</div>
+          <div className={classes['day-high']} style={{ '--temperature': tempColor(high, units) }}>↑ {high}{units}</div>
+          <div className={classes['day-low']} style={{ '--temperature': tempColor(low, units) }}>↓ {low}{units}</div>
         </div>
       ))}
     </div>
   )
 }
 
-// Focus moves into the dialog so Esc works from the first keypress, and goes back where it was when the dialog closes.
-function useDialogFocus() {
-  const dialogRef = useRef(null)
-  useEffect(() => {
-    const previous = document.activeElement
-    dialogRef.current?.focus()
-    return () => { if (previous?.isConnected) previous.focus() }
-  }, [])
-  return dialogRef
-}
-
 export default function WeatherModal({ current, forecast, units, maxDays, isStale, onClose }) {
-  const dialogRef = useDialogFocus()
   const days = buildForecastDays(forecast?.list, maxDays)
-
-  // The whole backdrop listens so Esc works wherever focus ended up inside the dialog.
   return createPortal(
-    <div
-      className={classes['backdrop']}
-      onPointerDown={e => closeOnBackdrop(e, onClose)}
-      onKeyDown={e => closeOnEscape(e, onClose)}
-      data-keep-focus="true">
-      <div
-        ref={dialogRef}
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Weather in ${current.name ?? ''}`}
-        tabIndex={-1}
-        className={classes['modal']}>
-        <Hero current={current} units={units} isStale={isStale} onClose={onClose} />
-        <Stats current={current} units={units} />
-        {days.length > 0 && <ForecastStrip days={days} units={units} />}
-      </div>
-    </div>,
-    document.getElementById('root')
+    <Dialog label={`Weather in ${current.name ?? ''}`} onClose={onClose} className={classes.modal}>
+      <Hero current={current} units={units} isStale={isStale} onClose={onClose} />
+      <Stats current={current} units={units} />
+      {days.length > 0 && <ForecastStrip days={days} units={units} />}
+    </Dialog>,
+    dialogRoot()
   )
 }

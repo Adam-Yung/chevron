@@ -1,5 +1,5 @@
 # src/features/settings-panel/SettingsPane.jsx
 
-Chooses what a tab shows: the macros editor (`../macros-editor/MacrosEditorBody`, no props), the weather pane (generic fields plus
-`GeocodeRow`, which owns the city field so Resolve sits beside it), or the generic category fields. `hidden` is passed down from the
-shell so "Show advanced" applies to every pane.
+Selects the active settings content and uses the same `tabLabel` as the sidebar. Generic categories use the schema and current visibility rules. Weather adds setup instructions and a dedicated city field with a Resolve button in `GeocodeRow`. Macros explains how pinning and list order affect the start page, then mounts `MacrosEditorBody`.
+
+Reviewed: ce5581a6

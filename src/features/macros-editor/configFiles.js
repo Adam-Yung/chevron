@@ -1,7 +1,7 @@
 import { CONFIG_SCHEMA_VERSION } from '../../storage/macrosConfig'
 import { pretty } from './configDraft'
 
-export const EXPORT_FILENAME = 'chevron-config.json'
+export const EXPORT_FILENAME = 'bubble-config.json'
 
 export function downloadConfig(config) {
   const blob = new Blob([pretty({ version: CONFIG_SCHEMA_VERSION, ...config })], { type: 'application/json' })

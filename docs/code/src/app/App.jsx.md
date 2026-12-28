@@ -1,12 +1,12 @@
 # src/app/App.jsx
 
-The layout and the wiring of input, nothing else. `useInput` installs the one keyboard router, pointer and touch handlers and the
-navigation release; `useIntents` carries out what they decide. `data-view` on the root is the single visible signal of the UI view
-(CSS and the e2e suite both read it).
+Reads `appearance.edition` and renders `Home` for Bubble, Horizon, Folio or Signal. The `Classic` branch keeps the Sleeve Patch stage, search field, corners, dock and gesture hints. Both branches share the UI store and `useInput`, which connects the key router, pointer and touch handlers, navigation cleanup and `useIntents`.
 
-- Settings and the cheatsheet mount only while open (lazy chunks). The cheatsheet used to stay mounted, which fetched its chunk on
-  every first visit, competing with the app's own files on slow networks; the service worker precaches it after boot anyway.
-- Closing any overlay refocuses the search field, so typing works again without a click.
-- Decision record: `docs/decisions/architecture.md`.
+- The root exposes `data-view`, `--motion` and `data-still` at zero speed. Only the four new layouts set `data-edition`.
+- `useEditionLink` updates an existing `edition` query parameter as the user switches. Bubble writes `?edition=bubble` for sharing, including when opened from an older link. It leaves an unqualified URL alone and tolerates origins that forbid history rewrites.
+- Shared surfaces include launch feedback, notices, offline status and the edition picker. Settings receives the current edition. Settings and keyboard shortcuts load on demand.
+- Closing an overlay returns focus to search on desktop. Touch screens skip automatic focus to avoid summoning the keyboard.
 
-Reviewed: 2ba8e23c
+See `docs/decisions/architecture.md` for the interaction model.
+
+Reviewed: 9f513f97

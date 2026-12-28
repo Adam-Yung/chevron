@@ -1,8 +1,5 @@
 # src/features/cheatsheet/shortcuts.js
 
-The content of the cheatsheet as data, so the key router's owner can edit what users are told without touching the dialog.
+The Search, Sites menu and Anywhere sections document the routes in `src/input/keyRouter.js`. Each row has a label and a list of alternative key combinations. `KEY_LABELS` maps identifiers to keycap text, including arrows and the Shift + Letter shortcut.
 
-Must match `src/input/keyRouter.js`. A row's `keys` is a list of alternatives; each alternative is one combo. `KEY_LABELS` maps key
-names to glyphs.
-
-Reviewed: cce5f8ed
+Reviewed: 373c645d

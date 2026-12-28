@@ -8,6 +8,14 @@ const key = (k, extra = {}) => ({ type: 'keydown', key: k, code: '', ...extra })
 const route = (s, k, c) => routeKey(s, k, c ?? ctx())
 
 describe('routeKey: search', () => {
+  it('opens Halo on Enter only in its collapsed field', () => {
+    const halo = ctx({ inHaloQuery: true })
+    expect(route(state(), key('Enter'), halo).intent).toBe('openHalo')
+    expect(route(state(ui.haloOpened()), key('Enter'), halo).intent).toBe('none')
+    expect(route(state(ui.typed('git')), key('Enter'), halo).intent).toBe('submit')
+    expect(route(state(), key('Enter')).intent).toBe('none')
+  })
+
   const searching = state(ui.typed('cats'))
 
   it('Enter submits in this tab, Alt/Cmd+Enter in a new tab', () => {
@@ -134,4 +142,25 @@ describe('routeKey: blank query', () => {
   it('Enter on whitespace sends nothing', () => {
     expect(route(state(ui.typed('  ')), key('Enter'))).toMatchObject({ intent: 'none' })
   })
+})
+
+describe('site filtering and quiet mode', () => {
+  it('lets a focused site filter handle editing and keeps menu navigation', () => {
+    const menu = state(ui.macrosToggled(false))
+    const filter = ctx({ inFilter: true, inQuery: false })
+    for (const k of ['j', 'Backspace', 'ArrowLeft']) expect(route(menu, key(k), filter)).toBeNull()
+    expect(route(menu, key('Enter'), filter).intent).toBe('menuSubmit')
+    expect(route(menu, key('Escape'), filter).intent).toBe('escape')
+  })
+
+  it('keeps the first character while leaving clock-only mode', () => {
+    const quiet = state(ui.clockToggled())
+    expect(route(quiet, key('A'), ctx({ onControl: true }))).toMatchObject({ intent: 'complete', text: 'A' })
+  })
+})
+
+it('does not let hidden suggestions intercept AI panel navigation', () => {
+  const ai = state(ui.typed('g'), ui.selected({ type: 'macro', suggestion: 'gm' }), ui.aiAsked())
+  expect(ai.selection).toBeNull()
+  for (const k of ['Tab', 'ArrowDown', 'ArrowUp']) expect(route(ai, key(k))).toBeNull()
 })

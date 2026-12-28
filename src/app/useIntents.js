@@ -11,6 +11,7 @@ import { usePinnedMacros } from '../search/useConfig'
 import { filterMacros } from '../features/macros/filterMacros'
 import { getQueryField } from '../features/search/queryFieldId'
 import { copyText } from './copyText'
+import { CANCEL_DRAG } from '../input/gestureEvents'
 import useLaunch from './useLaunch'
 
 const REMEMBERED_KINDS = new Set(['search', 'url'])
@@ -101,7 +102,11 @@ export default function useIntents() {
   handlers.current = {
     ...search,
     ...menu,
-    escape: () => store.dispatch(ui.escaped()),
+    escape: () => {
+      window.dispatchEvent(new Event(CANCEL_DRAG))
+      store.dispatch(ui.escaped())
+    },
+    openHalo: () => store.dispatch(ui.haloOpened()),
     complete: ({ text }) => store.dispatch(ui.typed(text)),
     toggleMacros: ({ viaKeyboard }) => store.dispatch(ui.macrosToggled(viaKeyboard)),
     openCheatsheet: () => store.dispatch(ui.overlayOpened('cheatsheet')),

@@ -29,6 +29,12 @@ function mount() {
   return { store, result, rerender, perform: performOn.bind(null, result), openMenu: openMenuOn.bind(null, store) }
 }
 
+it('opens the Halo search bar without an initial query', () => {
+  const { store, perform } = mount()
+  perform({ intent: 'openHalo' })
+  expect(store.getState()).toMatchObject({ haloPanel: 'bar', query: '', view: 'idle' })
+})
+
 describe('useIntents sites menu', () => {
   let open
   let previous

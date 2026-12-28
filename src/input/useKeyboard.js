@@ -13,9 +13,11 @@ const CONTROL = 'button, a[href], [role="button"], summary'
 function focusContext() {
   const active = document.activeElement
   const inQuery = active?.id === QUERY_FIELD_ID
-  const editable = active && !inQuery && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))
+  const inFilter = active?.hasAttribute('data-menu-filter')
+  const editable = active && !inFilter && !inQuery && (active.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName))
   const onControl = Boolean(active && !inQuery && active.matches?.(CONTROL))
-  return { inQuery, onControl, inPanel: Boolean(editable || active?.closest?.('[data-keep-focus]')) }
+  const inHaloQuery = inQuery && Boolean(active.closest('[data-edition="halo"]'))
+  return { inFilter, inQuery, inHaloQuery, onControl, inPanel: Boolean(editable || active?.closest?.('[data-keep-focus]')) }
 }
 
 const toKeyInput = e => ({

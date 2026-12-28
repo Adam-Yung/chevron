@@ -24,10 +24,10 @@ jobs:
       - run: npm run build:static
 
       - name: Zip dist
-        run: cd dist && zip -r ../chevron-${{ github.ref_name }}.zip .
+        run: cd dist && zip -r ../bubble-${{ github.ref_name }}.zip .
 
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          files: chevron-${{ github.ref_name }}.zip
+          files: bubble-${{ github.ref_name }}.zip
           generate_release_notes: true

@@ -1,0 +1,162 @@
+@font-face {
+  font-family: 'Nunito Pond';
+  src: url('./NunitoLatin.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
+.app[data-edition=halo] {
+  color-scheme: light;
+  --font: 'Nunito Pond', 'Onest Variable', system-ui, sans-serif;
+  --font-display: var(--font);
+  --primary: #57384f;
+  --secondary: #fff9ec;
+  --surface: #fffdf4;
+  --line: #e3cbd2;
+  --muted: #856278;
+  --accent: #984067;
+  --border-radius: 20px;
+  background: #ffd1dc;
+  font-weight: 650;
+}
+.halo {
+  --pane: min(670px, calc(100vw - 28px));
+  --diameter: clamp(188px, 32vmin, 316px);
+  --edge: max(12px, env(safe-area-inset-bottom), env(safe-area-inset-top));
+  --morph: calc(var(--motion) * 1.82) cubic-bezier(.19,.84,.26,1);
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  background: rgb(var(--tint));
+  transition: background-color calc(var(--motion) * 2.2) ease;
+}
+.halo [data-halo] {
+  --radius: 31px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  width: var(--pane);
+  height: var(--height, 68px);
+  max-height: calc(100dvh - 2 * var(--edge));
+  isolation: isolate;
+  border-radius: var(--radius);
+  background-color: #fffbef;
+  box-shadow: 0 0 0 2.5px #64405c, 0 5px 0 1.5px #d5aec1, 0 5px 0 4px #64405c, 3px 15px 0 4px #805c9724;
+  transition: width var(--morph), height var(--morph), transform var(--morph), top var(--morph),
+    border-radius var(--morph), background-color var(--morph), box-shadow var(--morph);
+}
+/* Leave time for the frog to push off before the rim moves away. A later
+   results resize uses the normal fast response once the frog is perched. */
+.halo [data-halo]:is([data-halo=orb], [data-halo=bar], [data-halo=search]) {
+  --morph: calc(var(--motion) * 1.82) cubic-bezier(.65,0,.25,1);
+}
+.halo [data-halo=orb]:not([data-hop]):has(.halo-orb:hover) {
+  --morph: calc(var(--motion) * 1.45) cubic-bezier(.19,.84,.26,1);
+}
+.pond-clip {
+  isolation: isolate;
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: clip;
+}
+.halo [data-halo=orb] {
+  --radius: calc(var(--diameter) / 2);
+  width: var(--diameter);
+  height: var(--diameter);
+  background-color: rgb(255 253 242 / 28%);
+  box-shadow: 0 0 0 2.5px #795472, inset 0 0 0 3px #fff9ef9e, 3px 12px 0 3px #89528323;
+}
+.halo [data-halo=bar] { --radius: 40px }
+.halo [data-halo=search]:has(.pond-perch[data-dock=search]):not([data-hop]) {
+  --morph: calc(var(--motion) * 1.65) cubic-bezier(.19,.84,.26,1);
+}
+.halo [data-halo=sites] { --pane: min(730px, calc(100vw - 30px)) }
+.halo [data-halo=scenes] { --pane: min(704px, calc(100vw - 28px)) }
+.halo [data-halo=engines] { --pane: min(460px, calc(100vw - 28px)) }
+.halo [data-halo=search], .halo [data-halo=ai] {
+  top: 32dvh;
+  transform: translate3d(-50%, -34px, 0);
+}
+.halo [data-halo=ai] { --pane: min(744px, calc(100vw - 28px)) }
+.halo-body {
+  width: var(--pane);
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate3d(-50%, -50%, 0);
+  transition: opacity var(--motion), filter var(--motion);
+}
+:is([data-halo=search], [data-halo=ai]) .halo-body {
+  top: 0;
+  transform: translate3d(-50%, 0, 0);
+}
+[data-halo=orb] .halo-body {
+  opacity: 0;
+  pointer-events: none;
+  filter: blur(5px);
+  transition-duration: calc(var(--motion) * .55);
+}
+[data-halo=scenes] .halo-input { position: absolute; opacity: 0; pointer-events: none; width: 100% }
+:is([data-halo=orb], [data-halo=scenes]) .halo-input button { visibility: hidden }
+.halo-input[inert] { display: none }
+
+/* Transparent pastel film, with hand-drawn white reflections. */
+.app .halo .halo-orb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  opacity: 1;
+  touch-action: none;
+  transition: opacity calc(var(--motion) * 1.05) var(--ease) calc(var(--motion) * .48);
+  background:
+    radial-gradient(ellipse 70% 65% at 45% 30%, #fffef2b3, transparent),
+    radial-gradient(ellipse at 50% 86%, #92dae6aa, transparent 58%),
+    radial-gradient(ellipse at 0% 28%, #94e6f2aa, transparent 43%),
+    radial-gradient(ellipse at 100% 52%, #ffd0f4cc, transparent 52%),
+    linear-gradient(155deg, #fff9d687, #ffeff6b8 56%, #f2cafa96);
+  box-shadow: inset 0 0 0 3px #ffffffe3, inset 0 -11px 0 -3px #c9b4fc75;
+}
+.app .halo .halo-orb[inert] {
+  opacity: 0;
+  pointer-events: none;
+  transition-delay: calc(var(--motion) * .35);
+}
+.halo-orb::before, .halo-orb i, .halo-orb .pond-sheen {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  border-radius: inherit;
+}
+.halo-orb::before {
+  content: '';
+  background: conic-gradient(#ffd7cf, #fffcae, #ffb4e8, #aeeaff, #e6aaf6, #fffdea, #94e9e1, #ffd7cf);
+  mask-image: radial-gradient(closest-side, transparent 75%, #0009 92%, transparent 99%);
+}
+.halo-orb i {
+  background: radial-gradient(ellipse 24% 11% at 46% 10%, #ffffffe6, transparent),
+    radial-gradient(ellipse 37% 8% at 44% 93%, #fff9, transparent);
+  rotate: -22deg;
+}
+.halo [data-halo=orb]:has(:focus-visible.halo-orb) { outline: 3px solid #785573; outline-offset: 7px }
+.halo [data-drag] .halo-orb { cursor: grabbing }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .app:not([data-still]) .halo [data-halo=orb]:not([data-drag]):has(.halo-orb:hover) {
+    transform: translate3d(-50%, -50%, 0) scale(1.055);
+    box-shadow: 0 0 0 2.5px #795472, inset 0 0 0 3px #fff9efd6, 4px 16px 0 3px #89528326;
+  }
+}
+@media (max-height: 540px) {
+  .halo [data-halo=search] .command { --result-height: min(57dvh, calc(100dvh - 136px)) }
+  .halo [data-halo=search], .halo [data-halo=ai] { top: max(82px, 18dvh) }
+}
+@media (max-width: 590px) {
+  .halo { --pane: calc(100vw - 24px) }
+  .halo [data-halo]:not([data-halo=orb]) { --radius: 24px }
+}

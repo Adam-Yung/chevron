@@ -1,7 +1,7 @@
 // The editor's actions. Each takes the `draft` returned by useConfigDraft for the current render.
 import { saveConfig, resetConfig, readBundledConfig } from '../../storage/macrosConfig'
 import { pretty, parseRawConfig, importConfig } from './configDraft'
-import { downloadConfig, readJsonFile } from './configFiles'
+import { downloadConfig, readJsonFile, EXPORT_FILENAME } from './configFiles'
 
 function persist({ onSaved, setStatus }, config) {
   const result = saveConfig(config)
@@ -74,7 +74,7 @@ export function loadBundled(draft) {
 export function exportJson({ valid, cfg, setStatus }) {
   if (!valid) return
   downloadConfig(cfg)
-  setStatus({ kind: 'success', message: 'Exported to chevron-config.json.' })
+  setStatus({ kind: 'success', message: `Exported to ${EXPORT_FILENAME}.` })
 }
 
 export async function importFile(draft, file) {

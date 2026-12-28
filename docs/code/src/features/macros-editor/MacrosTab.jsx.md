@@ -1,5 +1,7 @@
 # src/features/macros-editor/MacrosTab.jsx
 
-Macro list. Rows are keyed by index (macros have no id and names repeat), so the open row is tracked by index and shifted on move and delete so the row being edited does not jump or collapse.
+Filters by name, category, URL or trigger while keeping the original array indices as row identities. The open row remains visible if editing its contents removes the match. Editing the filter closes the open row.
 
-Reviewed: cfc73335
+Relative moves and deletion preserve the open row by updating its index. Adding a site or moving a result to the top clears the filter and expands that record.
+
+Reviewed: ccf2e1e6

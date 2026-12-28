@@ -1,8 +1,7 @@
 # src/settings/controlTypes.jsx
 
-The plain controls. Behaviour that fixed real problems:
+List, Switch, Range and Input use their schema label or a readable name derived from the path. API key inputs mask the value on screen. Persistence still uses the settings store.
 
-- `Switch` is a `button role="switch"` with `aria-checked` (it was a clickable span: no keyboard, no accessible state) and no longer
-  prints the raw value beside it, which showed `_self` for the redirect setting.
-- `Range` uses `NumberField` so emptying the box does not write 0 and lock the user out of typing.
-- `List` with a string `list` reads the options from another setting (theme names).
+Switch exposes its checked state independently of the stored values, including string pairs like `_self` and `_blank`. Range delegates partial edits to `NumberField`. List can resolve option names from another setting, including the active theme list.
+
+Reviewed: aded2d07

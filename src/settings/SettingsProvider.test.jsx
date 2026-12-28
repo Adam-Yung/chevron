@@ -40,7 +40,12 @@ describe('SettingsProvider boot', () => {
     const mod = await load(JSON.stringify({ appearance: { themes: 'x', activeTheme: 5 }, general: [] }), 4)
     const { seen } = mount(mod)
     expect(seen.theme.primary).toBeTruthy()
-    expect(seen.settings.general.tabTitle).toBe('Chevron')
+    expect(seen.settings.general.tabTitle).toBe('Bubble')
+  })
+
+  it.each([['Chevron', 'Bubble'], ['My page', 'My page']])('handles a previously saved tab title of %s', async (tabTitle, expected) => {
+    const mod = await load(JSON.stringify({ general: { tabTitle } }), 4)
+    expect(mount(mod).seen.settings.general.tabTitle).toBe(expected)
   })
 
   it('applies the v4 migration to a v3 store and persists it', async () => {

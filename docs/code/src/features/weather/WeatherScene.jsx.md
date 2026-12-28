@@ -1,6 +1,5 @@
 # src/features/weather/WeatherScene.jsx
 
-Animated CSS backdrop for the modal hero, one entry per scene in `SCENES`.
+Decorative sky behind the current conditions. Each `SCENES` entry supplies the elements animated by WeatherModal.module.css. Rain and snow use deterministic positions and negative animation delays so the scene is populated immediately. Static positions keep the precipitation visible with reduced motion or zero animation speed.
 
-Rain and snow positions are deterministic functions of the particle index (no `Math.random`), so a re-render never reshuffles them.
-The keyframes live in `WeatherModal.module.css`; the reduced-motion block there switches them off.
+Reviewed: f8724d11

@@ -30,6 +30,7 @@ export default {
 
   // The chevron itself becomes the search curve: stripe at the blob's tip, and no straight line left on the screen edge.
   async 'while searching the chevron is the curve around the blob'(app) {
+    await app.goto('?edition=classic')
     await app.page.keyboard.type('hello')
     await app.settle(900)
     const alpha = await app.page.evaluate(() => {
@@ -49,7 +50,7 @@ export default {
   // Slowed right down so each beat can be sampled: at speed 2000 the line lands at 1.6 s and the widest swing is near 2.9 s.
   async 'into search the chevron becomes a line, then springs past the curve and settles'(app) {
     await app.context.addInitScript(() => localStorage.setItem('settings', '{"general":{"animationSpeed":2000}}'))
-    await app.goto()
+    await app.goto('?edition=classic')
     await app.page.keyboard.type('h')
     await app.settle(1650)
     assert(await rightmostOpaqueX(app.page) < 40, 'a straight line on the edge between the two beats')
@@ -62,7 +63,7 @@ export default {
 
   async 'escaping before the curve has sprung out never flashes the full fill'(app) {
     await app.context.addInitScript(() => localStorage.setItem('settings', '{"general":{"animationSpeed":2000}}'))
-    await app.goto()
+    await app.goto('?edition=classic')
     await app.page.keyboard.type('h')
     await app.settle(200)
     await app.page.keyboard.press('Escape')
@@ -73,6 +74,7 @@ export default {
 
   async 'with reduced motion the search curve is simply there'(app) {
     await app.page.emulateMedia({ reducedMotion: 'reduce' })
+    await app.goto('?edition=classic')
     await app.page.keyboard.type('h')
     await app.settle(120)
     const alpha = await app.page.evaluate(() => {

@@ -1,9 +1,7 @@
 # src/features/macros-editor/MacrosEditorBody.jsx
 
-Composition root of the editor, embedded by the Settings modal: `src/features/settings-panel/SettingsPane.jsx` imports its default export and passes no props. `revision` and `onSaved` are exercised only by tests.
+Settings mounts this editor with no props. Tests also use `revision` to trigger a reload and `onSaved` to observe successful saves. `useConfigDraft` owns the draft shared by the four tabs.
 
-- All state lives in `useConfigDraft`; this file only lays out the toolbar, the four tabs, the active form and the status.
-- Ctrl/Cmd+S is handled with a React `onKeyDown` on the wrapper, so it also catches keys typed inside the portaled colour and icon popovers.
-- Forms are mounted only while their tab is active; every tab edits the same `cfg` object, so nothing is lost by switching.
+Arrow keys navigate the tab list. The active form remounts when its tab changes, while the editor keeps the shared configuration. Ctrl/Cmd+S uses a local React keyboard handler so it also covers portalled picker inputs.
 
-It has no dialog chrome of its own. Handlers are bound here from `draftActions.js` to the current `draft`.
+Reviewed: 940f55e6

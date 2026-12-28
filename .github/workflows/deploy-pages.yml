@@ -34,21 +34,10 @@ jobs:
         env:
           VITE_BASE: /chevron/
 
-      # Build the reviewed halo branch revision separately so it never replaces the homepage
-      # or adds its artwork to the homepage's offline cache.
-      - name: Check out the Bubble preview
-        uses: actions/checkout@v4
-        with:
-          ref: 7dee92127c1223ad4db708292e0b49fac694427a
-          path: halo-preview
-          persist-credentials: false
-
-      - name: Publish the standalone preview under /chevron/halo/
-        working-directory: halo-preview
+      - name: Keep existing Bubble bookmarks on the same release
         run: |
-          npm ci
-          npm run build
-          install -Dm644 dist/index.html ../dist/halo/index.html
+          npm run build -- --outDir dist-portable
+          install -Dm644 dist-portable/index.html dist/halo/index.html
 
       - uses: actions/upload-pages-artifact@v3
         with:

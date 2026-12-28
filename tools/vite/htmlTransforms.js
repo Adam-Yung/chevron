@@ -62,3 +62,13 @@ export function inlineFonts(html, fontCss, fontsBase64) {
 export function prepareStaticHtml(html) {
   return moveAppScriptToBodyEnd(stripModuleMarkersFromHtml(html))
 }
+
+// In the single-file build the public configuration must run synchronously where its script tags previously stood.
+// Use a callback replacer so a site's URL template can contain literal $ sequences.
+export function embedStaticFiles(html, files) {
+  return html
+    .replace(/<script src="(config\.js|icons\.js)(?:\?[^"]*)?"><\/script>/g,
+      (_, file) => `<script>\n${files[file].replace(/<\/script/gi, '<\\/script')}\n</script>`)
+    .replace('href="favicon.svg"', () => `href="data:image/svg+xml,${encodeURIComponent(files['favicon.svg'])}"`)
+    .replace(/<link rel="manifest" href="manifest.json">/, '')
+}

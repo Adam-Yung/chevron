@@ -9,3 +9,5 @@ Loader and saver for the user's macros, commands and engines (`localStorage["che
   `window`. Modules that copied the config at import subscribe to it. The event is not fired when validation or the storage write
   fails, so listeners never see a config that was not saved.
 - `applyPersistedConfigToWindow` runs once before React mounts.
+
+Reviewed: 45383692

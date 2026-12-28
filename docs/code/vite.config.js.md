@@ -1,13 +1,15 @@
 # vite.config.js
 
-- **Static profile (default):** one IIFE inlined into `dist/index.html` by `vite-plugin-singlefile`. IIFE because browsers refuse
-  module scripts from `file://`; inlined because a `file://` page cannot load sibling chunks reliably either. The HTML is then fixed
-  up by `tools/vite/htmlTransforms.js` (bundle after `config.js` and `icons.js`, no module markers). The plugin itself turns code
-  splitting off, so the config does not repeat it.
-- **Hosted profile:** real ES modules split by lazy boundary (settings, weather, AI, cheatsheet, sites menu) with React and Splide
-  in their own long-cached chunks; Workbox precaches everything so a repeat visit is served offline.
-  `public/font.css` is inlined into the HTML (`inlineFontCss`): as its own file it was a render-blocking request that only declared
-  `@font-face`. The font file stays external and preloaded, so it is cached once rather than re-sent inside every HTML response.
-  The app stylesheet moves below the first-paint shell (`moveAppStylesheetsAfterShell`), so the shell paints without waiting for it.
-- `config.js` and `icons.js` are plain scripts in `public/` so users can edit them without a build; the version query busts caches.
-- Vite 8 bundles with Rolldown, so build output options sit under `build.rolldownOptions`; `manualChunks` keeps the vendor split.
+Configures Vite, the React plugin and Vitest. Vite 8 takes the output settings through `build.rolldownOptions`.
+
+## Static profile
+
+The default build uses `vite-plugin-singlefile` to produce a standalone `dist/index.html`. A classic IIFE and an inline chevron worker let it run from `file://`. The build-only HTML transform reads the public configuration, icon library, favicon and font files and embeds them in the page. Configuration and icons execute before the app. Rebuild the static HTML after editing those public files.
+
+## Hosted profile
+
+Select with `--mode hosted` or `VITE_BUILD_TARGET=hosted`. Hashed ES modules keep lazy boundaries, with separate React and Splide vendor chunks. The chevron worker stays external. Font declarations go inline while font files remain separately cacheable. App CSS moves below the boot shell. `VITE_BASE` sets the deployment path.
+
+The hosted page loads `config.js` and `icons.js` with a package-version query. Workbox precaches application assets and handles updates. See `tools/vite/htmlTransforms.js` and `tools/vite/serviceWorker.js` for the profile-specific details.
+
+Reviewed: e7fab51c

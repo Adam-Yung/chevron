@@ -40,7 +40,7 @@ function readStored() {
     const raw = localStorage.getItem(CONFIG_STORAGE_KEY)
     return raw ? JSON.parse(raw) : null
   } catch (err) {
-    console.warn('[Chevron] chevron.config is corrupt, ignoring:', err)
+    console.warn('[Bubble] Saved configuration is corrupt, ignoring:', err)
     return null
   }
 }
@@ -71,7 +71,7 @@ export function loadConfig() {
 
   const bad = findForbiddenUrls(candidate)
   if (bad.length === 0) return candidate
-  console.warn('[Chevron] chevron.config contains forbidden URL schemes; falling back to bundled config. Offending paths:', bad)
+  console.warn('[Bubble] Saved configuration contains forbidden URL schemes; falling back to bundled config. Offending paths:', bad)
   backupBadConfig()
   return bundled
 }

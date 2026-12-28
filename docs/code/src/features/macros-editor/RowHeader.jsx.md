@@ -1,5 +1,5 @@
 # src/features/macros-editor/RowHeader.jsx
 
-Shared collapsed header for macro and engine rows: swatch, expand button and an actions slot. Kept as a real `<button aria-expanded>` so rows are keyboard operable.
+Shared summary row for macros and engines. Shows the supplied site icon or a background swatch, an expand button and an actions slot. Opening a row scrolls the form header into view, including newly added entries at the end of long lists.
 
-Reviewed: ee314ed6
+Reviewed: b8256a70

@@ -1,0 +1,76 @@
+.folio-print {
+  position: absolute;
+  width: 72%;
+  height: min(100%, 36cqw);
+  transform-origin: bottom right;
+  bottom: 0;
+  right: 0;
+  pointer-events: none;
+  overflow: hidden;
+  color: #223932;
+  mask-image: linear-gradient(90deg, transparent 2%, #0003 9%, black 27%);
+  transition: transform var(--folio-flow), opacity var(--motion);
+}
+.folio-print > * { position: absolute }
+.folio-print img {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  filter: var(--tint, none);
+  transition: filter calc(2 * var(--motion)) var(--ease);
+  animation: folio-lake calc(2 * var(--motion)) var(--ease) backwards;
+}
+.folio-sun {
+  height: 43%;
+  aspect-ratio: 1;
+  top: 21%;
+  left: 51.4%;
+  translate: -50%;
+  border-radius: 50%;
+  background: var(--sun);
+  transition: background calc(2 * var(--motion));
+  animation: folio-sun calc(4 * var(--motion)) var(--ease) backwards;
+}
+.folio-cloud {
+  width: 38%;
+  top: 32%;
+  left: 22%;
+  opacity: .88;
+  animation: folio-drift 34s ease-in-out infinite alternate;
+}
+.folio-swallows {
+  width: 16%;
+  top: 15%;
+  left: 27%;
+  overflow: visible;
+  animation: folio-drift 25s ease-in-out infinite alternate;
+}
+.folio-swallows path {
+  animation: folio-glide 3800ms ease-in-out infinite;
+  animation-delay: calc(var(--wing) * -670ms);
+}
+.folio-skiff {
+  width: 6.2%;
+  top: 71.8%;
+  left: 38.6%;
+  animation: folio-rock 6s ease-in-out infinite;
+  transform-origin: 50% 76%;
+}
+@keyframes folio-glide {
+  0%, 28%, 60%, 100% { transform: scaleY(1) }
+  14%, 42% { transform: scaleY(.35) translateY(4px) }
+}
+@keyframes folio-drift {
+  from { transform: translate3d(-6%, 6%, 0) }
+  to { transform: translate3d(26%, -9%, 0) }
+}
+@keyframes folio-rock {
+  0%, 100% { transform: translateY(0) rotate(-2deg) }
+  50% { transform: translateY(-2.5%) rotate(3deg) }
+}
+@keyframes folio-sun {
+  from { transform: translateY(62%); opacity: .5 }
+}
+@keyframes folio-lake {
+  from { opacity: 0; transform: translateY(2.5%) }
+}

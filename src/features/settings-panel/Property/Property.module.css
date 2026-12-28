@@ -32,3 +32,55 @@
   display: flex;
   align-items: center;
 }
+
+:global([data-edition]) .row { align-items: center; padding: 13px 0; }
+:global([data-edition]) .text { padding: 0; gap: 4px; overflow-wrap: anywhere; }
+:global([data-edition]) .title { font-size: 14px; font-weight: 550; }
+:global([data-edition]) .description {
+  opacity: 1;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  max-width: 47ch;
+}
+.control :is(input, select) { box-sizing: border-box; max-width: 100%; }
+.control input[type="number"] { width: 88px; }
+.control :is(input[type="text"], input[type="password"]) { width: clamp(150px, 22vw, 206px); }
+.control select { max-width: 175px; text-overflow: ellipsis; }
+.control option { background: var(--secondary); color: var(--primary); }
+:global([data-edition]) .control :is(input, select) {
+  min-height: 38px;
+  border-radius: var(--control-radius) !important;
+  border-color: var(--line) !important;
+  background: var(--panel-fill) !important;
+  font-size: 14px !important;
+  outline: none;
+  transition: background 150ms ease, box-shadow 150ms ease;
+}
+:global([data-edition]) .control :is(input, select):focus {
+  background: var(--panel-hover) !important;
+  box-shadow: 0 0 0 2px var(--accent);
+}
+:global([data-edition]) .control [role="switch"] span {
+  background: var(--primary) !important;
+  transition: background 180ms ease, transform min(var(--motion), 260ms) cubic-bezier(.2,.9,.3,1.25) !important;
+}
+:global([data-edition]) .control [aria-checked="true"] span { background: var(--secondary) !important; }
+
+@media (max-width: 520px), (max-width: 790px) and (min-width: 681px) {
+  .row { gap: 10px; }
+  .row:has(:is(input[type="text"], input[type="password"], select)) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .control :is(input[type="text"], input[type="password"], select),
+  .control > div:has(select) { max-width: none; width: 100%; }
+}
+@media (pointer: coarse) {
+  :global([data-edition]) .control :is(input, select) { font-size: 16px !important; }
+  :global([data-edition]) .control [role="switch"]::before {
+    content: '';
+    position: absolute;
+    inset: -11px -2px;
+  }
+}

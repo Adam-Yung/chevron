@@ -1,4 +1,5 @@
 import { memo } from 'react'
+import { navigateTabs } from '../settings-panel/Dialog'
 import classes from './MacrosEditor.module.css'
 import MacrosTab from './MacrosTab'
 import CommandsTab from './CommandsTab'
@@ -53,13 +54,16 @@ function MacrosEditorBody({ revision = 0, onSaved }) {
         onReset={() => reset(draft)}
       />
 
-      <div className={classes['tabs']} role="tablist">
+      <div className={classes.tabs} role="tablist" aria-label="Macro configuration" onKeyDown={navigateTabs}>
         {TABS.map(tab => (
           <button
             key={tab.id}
             type="button"
             role="tab"
+            id={`macro-tab-${tab.id}`}
             aria-selected={activeTab === tab.id}
+            aria-controls="macro-pane"
+            tabIndex={activeTab === tab.id ? 0 : -1}
             className={`${classes['tab']}${activeTab === tab.id ? ' ' + classes['active'] : ''}`}
             onClick={() => selectTab(draft, tab.id)}
           >
@@ -68,7 +72,7 @@ function MacrosEditorBody({ revision = 0, onSaved }) {
         ))}
       </div>
 
-      <div className={classes['scroll']}>
+      <div key={activeTab} id="macro-pane" role="tabpanel" aria-labelledby={`macro-tab-${activeTab}`} className={classes.scroll}>
         {activeTab === 'macros' && <MacrosTab macros={cfg.macros} onChange={next => setSlice(draft, 'macros', next)} />}
         {activeTab === 'commands' && <CommandsTab commands={cfg.commands} onChange={next => setSlice(draft, 'commands', next)} />}
         {activeTab === 'engines' && <EnginesTab engines={cfg.engines} onChange={next => setSlice(draft, 'engines', next)} />}
@@ -79,8 +83,7 @@ function MacrosEditorBody({ revision = 0, onSaved }) {
       <EditorStatus validation={draft.validation} status={draft.status} />
 
       <p className={classes['help']}>
-        Edits are saved automatically to <code>localStorage[&quot;chevron.config&quot;]</code> and override{' '}
-        <code>public/config.js</code> until you click &quot;Reset to bundled&quot;. No network requests are made.
+        Changes save automatically in this browser. Export a copy to keep a backup.
       </p>
     </div>
   )

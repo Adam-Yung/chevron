@@ -10,7 +10,7 @@ function typeNumber(text, { min, max, setDraft, onCommit }) {
 }
 
 // Keeps the typed text as a draft so an empty or half-typed number ("", "-", "1.") is not forced to 0 mid-edit.
-export default function NumberField({ value, min, max, step, onCommit }) {
+export default function NumberField({ label, value, min, max, step, onCommit }) {
   const [draft, setDraft] = useState(String(value))
 
   // External changes replace the text, but never while focused: that would wipe or reformat it under the caret.
@@ -24,6 +24,7 @@ export default function NumberField({ value, min, max, step, onCommit }) {
     <input
       ref={inputRef}
       type="number"
+      aria-label={label}
       style={styles.input}
       value={draft}
       min={min}

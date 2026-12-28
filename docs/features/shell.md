@@ -7,13 +7,13 @@
 What boots the page and holds it together: the first-paint shell, the React root, the one UI state and the layout.
 
 ## What it does
-- Before the bundle runs, the page shows the idle chevron in the saved colours and keeps what you type.
+- Before the bundle runs, the page shows a chevron on the selected start page’s background and keeps what you type.
 - One status line reports short events such as "Copied".
 - A render crash shows a message with a Reload button.
 
 ## How it works
 `src/main.jsx` applies the saved config, then mounts the providers and `App`. `App` installs the input and navigation handlers and
-lays out the features. All UI state is one reducer (`src/state/ui.js`).
+chooses the requested start page. A single reducer manages search, menus and overlays (`src/state/ui.js`).
 
 ## Rules that must hold
 - Every state can be left; the reducer enforces its invariants after every action.

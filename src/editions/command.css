@@ -1,0 +1,161 @@
+.command {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  font-family: var(--font);
+  --bar-size: 60px;
+  --result-height: 42dvh;
+  --bar-pad: 8px;
+}
+.command-bar {
+  height: var(--bar-size);
+  border-radius: var(--border-radius);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: var(--bar-pad);
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid var(--line);
+  transition: box-shadow var(--motion), border-color var(--motion), background var(--motion);
+}
+.command-input {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  outline: 0;
+  border: 0;
+  color: inherit;
+  font: 420 clamp(16px, calc(17px * var(--field-scale)), 30px)/1.4 var(--font);
+  letter-spacing: -.015em;
+  padding: 0;
+  margin: 0;
+  background: none;
+  overflow: hidden;
+  resize: none;
+  user-select: text;
+  white-space: pre;
+}
+.command-input::placeholder { color: var(--muted); opacity: 1 }
+.command-submit, .command-clear, .engine-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  flex-shrink: 0;
+  border-radius: calc(var(--border-radius) - var(--bar-pad) * .5);
+  transition: background var(--motion), transform var(--motion) var(--press), color var(--motion);
+}
+.engine-btn { padding-inline: 10px; gap: 6px }
+.command-submit { aspect-ratio: 1; background: var(--primary); color: var(--secondary) }
+.command-submit svg, .engine-btn svg { width: 22px; height: 22px; transition: transform var(--motion) var(--ease) }
+.engine-btn svg + svg { width: 14px; height: 14px; opacity: .8 }
+.engine-btn[aria-expanded=true] svg + svg { transform: rotate(180deg) }
+.command-clear { padding-inline: 7px; font-size: 19px }
+.command-clear:hover, .engine-btn:hover { background: var(--soft) }
+.command-submit:hover { transform: scale(1.05) }
+.command-submit:hover svg { transform: translateX(2px) }
+.command-submit:active { transform: scale(.94) }
+.command-results, .engine-list {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: 100%;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  max-height: var(--result-height);
+  background: var(--surface);
+  color: var(--primary);
+  border: 1px solid var(--line);
+  border-radius: var(--border-radius);
+  box-shadow: 0 20px 52px -16px rgb(5 10 22 / 32%);
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
+  animation: command-reveal var(--motion) var(--ease);
+}
+@keyframes command-reveal { from { opacity: 0; transform: translateY(-6px) scale(.99) } }
+.engine-list {
+  z-index: 10;
+  width: min(100%, 218px);
+}
+.engine-list button, .command-actions button {
+  display: flex;
+  gap: 10px;
+  padding: 0 12px;
+  min-height: 42px;
+  font-size: 14px;
+  font-weight: 500;
+  align-items: center;
+  border-radius: calc(var(--border-radius) - 4px);
+  transition: background .16s, color .16s;
+}
+.engine-list svg, .command-actions svg { width: 18px; height: 18px; flex-shrink: 0 }
+.engine-list button span { flex: 1; text-align: left }
+.engine-list button:hover, .engine-list button[aria-pressed=true], .command-actions button:hover { background: var(--soft) }
+.command-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+.command-actions button { color: var(--accent); font-size: 13px; overflow-wrap: anywhere; text-align: left }
+.command-actions button + button { white-space: nowrap }
+.command-results > svg { display: none }
+.command-ai {
+  overflow: auto;
+  padding: 14px;
+  line-height: 1.55;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.command-ai h2 { margin: 0 0 4px; font-size: 18px }
+.command-ai a { color: var(--accent) }
+.command-results [role=listbox] {
+  display: block;
+  position: static;
+  height: auto;
+  margin: 0;
+  padding: 4px 0 0;
+  font-size: clamp(13px, calc(15px * var(--list-scale)), 22px);
+  border-top: 1px solid var(--line);
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
+}
+.command-results [role=option] > div {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  align-items: center;
+  min-height: 43px;
+  padding: 8px 14px;
+  border-radius: calc(var(--border-radius) - 4px);
+  outline: none;
+  background: none;
+  color: var(--primary);
+  transform: none;
+  text-decoration: none;
+}
+.command-results [role=option] > div::after { content: '↵'; color: var(--muted); margin-left: auto; opacity: 0 }
+.command-results [role=option][aria-selected=true] > div,
+.command-results [role=option]:hover > div { background: var(--soft) }
+.command-results [role=option][aria-selected=true] > div::after { opacity: 1 }
+.command-results [role=option] > div span:has(svg) {
+  padding: 0;
+  background: none;
+  color: var(--accent);
+  font-size: 18px;
+}
+.command-results [data-type]:not(:is([data-type=macro],[data-type=history],[data-type=query])) > div { font-weight: 550 }
+@media (max-width: 600px) {
+  .command { --bar-size: 54px; --bar-pad: 6px }
+  .command-bar { gap: 4px }
+  .engine-btn { gap: 3px; padding-inline: 6px }
+  .command-input { font-size: 16px }
+  .command-input::placeholder { font-size: 14px }
+  .command-actions button { padding-inline: 8px; gap: 6px; font-size: 12px }
+}
+
+.command-results[inert] { visibility: hidden }

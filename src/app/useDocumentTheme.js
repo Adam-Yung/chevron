@@ -1,3 +1,4 @@
+import { DEFAULT_TAB_TITLE } from '../settings/schema'
 import { useContext, useEffect } from 'react'
 import { ColorSchemeContext, SettingsContext, ThemeContext } from '../settings/SettingsProvider'
 
@@ -25,6 +26,6 @@ export default function useDocumentTheme() {
   }, [glass])
 
   useEffect(() => {
-    document.title = title || 'Chevron'
+    document.title = title || DEFAULT_TAB_TITLE
   }, [title])
 }

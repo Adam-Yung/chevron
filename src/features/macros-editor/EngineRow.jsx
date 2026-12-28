@@ -1,3 +1,4 @@
+import { FiTrash2 } from 'react-icons/fi'
 import classes from './MacrosEditor.module.css'
 import { TextField, KeyField } from './Fields'
 import ColorPicker from './ColorPicker/ColorPicker'
@@ -28,7 +29,7 @@ export default function EngineRow({ id, engine, isTaken, isOpen, onToggle, onUpd
   return (
     <div className={classes['row']}>
       <RowHeader bgColor={engine.bgColor} title={engine.name || id} detail={`· ${id}`} isOpen={isOpen} onToggle={onToggle}>
-        <button type="button" className={classes['iconBtn']} onClick={onRemove} aria-label="Delete engine" title="Delete engine">🗑</button>
+        <button type="button" className={classes['iconBtn']} onClick={onRemove} aria-label="Delete engine" title="Delete engine"><FiTrash2 /></button>
       </RowHeader>
       {isOpen && (
         <>

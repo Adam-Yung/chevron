@@ -1,3 +1,4 @@
+import { FiArrowUp, FiArrowDown, FiStar, FiTrash2 } from 'react-icons/fi'
 import classes from './MacrosEditor.module.css'
 import { TextField, CheckboxField } from './Fields'
 import ChipInput from './ChipInput'
@@ -36,21 +37,28 @@ function MacroFields({ macro, set }) {
   )
 }
 
-function MacroRow({ index, macro, isOpen, isFirst, isLast, onToggle, onSetField, onRemove, onMove }) {
-  const triggers = macro.triggers?.length ? ` — ${macro.triggers.join(', ')}` : ''
+function MacroRow({ index, macro, isOpen, isFirst, isLast, filtered, onToggle, onSetField, onRemove, onMove, onMoveToFront }) {
+  const triggers = Array.isArray(macro.triggers) ? macro.triggers.join(', ') : ''
+  const title = macro.name || `Macro #${index + 1}`
+  const pinLabel = `${macro.pinned ? 'Unpin' : 'Pin'} ${title}`
   return (
-    <div className={classes['row']}>
-      <RowHeader bgColor={macro.bgColor} title={macro.name || `(macro #${index + 1})`} detail={triggers} isOpen={isOpen} onToggle={onToggle}>
-        <button type="button" className={classes['iconBtn']} disabled={isFirst} onClick={() => onMove(-1)} aria-label="Move up">↑</button>
-        <button type="button" className={classes['iconBtn']} disabled={isLast} onClick={() => onMove(1)} aria-label="Move down">↓</button>
-        <button type="button" className={classes['iconBtn']} onClick={onRemove} aria-label="Delete macro" title="Delete macro">🗑</button>
+    <div className={classes.row}>
+      <RowHeader icon={macro.icon} bgColor={macro.bgColor} title={title} detail={triggers} isOpen={isOpen} onToggle={onToggle}>
+        <button type="button" className={classes.iconBtn} aria-pressed={Boolean(macro.pinned)} aria-label={pinLabel}
+          title={pinLabel} onClick={() => onSetField('pinned', !macro.pinned)}><FiStar /></button>
+        {!filtered && <>
+          <button type="button" className={classes.iconBtn} disabled={isFirst} onClick={() => onMove(-1)} aria-label="Move up" title="Move up"><FiArrowUp /></button>
+          <button type="button" className={classes.iconBtn} disabled={isLast} onClick={() => onMove(1)} aria-label="Move down" title="Move down"><FiArrowDown /></button>
+        </>}
+        <button type="button" className={classes.iconBtn} onClick={onRemove} aria-label="Delete macro" title="Delete macro"><FiTrash2 /></button>
       </RowHeader>
       {isOpen && (
         <>
+          {!isFirst && <button type="button" className={classes.addBtn} onClick={onMoveToFront}>Move to top</button>}
           <MacroFields macro={macro} set={onSetField} />
-          <p className={classes['subhead']}>Background</p>
+          <p className={classes.subhead}>Background</p>
           <BgColorEditor value={macro.bgColor} onChange={v => onSetField('bgColor', v)} />
-          <p className={classes['subhead']}>Commands</p>
+          <p className={classes.subhead}>Commands</p>
           <CommandsBlock commands={macro.commands} onChange={v => onSetField('commands', v)} />
         </>
       )}

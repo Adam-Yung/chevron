@@ -53,6 +53,27 @@ export default {
     }
   },
 
+  async 'hosted: direct links and all three landscape files are available offline'(app) {
+    const { page, server, close } = await serveCopy(app)
+    try {
+      const cdp = await app.context.newCDPSession(page)
+      await cdp.send('Network.clearBrowserCache')
+      await app.context.setOffline(true)
+      for (const name of ['folio', 'signal', 'horizon']) {
+        await page.goto(server.url + '?edition=' + name)
+        await page.waitForSelector('.app[data-edition=' + name + '] .command-input', { timeout: 3000 })
+        await page.evaluate(() => document.fonts.ready)
+      }
+      for (const name of ['fuji', 'alps', 'lofoten']) {
+        await page.waitForFunction(id => document.querySelector('.h-sky img.' + id + '[data-visible]')?.naturalWidth > 0, name, { timeout: 3000 })
+        await page.click('[aria-label="Next landscape"]')
+      }
+    } finally {
+      await app.context.setOffline(false)
+      await close()
+    }
+  },
+
   async 'hosted: a new deploy reaches an open tab on its next load'(app) {
     const site = await serveCopy(app)
     try {

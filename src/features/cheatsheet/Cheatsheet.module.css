@@ -1,164 +1,71 @@
-/* Cheatsheet — full-screen modal overlay listing every hotkey.
-   Visual language matches the MacrosEditor / Settings modal so the
-   two help surfaces feel like one family. */
-
-.backdrop {
-  position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.55);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 200;
-  /* Above Settings (z-index:99) and the macros menu. */
-}
-
 .dialog {
-  background: var(--secondary, #111);
-  color: var(--query, #eee);
-  border-radius: 8px;
-  width: min(720px, 92vw);
+  --panel-width: 932px;
+  width: min(932px, 94vw);
   max-height: 88vh;
-  display: flex;
-  flex-direction: column;
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-  font-family: inherit;
-  overflow: hidden;
-  background-image: var(--weave);
-  outline: 2px dashed color-mix(in srgb, var(--accent) 70%, transparent);
-  outline-offset: -7px;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 18px 22px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-}
-
-.title {
-  margin: 0;
-  font-family: var(--font-display);
-  font-size: 1.25em;
-  font-weight: 400;
-  line-height: 1.2;
-}
-
-.closeButton {
-  background: transparent;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-  padding: 6px;
-  border-radius: 8px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0.7;
-  transition: background 0.15s ease, opacity 0.15s ease;
-}
-@media (hover: hover) {
-  .closeButton:hover {
-    opacity: 1;
-    background: rgba(255, 255, 255, 0.08);
-  }
-}
-.closeButton:focus-visible {
-  outline: 2px solid var(--accent, var(--primary));
-  outline-offset: 2px;
 }
 
 .body {
-  padding: 12px 22px 22px 22px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  padding: 23px var(--panel-gutter, 28px) 20px;
+  gap: 24px clamp(24px, 4vw, 54px);
   overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 14px;
 }
 
-.section {
-  margin-top: 18px;
-}
-.section:first-child {
-  margin-top: 6px;
-}
+.section:first-child { grid-row: span 2; }
 .sectionTitle {
-  margin: 0 0 8px 2px;
-  font-size: 0.78em;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  opacity: 0.6;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 6px;
+  color: var(--accent);
   font-weight: 600;
+  font-size: 1em;
 }
 
 .table {
   width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  border-radius: 10px;
-  overflow: hidden;
   table-layout: fixed;
+  border-collapse: collapse;
 }
-
-.row > td {
-  padding: 10px 14px;
-  vertical-align: middle;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-}
-.row:first-child > td {
-  border-top: 0;
-}
-
-.keysCell {
-  width: 38%;
-  background: rgba(255, 255, 255, 0.025);
-}
-
-.comboLine {
+.row { animation: rise min(var(--motion, 230ms), 280ms) var(--ease, ease-out) backwards; }
+.row:nth-child(2) { animation-delay: 15ms; }
+.row:nth-child(3) { animation-delay: 30ms; }
+.row:nth-child(n + 4) { animation-delay: 45ms; }
+@keyframes rise { from { opacity: .1; transform: translateY(5px) } }
+.row + .row { border-top: 1px solid var(--line, rgba(128,128,128,.3)); }
+.row > td { padding: 10px 0; line-height: 1.35; }
+.keysCell { width: 44%; }
+.keys {
   display: flex;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 4px;
-  padding: 2px 0;
-}
-.comboLine + .comboLine {
-  margin-top: 2px;
-}
-
-.combo {
-  display: inline-flex;
+  gap: 5px 7px;
   align-items: center;
-  gap: 4px;
+  justify-content: flex-end;
 }
-
+.combo { display: inline-flex; align-items: center; gap: 3px; }
 .kbd {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 1px 1px rgba(0, 0, 0, 0.25);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.82em;
-  line-height: 1.4;
+  padding: 3px 7px;
+  min-width: 24px;
+  border: 1px solid var(--line, rgba(128,128,128,.3));
+  border-bottom-width: 2px;
+  border-radius: min(var(--control-radius, 6px), 6px);
+  color: inherit;
+  background: var(--panel-fill, rgba(128,128,128,.1));
+  text-align: center;
+  font: 500 12px/1.35 ui-monospace, monospace;
+  white-space: nowrap;
 }
-
-.plus {
-  opacity: 0.55;
-  font-size: 0.85em;
-  padding: 0 1px;
+.plus { color: var(--muted, currentColor); font-size: 12px; }
+@media (max-width: 800px) {
+  .body { grid-template-columns: 1fr; padding-block: 16px; }
+  .section:first-child { grid-row: auto; }
 }
-
-.labelCell {
-  font-size: 0.93em;
-  opacity: 0.92;
-  line-height: 1.4;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .backdrop, .dialog, .closeButton {
-    transition: none !important;
-    animation: none !important;
-  }
+@media (max-width: 480px) {
+  .keysCell { width: 47%; }
+  .keys { gap: 4px; }
+  .kbd { padding: 3px 5px; font-size: 11px; }
 }

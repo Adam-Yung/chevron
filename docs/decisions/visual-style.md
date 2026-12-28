@@ -42,3 +42,13 @@ a small swell after arrival (not enough ground); **line, then spring (chosen, as
 there into the curve, about 23% past and back; the fill follows with a horizontal scale on the same spring. Leaving is one direct
 morph. The canvas is 1.4 viewport heights square so the furthest swing is not cut. At the default speed the move takes about 0.8 s,
 an owner-accepted exception to the 250 ms budget in `architecture.md`; input is never held. Reduced motion runs at speed zero.
+
+## Three start pages for comparison
+
+The owner requested three fully working designs to try side by side. This reopens the earlier single-layout decision. Horizon gives priority to the landscape and clock, Folio to a readable site directory and Signal to a focus timer and interactive waveform. Keep Sleeve Patch available from Appearance so its colours and sizing remain useful.
+
+The three layouts share input, destinations, site data, weather, help and settings. Switching updates one preference. No transition needs to finish for a user action to work. Respect reduced motion and a zero animation speed. Package the landscape art, previews and licensed fonts locally so the portable build can open without a connection.
+
+## Halo
+
+The owner asked for an additional minimal layout with a single shape that becomes the interface. Keep all labels, time, pins and settings off the resting landscape. The same rounded surface encloses the compact controls, results, scenes and sites. Keep the real field mounted for typing through a transition. Draw the glass from the bundled landscape when it loads. Avoid rendering the whole background every frame.

@@ -4,15 +4,15 @@
 > Serves: `glance`
 > Owns: `src/features/weather/**`, `src/features/macros/ChevronTop.*`, `src/features/macros/Time.*`, `src/features/macros/useClock.js`, `src/lib/formatDate.js`
 
-A clock above the sites menu, and an optional temperature chip next to it with a forecast dialog behind it. Weather is off until
+Each new page has a clock and an optional compact weather button. Sleeve Patch shows both above its sites menu. Weather is off until
 the user supplies an OpenWeatherMap key and a place.
 
 ## Clock
-Shown at the top of the sites menu. Its format and size are `menu.time.format` and `menu.time.fontSize`; it ticks on the second and
+The clock format uses `menu.time.format`. Signal sizes its digits to the display. The other layouts also use `menu.time.fontSize`. The clock ticks on the second and
 stops while the tab is hidden (`src/features/macros/useClock.js`, `src/lib/formatDate.js`).
 
 ## What the user sees
-- The top row shows the clock; with weather configured and data available it becomes `clock · 14°C [icon]`, one button.
+- Sleeve Patch shows the clock in the top row. With weather configured and data available it becomes `clock · 14°C [icon]`, one button.
 - Clicking it opens a dialog: city, current conditions with an animated backdrop, humidity, wind (mph with imperial units, else m/s), visibility (km), feels-like, and a
   per-day high/low strip (up to the "forecast days" setting, 5 at most, 0 hides the strip).
 - The dialog closes with Esc, the X, or a click on the backdrop; focus goes back to where it was.
