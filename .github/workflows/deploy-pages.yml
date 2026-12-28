@@ -36,10 +36,10 @@ jobs:
 
       # Build the reviewed halo branch revision separately so it never replaces the homepage
       # or adds its artwork to the homepage's offline cache.
-      - name: Check out the Halo preview
+      - name: Check out the Bubble preview
         uses: actions/checkout@v4
         with:
-          ref: 2759b646a5629b89c1547a4530abda8aba8c1a15
+          ref: 8437c8add301aa4ccd4d6d474fb0a300803db905
           path: halo-preview
           persist-credentials: false
 
@@ -47,7 +47,7 @@ jobs:
         working-directory: halo-preview
         run: |
           npm ci
-          npm run build -- --mode halo
+          npm run build
           install -Dm644 dist/index.html ../dist/halo/index.html
 
       - uses: actions/upload-pages-artifact@v3

@@ -10,7 +10,7 @@ Workbox options for the hosted profile's service worker, passed to `vite-plugin-
   from the network, and offline (once the 10-minute GitHub Pages HTTP cache had expired) both failed and the app booted with no
   default macros, engines or icons. The precache's own revision hashes already replace stale copies on each deploy.
 - **Why `navigateFallback` uses the base:** GitHub Pages serves the app under `/chevron/`, so the shell must be looked up there.
-- The [Halo preview](https://adam-yung.github.io/chevron/halo/) lives under the same service worker scope. The fallback
+- The [Bubble preview](https://adam-yung.github.io/chevron/halo/?edition=bubble) lives under the same service worker scope. The fallback
   denylist lets the browser fetch its standalone HTML directly. The Pages workflow builds a pinned revision of the
   `halo` branch after the main build, keeping the preview out of the main app's precache. To update the preview,
   change the checkout SHA in `.github/workflows/deploy-pages.yml` to the new reviewed revision.
