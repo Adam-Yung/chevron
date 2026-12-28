@@ -203,6 +203,34 @@ export default {
     assertEqual(await page.evaluate(() => window.landings.join()), 'true', 'only the final destination splashes')
   },
 
+  async 'both bees plant their feet on two blossoms, fold their wings and take off again'(app) {
+    const { page } = app
+    await app.goto('?edition=bubble')
+    await page.waitForSelector('.pond-north .pond-bee')
+    const visits = [
+      ['north', 4, 300.4, 91.5], ['north', 11.3, 117, 127],
+      ['south', 5, 92.4, 250.3], ['south', 14, 178.6, 152.7]
+    ]
+    for (const [side, t, x, y] of visits) {
+      const bee = page.locator('.pond-' + side + ' .pond-bee')
+      const [land, rest, leave] = await bee.evaluate((el, start) => {
+        const motion = el.getAnimations({ subtree: true })
+        motion.forEach(a => a.pause())
+        return [start, start + 1.3, start + 3.5].map(seconds => {
+          motion.forEach(a => { a.currentTime = seconds * 1000 })
+          const body = el.querySelector('.bee-hover')
+          const bed = el.ownerSVGElement.getScreenCTM().inverse()
+          const feet = new DOMPoint(0, 17).matrixTransform(bed.multiply(body.getScreenCTM()))
+          return { x: feet.x, y: feet.y, wing: getComputedStyle(el.querySelector('.bee-near')).transform }
+        })
+      }, t)
+      assert(Math.hypot(land.x - x, land.y - y) < 2, 'feet meet the flower centre')
+      assert(Math.hypot(rest.x - land.x, rest.y - land.y) < .1, 'the bee stays on the flower')
+      assertEqual(rest.wing, land.wing, 'wings folded during the visit')
+      assert(Math.hypot(leave.x - land.x, leave.y - land.y) > 8, 'the bee flies away')
+    }
+  },
+
   async 'bees visit both flower beds, lift on tap and settle with reduced motion'(app) {
     const { page } = app
     await app.goto('?edition=bubble')

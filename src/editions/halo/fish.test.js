@@ -4,6 +4,8 @@ import { drawFish } from './fins'
 
 vi.mock('./fins', () => ({ drawFish: vi.fn(), drawBubble: vi.fn() }))
 
+const sizes = [[320, 320], [320, 568], [390, 844], [844, 390], [540, 460], [768, 1024], [1366, 768], [2560, 1080]]
+
 function clearance(width, height) {
   const path = route(width, height)
   const radius = Math.min(158, Math.max(94, .16 * Math.min(width, height)))
@@ -24,10 +26,34 @@ function clearance(width, height) {
 }
 
 describe('Fish in the pond', () => {
-  it.each([[320, 320], [390, 844], [844, 390], [540, 460], [1366, 768], [2560, 1080]])(
+  it.each(sizes)(
     'keeps both fish inside the pond and clear of the resting bubble at %i × %i',
     (w, h) => expect(clearance(w, h)).toBeGreaterThan(0)
   )
+
+  it.each(sizes)('takes each fish through all four sides of the pond at %i × %i', (w, h) => {
+    const path = route(w, h)
+    for (const small of [false, true]) {
+      const points = Array.from({ length: 160 }, (_, i) => fishPose(path, i / 4, small))
+      expect(points.some(p => p.x < w / 4)).toBe(true)
+      expect(points.some(p => p.x > 3 * w / 4)).toBe(true)
+      expect(points.some(p => p.y < h / 4)).toBe(true)
+      expect(points.some(p => p.y > 3 * h / 4)).toBe(true)
+    }
+  })
+
+  it('keeps the fish facing their direction of travel through smooth turns', () => {
+    const path = route(1440, 900)
+    for (const small of [false, true]) {
+      let previous = fishPose(path, 0, small)
+      for (let frame = 1; frame <= 1200; frame++) {
+        const pose = fishPose(path, frame / 30, small)
+        expect(Math.abs(pose.turn - previous.turn)).toBeLessThan(.25)
+        if (Math.abs(pose.turn) > .5) expect((pose.x - previous.x) * pose.turn).toBeGreaterThan(0)
+        previous = pose
+      }
+    }
+  })
 
   it('speeds up at a passing ripple and freezes both fish in their starting poses in still mode', () => {
     const paint = createFish()

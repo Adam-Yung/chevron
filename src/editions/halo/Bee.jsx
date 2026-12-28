@@ -10,8 +10,8 @@ export function Bee() {
       <circle cx="22" cy="13" r="2.8" />
       <circle cx="-20" cy="18" r="2.1" />
     </g>
-    <g className="bee-lift">
-      <WingsAndBody />
+    <g className="bee-ride">
+      <g className="bee-lift"><WingsAndBody /></g>
     </g>
   </g>
 }
@@ -38,7 +38,8 @@ function WingsAndBody() {
     <g className="bee-face">
       <path d="M-4-12Q-5-21-12-20M4-13Q5-21 11-20" fill="none" />
       <path d="M-12-20h.1M11-20h.1" strokeWidth="4.6" />
-      <path d="M-6-1v1.5M6-1v1.5" strokeWidth="3.6"/>
+      <path className="bee-bright" d="M-6-1v1.5M6-1v1.5" strokeWidth="3.6"/>
+      <path className="bee-content" d="M-8.5-1q2.5 3 5 0m7 0q2.5 3 5 0" />
       <path d="M-2.4 2.4Q0 6 2.4 2.4" strokeWidth="1.7"/>
       <path d="M-8 4h1.8M6.2 4H8" stroke="#ff9284" strokeWidth="3.2"/>
       <path d="M-6-8l2-1" stroke="#fff9c5" strokeWidth="2.7" />

@@ -37,10 +37,10 @@ function Snoozer() {
   </g>
 }
 
-function Pad({ x, y, size, angle = 0, flip = false, color = 'var(--pad)', children }) {
+function Pad({ x, y, size, visit, angle = 0, flip = false, color = 'var(--pad)', children }) {
   return <g transform={`translate(${x} ${y}) scale(${size})`}>
     <ellipse cy="16" rx="112" ry="49" fill="var(--shade)" stroke="none"/>
-    <g className="pond-leaf">
+    <g className="pond-leaf" data-visit={visit} data-scale={visit && size}>
       <g transform={`rotate(${angle}) scale(${flip ? -1 : 1} 1)`}>
         <g strokeWidth="2.65">
           <path fill="var(--underside)" d="M-103-1Q-107 34-56 45L-48 24L-40 49C-8 58 56 55 85 35Q106 20 103 0Z"/>
@@ -97,10 +97,10 @@ function Lilies() {
     <svg className="pond-art pond-north" viewBox="0 0 420 296">
       <Pad x={173} y={6} size={1.09} angle={5} flip color="var(--pad-deep)"><Dew x={30} y={0}/></Pad>
       <Pad x={-2} y={72} size={1.16} angle={-7}/>
-      <Pad x={117} y={149} size={1.1} angle={4} color="var(--pad-light)">
+      <Pad visit="second" x={117} y={149} size={1.1} angle={4} color="var(--pad-light)">
         <Lotus /><Dew x={51} y={9}/>
       </Pad>
-      <Pad x={308} y={100} size={.54} angle={-6} flip>
+      <Pad visit="first" x={308} y={100} size={.54} angle={-6} flip>
         <g transform="scale(1.75)"><Daisy x={-8} y={-9} tilt={-12}/></g>
       </Pad>
       <Pad x={7} y={222} size={.62} angle={8} flip color="var(--pad-deep)"/>
@@ -109,10 +109,10 @@ function Lilies() {
     <svg className="pond-art pond-south" viewBox="0 0 420 296">
       <Pad x={422} y={104} size={.96} angle={8} color="var(--pad-deep)" />
       <Pad x={350} y={268} size={1.24} angle={4} flip />
-      <Pad x={251} y={159} size={1.05} angle={-3} flip color="var(--pad-light)">
+      <Pad visit="second" x={251} y={159} size={1.05} angle={-3} flip color="var(--pad-light)">
         <Snoozer /><Daisy x={-69} y={-6} tilt={6}/>
       </Pad>
-      <Pad x={106} y={265} size={.75} angle={6} color="var(--pad-deep)">
+      <Pad visit="first" x={106} y={265} size={.75} angle={6} color="var(--pad-deep)">
         <g transform="scale(1.4)"><Daisy x={-13} y={-14} tilt={-10}/><Daisy x={15} y={-5} tilt={14}/></g>
       </Pad>
       <Bee />
@@ -165,14 +165,29 @@ function rockLeaves(leaves, x, y, power, span) {
     const d = Math.hypot(dx, dy) / span
     if (d > .85) continue
     const lift = Math.min(10, (1 - d) * 13 * power)
-    const tilt = dx < 0 ? -lift * .5 : lift * .5
+    const timing = { duration: 920, easing: 'ease-in-out', delay: d * 980 }
+    const tilt = leaf.dataset.visit ? 0 : Math.sign(dx) * lift * .5
     leaf.animate([
       { transform: 'none' },
       { transform: `translateY(${-lift}px) rotate(${tilt}deg)`, offset: .32 },
       { transform: `translateY(${lift * .28}px) rotate(${-tilt / 2}deg)`, offset: .68 },
       { transform: 'none' }
-    ], { duration: 920, easing: 'ease-in-out', delay: d * 980 })
+    ], timing)
+    if (leaf.dataset.visit) rideWave(leaf, lift, timing)
   }
+}
+
+// The bee flies in the bed's coordinate system, above the scaled pads.
+// Pass the same wave to the perch, including if the bee lands mid-wave.
+function rideWave(leaf, lift, timing) {
+  const key = '--' + leaf.dataset.visit + '-lift'
+  const height = lift * Number(leaf.dataset.scale)
+  leaf.ownerSVGElement.querySelector('.pond-bee').animate([
+    { [key]: '0px' },
+    { [key]: -height + 'px', offset: .32 },
+    { [key]: height * .28 + 'px', offset: .68 },
+    { [key]: '0px' }
+  ], timing)
 }
 
 // Pressure waves lift the nearest leaves first. Decorative movement has no UI state.
@@ -194,6 +209,7 @@ export const Pond = memo(function Pond() {
     }
     const rest = () => {
       sleep()
+      for (const bee of bees) bee.getAnimations().filter(a => !a.animationName).forEach(a => a.cancel())
       for (const element of moving) element.getAnimations().forEach(a => a.cancel())
     }
     const heart = sleeper.querySelector('.pond-heart')
