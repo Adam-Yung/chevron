@@ -11,6 +11,8 @@ export function workboxOptions(base) {
     globPatterns: ['**/*.{html,js,css,svg,png,ico,woff,woff2,json}'],
     cleanupOutdatedCaches: true,
     ignoreURLParametersMatching: IGNORED_PARAMS,
-    navigateFallback: `${base}index.html`
+    navigateFallback: `${base}index.html`,
+    // Pages adds this independent preview after the main build.
+    navigateFallbackDenylist: [/^\/chevron\/halo(?:[/?]|$)/]
   }
 }

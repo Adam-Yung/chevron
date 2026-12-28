@@ -34,6 +34,22 @@ jobs:
         env:
           VITE_BASE: /chevron/
 
+      # Build the reviewed halo branch revision separately so it never replaces the homepage
+      # or adds its artwork to the homepage's offline cache.
+      - name: Check out the Halo preview
+        uses: actions/checkout@v4
+        with:
+          ref: 2759b646a5629b89c1547a4530abda8aba8c1a15
+          path: halo-preview
+          persist-credentials: false
+
+      - name: Publish the standalone preview under /chevron/halo/
+        working-directory: halo-preview
+        run: |
+          npm ci
+          npm run build -- --mode halo
+          install -Dm644 dist/index.html ../dist/halo/index.html
+
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
