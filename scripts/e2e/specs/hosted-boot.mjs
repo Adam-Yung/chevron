@@ -1,4 +1,4 @@
-// First visit to the hosted build: the first-paint shell in index.html paints the chevron before the bundle runs, keeps keys typed
+// First visit to the hosted build: the first-paint shell in index.html paints the chosen layout before the bundle runs, keeps keys typed
 // before mount and leaves without a stale frame; boot fetches only what the first screen needs. The gate builds dist-hosted before
 // this suite.
 import { existsSync } from 'node:fs'
@@ -22,7 +22,7 @@ async function openHeld(app, pattern, path = '') {
   const held = new Promise(resolve => { release = resolve })
   await page.route(pattern, async route => { await held; await route.continue().catch(() => {}) })
   page.goto(server.url + path).catch(() => {})
-  await page.waitForSelector('#boot-shell svg')
+  await page.waitForSelector(path === '?edition=classic' ? '#boot-shell svg' : 'html[data-start=halo] #boot-shell')
   return { page, release, close: async () => { release(); await page.close(); server.close() } }
 }
 

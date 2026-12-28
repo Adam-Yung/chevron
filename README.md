@@ -1,6 +1,6 @@
 # Bubble
 
-[Open Bubble](https://adam-yung.github.io//chevron/halo/?edition=bubble&v=friends)
+[Open Bubble](https://adam-yung.github.io/chevron/)
 
 ![A smiling frog and two daisies in a soap bubble on a pink pond](src/editions/bubble-preview.webp)
 
@@ -8,7 +8,7 @@ Type to search, press **Shift** to open your sites or click the frog to reveal t
 
 Move your cursor around the pond and watch the frog follow it with both eyes. Hover over the frog to see it raise its magnifying glass. Start typing and it jumps from the lily pad to the top of search. Press **Escape** to send it home. Each landing throws up a little splash and ripples at its feet.
 
-Two little fish swim in the pond and dart ahead when a ripple reaches them. Tap near a bee to see it scatter pollen as it visits the flowers.
+Two little fish explore the whole pond and dart ahead when a ripple reaches them. Watch the bees land on the daisies and lotus, fold their wings and rest before taking off. Tap near a bee to see it scatter pollen.
 
 Drag the bubble across the water and release it. Ripples follow the outline as it stretches into a search bar or lifts into a results panel. Each keystroke sends a small wave from the text cursor. Tap the water to rock the lily pads, or tap the sleeping frog for a surprise.
 
@@ -72,7 +72,7 @@ Bubble works anywhere a modern browser runs. Choose the setup that fits your wor
 
 Open the HTML file directly in your browser. Zero dependencies, works offline, nothing to install.
 
-1. Download the `bubble` artifact from a successful [branch build](https://github.com/Adam-Yung/chevron/actions/workflows/ci.yml?query=branch%3Ahalo) while signed in to GitHub.
+1. Download the `bubble` artifact from a successful [branch build](https://github.com/Adam-Yung/chevron/actions/workflows/ci.yml?query=branch%3Amaster) while signed in to GitHub.
 2. Unzip anywhere
 3. Set your browser's homepage or new-tab URL to the file:
    ```
@@ -124,7 +124,7 @@ Serve Bubble from a Raspberry Pi, NAS, or home server so every device on your ne
 
 ```bash
 # On your server
-git clone --branch halo https://github.com/Adam-Yung/chevron.git bubble
+git clone https://github.com/Adam-Yung/chevron.git bubble
 cd bubble
 npm install && npm run build
 python3 -m http.server 8080 --directory dist --bind 0.0.0.0
@@ -136,7 +136,7 @@ Then point any browser on your network to `http://<server-ip>:8080`.
 
 ### Option 5: GitHub Pages (cloud-hosted)
 
-[Open the published preview](https://adam-yung.github.io//chevron/halo/?edition=bubble&v=friends). The double slash keeps an older offline copy of the homepage from intercepting your first visit. The Pages workflow publishes a pinned build of this branch in its own directory, leaving the main homepage in place.
+[Open the start page](https://adam-yung.github.io/chevron/). The pond opens by default and the page remembers your chosen layout. Use [the Bubble link](https://adam-yung.github.io/chevron/?edition=bubble) to open the pond directly. Existing bookmarks under `/chevron/halo/` load a standalone copy built from the same commit.
 
 ---
 
