@@ -1,76 +1,77 @@
-// Seeded positions keep still mode composed and prevent random jumps on resize.
-const frac = x => x - Math.floor(x)
-const seed = i => frac(Math.sin(i * 473.1) * 4017.38)
-const items = Array.from({ length: 130 }, (_, i) => ({
+import { createTadpoles } from './tadpoles'
+
+// Fixed seeds keep a still frame composed. The points advance independently
+// of the controls and a nearby wave displaces them along its direction of travel.
+const frac = n => n - Math.floor(n)
+const seed = n => frac(Math.sin(n * 473.1) * 4017.38)
+const items = Array.from({ length: 64 }, (_, i) => ({
   x: seed(i + 1), y: seed(i + 174), size: seed(i + 310), phase: seed(i + 690) * 6.28
 }))
 
-function light(color) {
-  const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = 48
-  const ctx = canvas.getContext('2d')
-  const gradient = ctx.createRadialGradient(24, 24, 0, 24, 24, 24)
-  gradient.addColorStop(0, '#fff')
-  gradient.addColorStop(.1, color)
-  gradient.addColorStop(.2, color + '66')
-  gradient.addColorStop(1, color + '00')
-  ctx.fillStyle = gradient
-  ctx.fillRect(0, 0, 48, 48)
-  return canvas
-}
-
-function petal(ctx, x, y, size, phase) {
-  ctx.save()
-  ctx.translate(x, y)
-  ctx.rotate(phase)
-  ctx.scale(size, size * (.42 + .29 * Math.cos(phase * 1.7)))
-  const g = ctx.createLinearGradient(-1, -1, 1, 1)
-  g.addColorStop(0, '#fffaf8')
-  g.addColorStop(.52, '#ffcbd9')
-  g.addColorStop(1, '#db687c')
-  ctx.fillStyle = g
-  ctx.beginPath()
-  ctx.moveTo(-1, .1)
-  ctx.bezierCurveTo(-.32, -.77, .71, -1.05, 1, -.49)
-  ctx.lineTo(.86, -.18)
-  ctx.bezierCurveTo(1.6, .37, -.18, 1.17, -1, .1)
-  ctx.fill()
-  ctx.restore()
-}
-
-// A passing pressure front draws an arc of light through the plankton and rocks the petals.
 function pass(item, t, width, height, activity) {
   const { phase, size } = item
-  const x = width * (frac(item.x + .004 * t * (size + .2)) * 1.06 - .03) + 13 * Math.cos(phase + t * .23)
-  const y = height * (frac(item.y + .002 * t) * 1.06 - .03) + 17 * Math.sin(phase + t * .19)
+  const x = width * (frac(item.x + .0025 * t * (size + .2)) * 1.12 - .06) + 13 * Math.cos(phase + t * .23)
+  const y = height * (frac(item.y + .0015 * t) * 1.12 - .06) + 17 * Math.sin(phase + t * .19)
   const dx = x - activity.x * width
   const dy = y - activity.y * height
   const distance = Math.sqrt(dx * dx + dy * dy) + 1
   const crest = distance / Math.min(width, height) - (1 - activity.impact) * .6
   const wave = activity.impact * Math.exp(-85 * crest * crest)
-  const step = 50 * wave / distance
+  const step = 25 * wave / distance
   return { x: x + dx * step, y: y + dy * step, wave }
 }
 
+function paint(ctx, i, scene, phase) {
+  if (scene === 2 && i > 36) {
+    ctx.fillStyle = '#ffffc2'
+    ctx.beginPath()
+    ctx.arc(0, 0, .36, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.globalAlpha *= .18
+    ctx.beginPath()
+    ctx.arc(0, 0, 1.2, 0, Math.PI * 2)
+    ctx.fill()
+    return
+  }
+  ctx.beginPath()
+  if (i % 5 === 2) {
+    ctx.rotate(phase)
+    ctx.fillStyle = scene === 0 ? '#fffef6' : '#ffebbd'
+    ctx.moveTo(-1, 0)
+    ctx.bezierCurveTo(-.2, -.8, 1.3, -1, .9, -.15)
+    ctx.bezierCurveTo(1.5, .27, .7, 1.17, -1, 0)
+  } else if (i % 5 === 1) {
+    ctx.scale(.82, 1.08)
+    ctx.fillStyle = scene === 2 ? '#fff5af' : '#fffdf6'
+    ctx.moveTo(0, -1.35)
+    ctx.quadraticCurveTo(.12, -.14, 1, 0)
+    ctx.quadraticCurveTo(.12, .14, 0, 1.35)
+    ctx.quadraticCurveTo(-.12, .14, -1, 0)
+    ctx.quadraticCurveTo(-.12, -.14, 0, -1.35)
+  } else {
+    ctx.fillStyle = i % 3 === 0 ? ['#e699b9', '#5aafa6', '#7462ac'][scene] : '#fffef4'
+    ctx.ellipse(0, 0, 1.34, .36, Math.sin(phase) * .17, 0, Math.PI * 2)
+  }
+  ctx.fill()
+}
+
 export function createDrift() {
-  const sprites = ['#ffda83', '#ffbb88', '#26ceff'].map(light)
+  const tadpoles = createTadpoles()
   return (ctx, w, h, t, scene, activity) => {
-    ctx.save()
-    const multiplier = Math.max(.75, Math.min(w, h) / 840)
-    const count = scene === 2 ? 130 : 41
+    tadpoles(ctx, w, h, t, scene, activity)
+    const scale = Math.max(.66, Math.min(1.4, Math.min(w, h) / 855))
+    const count = scene === 2 ? 64 : 37
     for (let i = 0; i < count; i++) {
       const item = items[i]
       const { x, y, wave } = pass(item, t, w, h, activity)
       const pulse = .5 + .5 * Math.cos(item.phase + t * (item.size + .45))
-      if (scene === 1 && i < 13) {
-        ctx.globalAlpha = .48 + .44 * item.size
-        petal(ctx, x, y, multiplier * (4 + 8 * item.size), item.phase + .1 * t + wave * 1.4)
-      } else {
-        ctx.globalAlpha = Math.min(1, .08 + .56 * pulse + wave * 1.2)
-        const size = (6 + 19 * item.size ** 2 + wave * 28) * multiplier
-        ctx.drawImage(sprites[scene], x - size / 2, y - size / 2, size, size)
-      }
+      const size = (5 + 6 * item.size + wave * 7) * scale
+      ctx.save()
+      ctx.globalAlpha = Math.min(1, (.41 + .46 * pulse + .6 * wave) * (i % 5 === 1 ? 1 : .71))
+      ctx.translate(x, y)
+      ctx.scale(size, size)
+      paint(ctx, i, scene, item.phase + .14 * t + wave)
+      ctx.restore()
     }
-    ctx.restore()
   }
 }

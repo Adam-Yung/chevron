@@ -1,5 +1,7 @@
 # src/editions/halo/ripples.js
 
-Each water scene caches its own wave texture on demand. A bright crest with two trailing crests and a soft trough varies around the circumference to catch light at different angles. A maximum of twelve waves can overlap. Each expands, loses energy and expires. A resize clears coordinates from the previous viewport.
+Short white strokes mark the waterline of the current shell. A mode change or idle swell sends a tinted trough and two bright strokes out from the moving perimeter. A keystroke or tap on a control lights only the part of the perimeter closest to the action.
 
-Reviewed: 76916d0c
+A released drag leaves the shell’s outline at its last position. Taps on open water expand from the point of contact. Each wave loses energy as it travels and expires after a short lifetime. At most ten waves coexist. Resizing clears the old positions.
+
+Reviewed: 751f01e5

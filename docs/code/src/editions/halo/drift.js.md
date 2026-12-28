@@ -1,5 +1,5 @@
 # src/editions/halo/drift.js
 
-A fixed set of seeded points supplies gold dust, turning petals or luminous plankton. Each point follows a slow current. Distance from the latest disturbance sets the time and amplitude of the response. A cached light sprite is shared by all points of the same colour.
+The water layer paints two tadpoles, drifting petals and small reflections. At dusk extra points pulse like fireflies. Positions use fixed seeds for a consistent starting composition. A passing wave displaces nearby points and briefly brightens them.
 
-Reviewed: 2659be9b
+Reviewed: a16f1e87

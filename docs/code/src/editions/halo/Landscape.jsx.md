@@ -1,7 +1,7 @@
 # src/editions/halo/Landscape.jsx
 
-Bubble has three embedded WebP scenes. Koi garden opens first. Cherry dusk and Blue grotto use the same water simulation with different lighting and particles. The backdrop selector stores only an index under `bubble.water.scene`.
+The Petal pond, Mint spring and Firefly dusk scenes share a persistent canvas and layered SVG artwork. Small WebP captures are used only by the gallery. The selected index is saved as `bubble.pond.scene`, independently of the retired photographic backgrounds. Its tint is also applied by the boot shell.
 
-The previous image stays visible until its replacement can paint. A late load cannot paint over the current choice. Each change updates the bubble reflection and scene tint. Portrait devices turn the top-down view to keep the edges of the pond visible. The water layer mounts once and receives mode and scene updates independently of its animation clock.
+A single animation loop receives mode and scene changes through the water controller. It is disposed when another edition replaces the pond. The gallery focuses the chosen scene and returns to the bubble after selection.
 
-Reviewed: 7ad36bba
+Reviewed: 5f9b05db

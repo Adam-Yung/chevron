@@ -1,69 +1,94 @@
-// A wave packet contains a dark trough, a sunlit crest and two finer trailing waves.
-// Rasterize it once. Travelling waves vary in radius and energy, never in pixel cost at rest.
-const size = 720
-const glow = [[131, 231, 218], [255, 192, 197], [53, 211, 255]]
-const bell = x => Math.exp(-x * x)
+import { edgePoint, expand } from './contour'
 
-function waveProfile(r, a) {
-  const notch = Math.sin(3 * a + .7) + .4 * Math.sin(7 * a - 2) + .12 * Math.sin(13 * a)
-  const d = (r - .88) * 114 + notch * .59
-  const sun = .64 + .36 * Math.sin(2 * a + .29)
-  const fine = .86 + .14 * Math.sin(a * 19 + Math.sin(a * 4) * 2)
-  const light = sun * fine * (bell(d) + .32 * bell((d + 5.4) * .83) + .15 * bell((d + 9) * 1.34))
-  const shadow = .49 * bell((d + 2) * .65) + .3 * bell((d - 1.75) * .58)
-  return { light, shadow }
+// The broad, tinted stroke is the trough on the far side of the white waterline.
+const ink = ['#ba6c9a', '#499f96', '#775296']
+const life = { tap: 1.24, drag: .92, return: 1.5, type: 1.02, open: 1.8, close: 1.62, panel: 1.47, idle: 2.7 }
+const follows = new Set(['type', 'open', 'close', 'panel', 'idle'])
+
+function trace(ctx, shape, offset) {
+  const { x, y, w, h, rx, ry } = expand(shape, offset)
+  ctx.beginPath()
+  ctx.roundRect(x, y, w, h, { x: rx, y: ry })
+  return 2 * (w + h - 2 * (rx + ry)) + Math.PI * (rx + ry)
 }
 
-function crest(scene) {
-  const bitmap = document.createElement('canvas')
-  bitmap.width = bitmap.height = size
-  const ctx = bitmap.getContext('2d')
-  const pixels = ctx.createImageData(size, size)
-  const values = pixels.data
-  const tint = glow[scene]
-  for (let i = 0; i < size * size; i++) {
-    const x = i % size - size / 2, y = Math.floor(i / size) - size / 2
-    const r = Math.sqrt(x * x + y * y) * 2 / size
-    if (r > .97 || r < .74) continue
-    const { light, shadow } = waveProfile(r, Math.atan2(y, x))
-    const bright = light / (light + shadow + .00001)
-    for (let k = 0; k < 3; k++) values[4 * i + k] = (tint[k] + 65 * light ** 2) * bright
-    values[4 * i + 3] = (light + shadow) * 255
+function stroke(ctx, paint, width, alpha) {
+  ctx.lineWidth = width
+  ctx.strokeStyle = paint
+  ctx.globalAlpha = alpha
+  ctx.stroke()
+}
+
+// A few separated brush strokes hugging the live outline. The unequal lengths and
+// small oscillation make the water lap at the sides without circling like a spinner.
+function waterline(ctx, shape, scale, time) {
+  const swell = Math.sin(time * 1.73)
+  const length = trace(ctx, shape, (16 + 2 * swell) * scale)
+  ctx.lineDashOffset = length * (.067 + .008 * Math.sin(time * 1.37))
+  ctx.setLineDash([.052, .023, .013, .238, .042, .17, .008, .014, .064, .196, .033, .147].map(n => n * length))
+  stroke(ctx, '#fffefa', scale * (5.4 + .3 * swell), .86)
+  ctx.setLineDash([])
+  ctx.lineDashOffset = 0
+}
+
+function gleam(ctx, shape, ring, offset) {
+  if (!ring.point) return '#fffefa'
+  // A first keystroke can lift the whole panel. Keep its wave attached to the input side.
+  const target = ring.point.top ? { x: ring.point.x, y: shape.y } : ring.point
+  const { x, y } = edgePoint(shape, target)
+  const range = 45 + offset * 2.7
+  const gradient = ctx.createRadialGradient(x, y, offset, x, y, range)
+  gradient.addColorStop(0, '#fffefa')
+  gradient.addColorStop(.5, '#fffefab0')
+  gradient.addColorStop(1, '#fffefa00')
+  return gradient
+}
+
+function drawWave(ctx, shape, ring, scale, tint) {
+  const t = ring.age / life[ring.kind]
+  const energy = ring.power * (1 - t) ** 1.6 * Math.min(1, t * 13)
+  const travel = ring.kind === 'type' ? 68 : life[ring.kind] * 112
+  const gap = scale * (5 + travel * t * (1.5 - .5 * t))
+  const length = trace(ctx, shape, gap)
+  const paint = gleam(ctx, shape, ring, gap)
+  if (!ring.point) {
+    stroke(ctx, tint, scale * 8, energy * .21)
+    stroke(ctx, '#fffefa', scale * 3.3, energy * .54)
+    ctx.setLineDash([.095, .125, .023, .196, .129, .195, .054, .183].map(n => n * length))
+    ctx.lineDashOffset = length * (.06 + .026 * t)
   }
-  ctx.putImageData(pixels, 0, 0)
-  return bitmap
+  stroke(ctx, paint, scale * 4.6, energy)
+  ctx.setLineDash([])
+  ctx.lineDashOffset = 0
+  if (gap > 18 * scale) {
+    trace(ctx, shape, gap - scale * 13)
+    stroke(ctx, paint, scale * 2.3, energy * .64)
+  }
 }
 
-const frames = []
 export function createRipples() {
-  const rings = []
-  let scene
-  function change(next) {
-    scene = next
+  let rings = []
+  function emit(kind, shape, power, point) {
+    // The live perimeter follows changing modes. Drag and open-water wakes
+    // stay at their point of release.
+    if (follows.has(kind) && kind !== 'type') {
+      rings = rings.filter(r => !follows.has(r.kind) || r.kind === 'type')
+    }
+    if (rings.length >= 10) rings.shift()
+    rings.push({ kind, shape, power, point, age: 0 })
   }
-  function emit(x, y, radius, power, duration) {
-    if (rings.length >= 12) rings.shift()
-    rings.push({ x, y, radius, power, duration, age: 0 })
-  }
-  function draw(ctx, dt, span) {
-    if (!rings.length) return
-    const sprite = frames[scene] ??= crest(scene)
+  function draw(ctx, dt, span, scene, time, current) {
+    const scale = Math.max(.68, Math.min(1.26, span / 770))
     ctx.save()
+    ctx.lineCap = 'round'
     for (let i = rings.length - 1; i >= 0; i--) {
       const ring = rings[i]
       ring.age += dt
-      const t = ring.age / ring.duration
-      if (t >= 1) {
-        rings.splice(i, 1)
-        continue
-      }
-      const strength = ring.power * (1 - t) ** 2 * Math.min(1, t * 24)
-      // Group velocity drops as the wake spreads and loses energy.
-      const radius = ring.radius + span * (.12 + .5 * ring.power) * t * (1.46 - .46 * t)
-      ctx.globalAlpha = Math.min(1, strength * (scene === 2 ? 1.52 : .93))
-      ctx.drawImage(sprite, ring.x - radius, ring.y - radius, 2 * radius, 2 * radius)
+      if (ring.age >= life[ring.kind]) rings.splice(i, 1)
+      else drawWave(ctx, follows.has(ring.kind) || ring.point ? current : ring.shape, ring, scale, ink[scene])
     }
+    waterline(ctx, current, scale, time)
     ctx.restore()
   }
-  return { change, emit, draw, clear: () => { rings.length = 0 } }
+  return { emit, draw, clear: () => { rings = [] } }
 }

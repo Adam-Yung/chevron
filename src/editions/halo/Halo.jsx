@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef } from 'react'
-import { TbPhoto, TbX, TbSearch } from 'react-icons/tb'
+import { TbPhoto, TbX } from 'react-icons/tb'
 import { useDispatch, useUi } from '../../state/UiStore'
 import { ui } from '../../state/ui'
 import { getQueryField } from '../../features/search/queryFieldId'
 import { isTouch } from '../../lib/isMobile'
 import { Gallery, Landscape, tintOf, useScene } from './Landscape'
+import Frog from './Frog'
 import './halo.css'
 import './surfaces.css'
 
@@ -21,7 +22,7 @@ function useShape(mode) {
   const body = useRef(null)
   useLayoutEffect(() => {
     const content = body.current
-    const shell = content.parentElement
+    const shell = content.closest('[data-halo]')
     const measure = () => shell.style.setProperty('--height', content.offsetHeight + 'px')
     measure()
     if (!window.ResizeObserver) return
@@ -38,13 +39,16 @@ function useShape(mode) {
   return body
 }
 
-function Orb({ active, open, lens }) {
+function Orb({ active, open }) {
   return <button type="button" className="halo-orb" aria-label="Open search and controls" aria-keyshortcuts="Enter"
     aria-description="Drag across the water, or click to search" data-scrollable
     inert={active ? undefined : ''} onClick={open}>
-    <canvas ref={lens} aria-hidden="true" />
     <i aria-hidden="true" />
-    <TbSearch aria-hidden="true" />
+    <svg className="pond-sheen" aria-hidden="true" viewBox="0 0 320 320" fill="none" strokeLinecap="round">
+      <path stroke="#fff" strokeWidth="11" d="M47 86Q60 63 86 48"/>
+      <path stroke="#fff" strokeWidth="8" d="M102 39l7-3M284 207q-5 15-16 28"/>
+      <path stroke="#fffdf4" strokeWidth="4" d="M248 57Q263 68 271 82M90 275q28 17 60 18"/>
+    </svg>
   </button>
 }
 
@@ -81,20 +85,22 @@ function useActions(mode) {
 export default function Halo({ controls, sites, weather, search, browser }) {
   const mode = useUi(modeOf)
   const [scene, choose] = useScene()
-  const lens = useRef(null)
   const body = useShape(mode)
   const { open, backdrop, focus } = useActions(mode)
-  return <main className="halo" style={{ '--tint': tintOf(scene) }} onPointerDown={backdrop}>
-    <Landscape scene={scene} mode={mode} lens={lens} />
+  return <main className="halo" data-pond={scene} style={{ '--tint': tintOf(scene) }} onPointerDown={backdrop}>
+    <Landscape scene={scene} mode={mode} />
     <section data-halo={mode} aria-label="Launcher">
-      <Orb lens={lens} active={mode === 'orb'} open={open} />
-      <div className="halo-body" ref={body}>
-        <div className="halo-input" inert={mode === 'sites' ? '' : undefined} onFocusCapture={focus}>
-          {search}
-          {mode === 'bar' && <Tools controls={controls} sites={sites} weather={weather} />}
+      <Frog />
+      <div className="pond-clip">
+        <Orb active={mode === 'orb'} open={open} />
+        <div className="halo-body" ref={body}>
+          <div className="halo-input" inert={mode === 'sites' ? '' : undefined} onFocusCapture={focus}>
+            {search}
+            {mode === 'bar' && <Tools controls={controls} sites={sites} weather={weather} />}
+          </div>
+          {mode === 'scenes' && <Gallery scene={scene} choose={choose} back={open} />}
+          {browser}
         </div>
-        {mode === 'scenes' && <Gallery scene={scene} choose={choose} back={open} />}
-        {browser}
       </div>
     </section>
   </main>

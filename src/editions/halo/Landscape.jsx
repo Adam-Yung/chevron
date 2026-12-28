@@ -1,23 +1,23 @@
-import { memo, useLayoutEffect, useRef, useState } from 'react'
+import { memo, useLayoutEffect, useRef } from 'react'
 import { TbArrowLeft, TbCheck, TbX } from 'react-icons/tb'
 import { useDispatch } from '../../state/UiStore'
 import { ui } from '../../state/ui'
 import usePreference from '../usePreference'
-import { paintGlass } from './glass'
+import { Pond } from './Pond'
 import { startWater } from './water'
-import pond from './pond.webp'
-import dusk from './dusk.webp'
-import grotto from './grotto.webp'
+import pink from './petal-preview.webp'
+import mint from './mint-preview.webp'
+import dusk from './dusk-preview.webp'
 
 const scenes = [
-  { src: pond, title: 'Koi garden', tint: '6 40 44' },
-  { src: dusk, title: 'Cherry dusk', tint: '44 27 53' },
-  { src: grotto, title: 'Blue grotto', tint: '5 30 53' }
+  { src: pink, title: 'Petal pond', tint: '255 206 220' },
+  { src: mint, title: 'Mint spring', tint: '178 235 219' },
+  { src: dusk, title: 'Firefly dusk', tint: '172 153 218' }
 ]
 const validate = index => Number.isInteger(index) && scenes[index] ? index : 0
 
 export function useScene() {
-  return usePreference('bubble.water.scene', validate)
+  return usePreference('bubble.pond.scene', validate)
 }
 
 function Water({ scene, mode }) {
@@ -32,30 +32,10 @@ function Water({ scene, mode }) {
   return <canvas ref={canvas} className="halo-water" />
 }
 
-// The old image stays behind the new one until it is ready. Only the latest request can paint the lens.
-export const Landscape = memo(function Landscape({ scene, mode, lens }) {
-  const [painted, setPainted] = useState(scene)
-  const [loaded, setLoaded] = useState([scene])
-  const pictures = useRef([])
-  useLayoutEffect(() => {
-    const image = pictures.current[scene]
-    if (!image?.naturalWidth) return
-    setPainted(scene)
-    paintGlass(lens.current, image)
-  }, [scene, lens])
-  function ready(i) {
-    if (!loaded.includes(i)) setLoaded(old => [...old, i])
-    if (i !== scene) return
-    setPainted(i)
-    paintGlass(lens.current, pictures.current[i])
-  }
+export const Landscape = memo(function Landscape({ scene, mode }) {
   return <div className="halo-landscape" aria-hidden="true">
-    <div className="halo-photos">
-      {scenes.map(({ src }, i) => (scene === i || loaded.includes(i)) &&
-        <img key={i} alt="" draggable="false" src={src} ref={el => { pictures.current[i] = el }}
-          data-painted={i === painted || undefined} onLoad={() => ready(i)} />)}
-    </div>
-    <Water mode={mode} scene={painted} />
+    <Water mode={mode} scene={scene} />
+    <Pond />
   </div>
 })
 

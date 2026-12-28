@@ -1,12 +1,14 @@
 # Bubble
 
-[Open Bubble](https://adam-yung.github.io//chevron/halo/?edition=bubble)
+[Open Bubble](https://adam-yung.github.io//chevron/halo/?edition=bubble&v=pond)
 
-![A soap bubble between two koi in a lily pond](src/editions/bubble-preview.webp)
+![A smiling frog and two daisies in a soap bubble on a pink pond](src/editions/bubble-preview.webp)
 
-Type to search, press **Shift** to open your sites or click the bubble to reveal the controls. **Escape** takes you back to the water. The photo button changes the scene. The layers button switches layouts.
+Type to search, press **Shift** to open your sites or click the frog to reveal the controls. **Escape** takes you back to the pond. The picture button switches between **Petal pond**, **Mint spring** and **Firefly dusk**. The layers button changes layouts.
 
-Drag the bubble across the surface and release it. Tap the water to send out ripples. Koi flick their tails as the wake reaches them, cherry petals turn in the current, and plankton light up in the blue grotto. Turn on reduced motion in your system settings or set animation speed to zero for a still scene.
+Drag the bubble across the water and release it. Ripples follow the outline as it stretches into a search bar or lifts into a results panel. Each keystroke sends a small wave from the text cursor. Tap the water to rock the lily pads, or tap the sleeping frog for a surprise.
+
+Turn on reduced motion in your system settings or set animation speed to zero for a still pond.
 
 ## Other start pages
 
@@ -130,7 +132,7 @@ Then point any browser on your network to `http://<server-ip>:8080`.
 
 ### Option 5: GitHub Pages (cloud-hosted)
 
-[Open the published preview](https://adam-yung.github.io//chevron/halo/?edition=bubble). The double slash keeps an older offline copy of the homepage from intercepting your first visit. The Pages workflow publishes a pinned build of this branch in its own directory, leaving the main homepage in place.
+[Open the published preview](https://adam-yung.github.io//chevron/halo/?edition=bubble&v=pond). The double slash keeps an older offline copy of the homepage from intercepting your first visit. The Pages workflow publishes a pinned build of this branch in its own directory, leaving the main homepage in place.
 
 ---
 

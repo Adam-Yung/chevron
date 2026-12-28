@@ -16,7 +16,7 @@ export default {
     page.on('request', req => { if (!req.isNavigationRequest()) requests.push(req.url().slice(0, 64)) })
     await page.goto(file.href)
     await page.waitForSelector('.halo [data-halo=orb]', { timeout: 4000 })
-    await page.waitForFunction(() => document.querySelector('.halo-orb canvas')?.width === 320, null, { timeout: 3000 })
+    await page.waitForFunction(() => !!document.querySelector('.pond-mascot .pond-friend') && document.querySelector('.halo-water')?.width === innerWidth, null, { timeout: 3000 })
     await page.click('.halo-orb')
     await page.click('.edition-switch')
     await page.locator('.switcher-list button').filter({ hasText: 'Horizon' }).click()

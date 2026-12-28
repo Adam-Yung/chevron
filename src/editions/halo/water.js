@@ -1,5 +1,5 @@
 import { createRipples } from './ripples'
-import { createShoal } from './koi'
+import { readContour, edgePoint, caretPoint } from './contour'
 import { createDrift } from './drift'
 import { CANCEL_DRAG } from '../../input/gestureEvents'
 
@@ -10,7 +10,6 @@ function makeSurface(canvas) {
   const ctx = canvas.getContext('2d')
   if (!ctx) return null
   const drift = createDrift()
-  const shoal = createShoal()
   const waves = createRipples()
   let width, height
   function resize(w, h) {
@@ -22,13 +21,12 @@ function makeSurface(canvas) {
     ctx.setTransform(scale, 0, 0, scale, 0, 0)
     waves.clear()
   }
-  function frame(scene, time, dt, activity) {
+  function frame(scene, time, dt, activity, shape) {
     ctx.clearRect(0, 0, width, height)
-    if (scene === 0) shoal(ctx, width, height, time, activity)
     drift(ctx, width, height, time, scene, activity)
-    waves.draw(ctx, dt, Math.min(width, height))
+    waves.draw(ctx, dt, Math.min(width, height), scene, time, shape)
   }
-  return { waves, frame, resize }
+  return { ctx, waves, frame, resize }
 }
 
 // Solve the damped return directly so the spring settles consistently even across long frames.
@@ -79,34 +77,38 @@ function float(shell) {
   return Object.assign(b, { render, move, frame, reset })
 }
 
-function gestures(root, b, view, splash) {
+function gestures(root, b, view, wake, look) {
+  const button = root.querySelector('.halo-orb')
   let last = -100, waterPointer
   function start(e) {
     if (e.button !== 0 || e.isPrimary === false) return
     b.moved = false
-    if (e.target === root) {
+    const point = { x: e.clientX - view.left, y: e.clientY - view.top }
+    if (!e.target.closest('[data-halo]')) {
       waterPointer = e.pointerId
-      splash(e.clientX, e.clientY, .74, 0)
+      wake.drop(point, .95)
+      return
     }
-    if (!e.target.closest('.halo-orb') || view.mode !== 'orb') return
+    wake.edge('tap', point)
+    if (!button.contains(e.target) || view.mode !== 'orb') return
+    b.r = Math.min(view.w / 2, view.h / 2, button.offsetWidth / 2)
     b.drag = { id: e.pointerId, startX: e.clientX, startY: e.clientY, originX: b.x, originY: b.y, at: e.timeStamp }
-    e.target.setPointerCapture?.(e.pointerId)
+    button.setPointerCapture?.(e.pointerId)
   }
   function move(e) {
     const { w, h, still } = view
     if (b.drag && b.drag.id === e.pointerId) b.move(e, w, h, still)
     if (still) return
-    const x = e.clientX - w / 2 - b.x, y = e.clientY - h / 2 - b.y
-    view.gazeX = clamp(x / (b.r * 1.7), 1)
-    view.gazeY = clamp(y / (b.r * 1.7), 1)
+    const x = e.clientX - view.left - w / 2 - b.x, y = e.clientY - view.top - h / 2 - b.y
+    if (view.mode === 'orb') look(clamp(x / (b.r * 1.7), 1), clamp(y / (b.r * 1.7), 1))
     if (e.timeStamp - last < 95) return
     if (waterPointer === e.pointerId && e.buttons === 1) {
       last = e.timeStamp
-      splash(e.clientX, e.clientY, .37, 2, 1.05)
+      wake.drop({ x: e.clientX - view.left, y: e.clientY - view.top }, .38)
       return
     }
     if (!b.moved || !b.drag) return
-    splash(w / 2 + b.x, h / 2 + b.y, .54, b.r * .94, 1.35)
+    wake.trail('drag', .58)
     last = e.timeStamp
   }
   function end(e) {
@@ -115,7 +117,7 @@ function gestures(root, b, view, splash) {
     if (e.timeStamp - b.drag.at > 100) b.vx = b.vy = 0
     b.drag = null
     if (view.still) b.reset()
-    else if (b.moved) splash(view.w / 2 + b.x, view.h / 2 + b.y, .88, b.r)
+    else if (b.moved) wake.trail('return', .94)
     root.querySelector('[data-halo]').removeAttribute('data-drag')
   }
   function click(e) {
@@ -125,11 +127,11 @@ function gestures(root, b, view, splash) {
     }
     b.moved = false
   }
-  const leave = () => { view.gazeX = view.gazeY = 0 }
+  const leave = e => { if (e.target === root) look(0, 0) }
   function cancel() {
+    look(0, 0)
     waterPointer = null
     if (!b.drag) return
-    const button = root.querySelector('.halo-orb')
     const pointerId = b.drag.id
     b.moved = true
     end({ pointerId, timeStamp: Infinity })
@@ -162,6 +164,62 @@ function observeMotion(root, refresh) {
   }
 }
 
+function disturbances(root, view, surface, activity, contour) {
+  let recent = null, lastKey = -Infinity, next = 0
+  const waves = surface.waves
+  function impact(kind, point, power) {
+    const x = clamp(point.x / view.w, 1), y = clamp(point.y / view.h, 1)
+    Object.assign(activity, { x: Math.max(0, x), y: Math.max(0, y), impact: 1 })
+    const detail = { x: activity.x, y: activity.y, power, kind }
+    root.dispatchEvent(new CustomEvent('pond-impact', { detail }))
+    next = view.time + 4
+  }
+  function drop(point, power) {
+    if (view.still) return
+    recent = { time: view.time, outside: true }
+    impact('tap', point, power)
+    waves.emit('tap', { ...point, w: 0, h: 0, rx: 0, ry: 0 }, power)
+  }
+  function trail(kind, power) {
+    if (view.still) return
+    const shape = contour()
+    impact(kind, { x: shape.x + shape.w / 2, y: shape.y + shape.h / 2 }, power)
+    waves.emit(kind, shape, power)
+  }
+  function edge(kind, point) {
+    if (view.still) return
+    const shape = contour()
+    const power = kind === 'type' ? .85 : 1
+    recent = { time: view.time }
+    impact(kind, edgePoint(shape, point), power)
+    waves.emit(kind, shape, power, point)
+  }
+  function input(event) {
+    const field = event.target
+    if (view.still || view.time - lastKey < .095 || typeof field.value !== 'string') return
+    lastKey = view.time
+    const point = caretPoint(surface.ctx, field, view)
+    point.top = field.tagName === 'TEXTAREA'
+    edge('type', point)
+  }
+  function morph(kind) {
+    if (view.still) return
+    const shape = contour()
+    const linked = recent && view.time - recent.time < .18
+    // An outside tap already sends a ripple from the water. Inside actions draw
+    // the local mark plus a widening outline that follows the whole new panel.
+    if (linked && recent.outside) return
+    if (!linked) impact(kind, { x: shape.x + shape.w / 2, y: shape.y + shape.h }, 1)
+    waves.emit(kind, shape, 1)
+  }
+  function idle(shape) {
+    if (view.time < next) return
+    waves.emit('idle', shape, view.mode === 'orb' ? .57 : .33)
+    next = view.time + 5.3 + .8 * Math.sin(view.time * quarter)
+  }
+  return { drop, trail, edge, input, morph, idle }
+}
+
 export function startWater(canvas, scene, mode) {
   if (!window.CanvasRenderingContext2D) return
   const surface = makeSurface(canvas)
@@ -169,57 +227,62 @@ export function startWater(canvas, scene, mode) {
   const root = canvas.closest('.halo')
   const shell = root.querySelector('[data-halo]')
   const light = shell.querySelector('.halo-orb i')
+  const eyes = shell.querySelector('.pond-eyes')
   const b = float(shell)
-  const view = { mode, w: 0, h: 0, still: false, gazeX: 0, gazeY: 0 }
+  const view = { mode, w: 0, h: 0, left: 0, top: 0, time: 0, still: false, gazeX: 0, gazeY: 0 }
   const activity = { x: .5, y: .5, impact: 0, open: 0, still: false }
-  let id = 0, previous = 0, time = 0, next = 0, lastKey = -1, lx = 0, ly = 0
-  surface.waves.change(scene)
-  function splash(x, y, power, radius, duration = 2.5) {
-    if (view.still) return
-    Object.assign(activity, { x: x / view.w, y: y / view.h, impact: 1 })
-    surface.waves.emit(x, y, radius, power, duration)
-    next = time + 4
+  const contour = () => readContour(shell, view)
+  const wake = disturbances(root, view, surface, activity, contour)
+  let id = 0, previous = 0, lx = 0, ly = 0
+
+  function look(x, y) {
+    if (view.gazeX === x && view.gazeY === y) return
+    view.gazeX = x
+    view.gazeY = y
+    eyes?.style.setProperty('--look-x', (x * 3.5).toFixed(2) + 'px')
+    eyes?.style.setProperty('--look-y', (y * 2.8).toFixed(2) + 'px')
+  }
+  function stillFrame() {
+    if (!view.still) return
+    surface.frame(scene, 0, 0, activity, contour())
   }
   function resize() {
-    if (view.w === root.clientWidth && view.h === root.clientHeight) return
-    view.w = Math.max(1, root.clientWidth)
-    view.h = Math.max(1, root.clientHeight)
-    b.r = Math.min(view.w / 2, view.h / 2, Math.max(118, Math.min(220, Math.min(view.w, view.h) * .224)) / 2)
-    surface.resize(view.w, view.h)
-    next = time
-    if (view.still) surface.frame(scene, 0, 0, activity)
+    const bounds = root.getBoundingClientRect()
+    view.left = bounds.left
+    view.top = bounds.top
+    if (view.w !== root.clientWidth || view.h !== root.clientHeight) {
+      view.w = Math.max(1, root.clientWidth)
+      view.h = Math.max(1, root.clientHeight)
+      surface.resize(view.w, view.h)
+    }
+    if (view.mode === 'orb') b.r = Math.max(1, Math.min(shell.offsetWidth, view.w, view.h) / 2)
+    stillFrame()
   }
   function state(newScene, newMode) {
-    if (newScene !== scene) {
-      scene = newScene
-      surface.waves.change(scene)
-      if (view.still) surface.frame(scene, 0, 0, activity)
+    scene = newScene
+    if (view.mode !== newMode) {
+      const kind = newMode === 'orb' ? 'close' : view.mode === 'orb' ? 'open' : 'panel'
+      view.mode = newMode
+      b.reset()
+      look(0, 0)
+      wake.morph(kind)
     }
-    if (view.mode === newMode) return
-    view.mode = newMode
-    b.reset()
-    const closed = newMode === 'orb'
-    splash(view.w / 2, view.h / 2, closed ? .77 : 1, b.r, closed ? 2.8 : 2.1)
-  }
-  function typing() {
-    if (time - lastKey < .105) return
-    lastKey = time
-    const side = Math.sin(time * 7) > 0 ? 1 : -1
-    splash(view.w / 2 + side * Math.min(view.w * .37, 278), view.h * .32, .49, 7, 1.85)
+    stillFrame()
   }
   function shine(dt) {
+    if (!light) return
     const rate = 1 - Math.exp(-5 * dt)
     lx += (view.gazeX - lx) * rate
     ly += (view.gazeY - ly) * rate
-    const x = lx * 7 + 2.4 * Math.sin(time * .53)
-    const y = ly * 6 + 1.5 * Math.cos(time * .77)
+    const x = lx * 7 + 2.4 * Math.sin(view.time * .53)
+    const y = ly * 6 + 1.5 * Math.cos(view.time * .77)
     light.style.transform = 'translate(' + x.toFixed(2) + '%, ' + y.toFixed(2) + '%)'
   }
   function driftHome(elapsed) {
     const near = (b.x * b.x + b.y * b.y) < b.r * b.r
     b.frame(elapsed, view.w, view.h)
     if (!near && !b.drag && (b.x * b.x + b.y * b.y) < b.r * b.r) {
-      splash(view.w / 2, view.h / 2, .73, b.r, 2.1)
+      wake.trail('return', .78)
     }
   }
   function tick(now) {
@@ -228,26 +291,28 @@ export function startWater(canvas, scene, mode) {
     const elapsed = Math.max(0, (now - previous) / 1000)
     const dt = Math.min(.1, elapsed)
     previous = now
-    time += dt
+    view.time += dt
     activity.impact = Math.max(0, activity.impact - dt * .48)
     activity.open += ((view.mode === 'orb' ? 0 : 1) - activity.open) * (1 - Math.exp(-4 * dt))
     driftHome(elapsed)
+    const shape = contour()
     if (view.mode === 'orb') shine(dt)
-    if (time > next && view.mode === 'orb' && !b.drag) {
-      surface.waves.emit(view.w / 2, view.h / 2, b.r * 1.05, .38, 4)
-      next = time + 5.3 + .8 * Math.sin(time * quarter)
-    }
-    surface.frame(scene, time, dt, activity)
+    if (!b.drag && !b.x && !b.y) wake.idle(shape)
+    surface.frame(scene, view.time, dt, activity, shape)
   }
   function refresh(still) {
     cancelAnimationFrame(id)
     view.still = activity.still = still
+    if (still) root.dispatchEvent(new Event('pond-still'))
     if (document.hidden) return
     if (still) {
       b.reset()
+      look(0, 0)
+      lx = ly = 0
       surface.waves.clear()
-      light.style.transform = ''
-      surface.frame(scene, 0, 0, activity)
+      if (light) light.style.transform = ''
+      activity.impact = 0
+      stillFrame()
     } else {
       previous = performance.now()
       id = requestAnimationFrame(tick)
@@ -256,13 +321,14 @@ export function startWater(canvas, scene, mode) {
   resize()
   const observer = new ResizeObserver(resize)
   observer.observe(root)
+  observer.observe(shell)
   const stopMotion = observeMotion(root, refresh)
-  const stopGestures = gestures(root, b, view, splash)
-  root.addEventListener('input', typing)
+  const stopGestures = gestures(root, b, view, wake, look)
+  root.addEventListener('input', wake.input)
   function dispose() {
     stopMotion()
     stopGestures()
-    root.removeEventListener('input', typing)
+    root.removeEventListener('input', wake.input)
     observer.disconnect()
     cancelAnimationFrame(id)
   }

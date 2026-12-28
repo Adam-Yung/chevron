@@ -1,4 +1,11 @@
-/* The command field sits directly on the moving surface. */
+/* Keep the ink and paper on the same surface while the bubble changes size. */
+.app[data-edition=halo] {
+  --pond-ink: #64405c;
+  --pear: #c4e78d;
+  --blush: #ffd2dc;
+  --soft: #fce4e5;
+  --daisy: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-16 -16 32 32' fill='%23fffef1' stroke='%2364405c' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M-5-8C-6-18 7-17 6-8C14-14 19-2 10 1C20 6 11 16 5 9C7 19-7 18-6 9C-14 15-18 4-11 1C-19-5-12-14-5-8Z'/%3E%3Cpath d='M-4 2Q-5-4 0-4C6-4 7 4 1 4Q-2 4-2 3' fill='%23ffd483'/%3E%3C/svg%3E");
+}
 .halo-input {
   display: flex;
   align-items: center;
@@ -8,32 +15,40 @@
 .halo-input .command {
   --bar-pad: 3px;
   --bar-size: 50px;
-  --result-height: min(58dvh, 510px);
+  --result-height: min(57dvh, 510px);
   flex: 1;
   min-width: 0;
 }
-.halo-input .command-bar {
-  padding-inline: 0;
-  background: none;
-  border: 0;
-  gap: 8px;
+.halo-input .command-bar { padding-inline: 0; background: none; border: 0; gap: 8px }
+.halo-input .engine-btn { border-radius: 50px; padding-inline: 10px 7px }
+.halo-input .engine-btn[aria-expanded=true] { background: var(--soft) }
+.halo-input .command-input {
+  caret-color: var(--accent) !important;
+  font-size: clamp(16px, calc(19px * var(--field-scale)), 26px);
+  font-weight: 650;
+  letter-spacing: 0;
 }
-.halo-input .engine-btn { border-radius: 50px; padding-inline: 9px 5px }
-.halo-input .engine-btn svg:first-child { filter: drop-shadow(0 1px 2px #0003) }
-.halo-input .command-input { caret-color: var(--primary) !important; font-size: clamp(16px, calc(19px * var(--field-scale)), 26px) }
-.halo-input .command-submit, .halo-input .command-clear { border-radius: 50% }
-.halo-input .command-clear { aspect-ratio: 1 }
-.halo-input .command-submit { color: var(--secondary); background: var(--primary) }
+.halo-input .command-input::placeholder { font-weight: 550 }
+.halo-input :is(.command-submit, .command-clear) { border-radius: 50%; aspect-ratio: 1 }
+.halo-input .command-submit {
+  color: var(--primary);
+  background: var(--pear);
+  border: 2px solid var(--pond-ink);
+  box-shadow: inset 0 -3px #a5cd76;
+}
+.halo-input .command-submit svg { stroke-width: 2.4 }
 .halo :is([data-halo=bar],[data-halo=orb]) .command-submit { display: none }
+
+/* Toolbar */
 .halo-tools, .halo-tools .home-controls { display: flex; align-items: center; gap: 2px }
 .halo-tools { position: relative; margin-left: 8px; padding-left: 9px }
-.halo-tools::before { content: ''; position: absolute; left: 0; background: var(--line); height: 20px; width: 1px }
+.halo-tools::before { content: ''; position: absolute; left: 0; background: var(--line); height: 24px; width: 2px; border-radius: 2px }
 .halo-tools button:not([aria-label*="weather"]), .halo-gallery header button {
-  min-height: 42px;
+  height: 42px;
   width: 42px;
   min-width: 0;
   padding: 0;
-  color: #f4fafb;
+  color: var(--primary);
   display: grid;
   place-items: center;
   border: 0;
@@ -41,133 +56,219 @@
   border-radius: 50%;
   transition: transform var(--motion) var(--press), background var(--motion);
 }
-.halo-tools button:hover, .halo-gallery header button:hover { background: #ffffff21; transform: translateY(-1px) }
+.halo-tools > button:last-child:not([aria-label*="weather"]) { background: var(--soft); margin-left: 5px }
+.halo-tools button:hover, .halo-gallery header button:hover { background: var(--soft); transform: translateY(-2px) }
+.halo-tools > button:last-child:not([aria-label*="weather"]):hover { background: var(--blush) }
 .halo-tools button:active, .halo-gallery header button:active { transform: scale(.91) }
-.halo-tools button > svg:first-child, .halo-gallery header svg { display: block; width: 21px; height: 21px; stroke-width: 1.7 }
+.halo-tools button > svg:first-child, .halo-gallery header svg { display: block; width: 21px; height: 21px; stroke-width: 1.95 }
 .halo-tools :is(.sites-btn,.edition-switch) :is(span,kbd,svg:last-child) { display: none }
 .halo-tools .edition-switch svg:first-child { display: block }
-.halo-tools button[aria-label*="weather"] span:last-child:not(:nth-child(2)) { display: none }
+.halo-tools button[aria-label*="weather"] { height: 40px; border-radius: 20px }
+.halo-tools button[aria-label*="weather"] > span:nth-child(3) { display: none }
+
+/* Search, answers and engine selection */
 .halo-input :is(.command-results,.engine-list) {
   position: static;
   box-shadow: none;
   background: none;
   border: none;
   border-radius: 0;
-  border-top: 1px solid var(--line);
-  padding: 8px 0 0;
+  border-top: 1.5px dashed var(--line);
+  padding: 8px 0;
   margin: 8px 0 0;
   max-height: var(--result-height);
 }
 .halo-input .command-results[inert] { display: none }
-.halo-input .command-results [role=listbox] { border-top: 0; padding: 0 0 5px }
-.halo-input .command-results [role=option] > div { min-height: 44px; border-radius: 15px }
+.halo-input .command-results [role=listbox] { border-top: 0; padding: 0 }
+.halo-input .command-results [role=option] > div { min-height: 44px; border-radius: 15px; font-weight: 600 }
+.halo-input .command-results [role=option][aria-selected=true] > div,
+.halo-input .engine-list button[aria-pressed=true] { background: #e3f3bf }
 .halo-input .command-results :is([data-type=unit],[data-type=calculator],[data-type=percent],[data-type=currency]) > div {
   font-size: 1.34em;
-  font-weight: 470;
-  letter-spacing: -.025em;
+  font-weight: 750;
+  letter-spacing: -.015em;
 }
 .halo-input .command-results [role=option] > div span:has(svg) { color: var(--accent) }
-.halo-input .command-actions button { color: var(--accent); font-size: 14px; font-weight: 540 }
-[data-halo=engines] .command-bar { flex-wrap: wrap; height: auto; gap: 0 8px }
-[data-halo=engines] .command-bar > button { height: 44px }
-[data-halo=engines] .engine-list { width: 100%; order: 3; max-height: min(58dvh, 440px) }
-[data-halo=engines] .engine-list button { min-height: 44px }
+.halo-input .command-actions button { color: var(--accent); font-size: 14px; font-weight: 750 }
+.halo-input .command-ai { color: var(--primary); font-size: 16px; font-weight: 550 }
+.halo-input .command-ai button { color: var(--primary); background: var(--soft); width: 32px; height: 32px; border-radius: 50%; opacity: 1 }
+.halo-input .command-ai button:hover { background: var(--blush) }
+.halo [data-halo=engines] .command-bar { flex-wrap: wrap; height: auto; gap: 0 8px }
+.halo [data-halo=engines] .command-bar > button { height: 44px }
+.halo [data-halo=engines] .engine-list { width: 100%; order: 3; max-height: min(58dvh, 440px) }
+.halo [data-halo=engines] .engine-list button { min-height: 44px; font-weight: 650 }
+.halo-input :is(.command-actions,.engine-list) button:focus-visible { outline-offset: -2px }
+
+/* Backdrop postcards */
 .halo-gallery {
   max-height: calc(100dvh - 2 * var(--edge));
   overflow: auto;
-  padding: 14px 20px 20px;
+  padding: 14px 20px 22px;
 }
 .halo-gallery header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px }
-.halo-gallery h2 { font-size: 18px; letter-spacing: -.04em; font-weight: 550; margin: 0 }
+.halo-gallery h2, .halo .catalog h2 { font: 800 20px/1.2 var(--font); letter-spacing: -.025em; margin: 0 }
+.halo-gallery h2 { display: flex; gap: 10px; align-items: center }
+.halo-gallery h2::before, .halo-gallery h2::after, .app[data-edition=halo] [role=dialog] > header h2::before {
+  content: '';
+  display: inline-block;
+  width: 1.08em;
+  height: 1.08em;
+  flex-shrink: 0;
+  background: var(--daisy) center / contain no-repeat;
+  transform: rotate(-17deg);
+}
+.halo-gallery h2::after { transform: rotate(17deg) }
 .halo-gallery > div { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px }
 .halo-gallery .halo-scene {
   display: grid;
-  grid-template: 1fr / 1fr;
-  aspect-ratio: 1.06;
-  border-radius: 15px;
-  background: var(--secondary);
+  grid-template-columns: minmax(0,1fr);
+  border-radius: 18px;
+  background: var(--surface);
+  border: 2px solid var(--line);
   overflow: hidden;
   position: relative;
-  isolation: isolate;
-  animation: halo-enter var(--motion) var(--ease) backwards;
+  transition: border-color var(--motion), transform var(--motion) var(--press), background var(--motion);
+  animation: pond-enter var(--motion) var(--ease) backwards;
 }
 .halo-scene img {
-  min-height: 0;
-  min-width: 0;
-  grid-area: 1 / 1;
+  display: block;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 1.6;
   object-fit: cover;
-  transition: transform calc(var(--motion) * 1.75) var(--ease);
+  border-bottom: 1.5px solid var(--line);
 }
 .halo-scene span {
-  grid-area: 1 / 1;
-  align-self: end;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: linear-gradient(transparent, rgb(5 14 25 / .82));
-  text-shadow: 0 1px 6px #09121e99;
-  padding: 34px 14px 12px;
-  font-size: 14px;
-  font-weight: 520;
-  letter-spacing: -.015em;
-  color: white;
+  padding: 10px 4px;
+  font-size: 15px;
+  font-weight: 750;
+  line-height: 1.25;
 }
-.halo-scene span svg { width: 20px; height: 20px; stroke-width: 2.5 }
-.halo-scene:hover img { transform: scale(1.065) }
-.halo-scene[aria-pressed=true]::after {
-  content: '';
+.halo-scene span svg {
   position: absolute;
-  inset: 0;
-  box-shadow: inset 0 0 0 2px white;
-  border-radius: inherit;
+  top: 8px;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  padding: 2px;
+  stroke-width: 3;
+  background: var(--pear);
+  border: 2px solid var(--pond-ink);
+  border-radius: 50%;
 }
+.halo-gallery .halo-scene[aria-pressed=true] { border-color: var(--pond-ink); background: #e3f3bf }
+.halo-scene[aria-pressed=true] img { border-color: var(--pond-ink) }
+.halo-gallery .halo-scene:hover { border-color: var(--pond-ink); transform: translateY(-3px) }
+.halo-gallery .halo-scene:active { transform: scale(.98) }
+@keyframes pond-enter { from { opacity: 0; transform: translateY(9px) scale(.98) } }
+
+/* Sites */
 .halo .catalog { position: static; background: none; backdrop-filter: none }
 .halo .catalog:not([data-open]) { display: none }
-.halo .catalog-window { width: 100%; background: none; border: none; box-shadow: none;
-  gap: 13px; padding: clamp(13px, 2vw, 22px); transition: none }
+.halo .catalog-window {
+  width: 100%;
+  background: none;
+  border: none;
+  box-shadow: none;
+  gap: 13px;
+  padding: clamp(13px, 2vw, 22px);
+  transition: none;
+}
 .halo .catalog header { padding: 0 3px }
-.halo .catalog h2 { font-size: 19px; font-weight: 540 }
-.halo .catalog [data-grid] { --grid-h: clamp(78px, calc(84dvh - 210px), calc(var(--grid-rows) * 114px)) }
-.halo .catalog-filter, .halo .catalog [data-macro], .halo .catalog .splide__arrow {
-  border-color: transparent !important;
-  background: rgb(255 255 255 / .065) !important;
-}
-.halo .catalog [data-macro]:is([data-focused],:hover,:focus-visible), .halo .catalog .splide__arrow:hover {
-  border-color: var(--line) !important;
-  background: rgb(255 255 255 / .16) !important;
-}
-.halo .catalog [data-macro] { --logo: clamp(14px, 29cqmin, 32px); gap: 9% }
 .halo .catalog header button { border-radius: 50%; border-color: transparent }
-@keyframes halo-enter { from { opacity: 0; transform: translateY(9px) scale(.98) } }
+.halo .catalog-filter { background: var(--surface); border: 2px solid var(--line); border-radius: 20px }
+.halo .catalog-filter:focus-within { border-color: var(--accent) }
+.halo .catalog-filter input { font-weight: 600 }
+.halo .catalog [data-grid] { --grid-h: clamp(78px, calc(84dvh - 210px), calc(var(--grid-rows) * 114px)) }
+.halo .catalog [data-macro] {
+  --logo: clamp(14px, 29cqmin, 32px);
+  gap: 9%;
+  background: transparent;
+  border: 2px solid transparent;
+}
+.halo .catalog [data-macro] > span + span { font-weight: 700 }
+.halo .catalog [data-macro] mark { color: var(--primary); background: var(--blush) }
+.halo .catalog [data-macro]:hover { background: var(--soft) }
+.halo .catalog [data-macro]:is([data-focused],:focus-visible) { border-color: var(--pond-ink); background: #e3f3bf }
+.halo .catalog .splide__arrow {
+  border: 1.5px solid var(--line) !important;
+  background: var(--surface) !important;
+  border-radius: 50%;
+}
+.halo .catalog .splide__arrow:hover { background: var(--soft) !important }
+
+/* Match sheet-style dialogs without affecting the other layouts. */
+.app[data-edition=halo] [data-keep-focus]:has(> [role=dialog]) {
+  --panel-danger: #a13142;
+  --panel-hover: var(--soft);
+  --panel-fill: #fff2e1;
+  --panel-radius: 30px;
+  background: #60435738;
+  backdrop-filter: blur(6px);
+}
+.app[data-edition=halo] [role=dialog][aria-modal] {
+  border: 2.5px solid var(--pond-ink);
+  box-shadow: 0 5px var(--pond-ink), 0 15px #7a557a33;
+}
+.app[data-edition=halo] [role=dialog] > header h2 { display: flex; align-items: center; gap: 10px; font-weight: 800; text-wrap: balance }
+.app[data-edition=halo] [role=dialog] > header button { border: none; background: var(--soft); border-radius: 50% }
+.app[data-edition=halo] [role=dialog] > header button:hover { background: var(--blush) }
+.app[data-edition=halo] [role=dialog] [role=tab][aria-selected=true] { background: #e3f3bf; color: var(--primary); font-weight: 750 }
+.app[data-edition=halo] .switcher-list button { border-width: 2px }
+.app[data-edition=halo] .switcher-list button[aria-pressed=true] { border-color: var(--pond-ink); background: #e3f3bf; box-shadow: none }
+.app[data-edition=halo] .switcher-list button span { font-weight: 750 }
+.app[data-edition=halo] > [role=status] span { font-weight: 700; box-shadow: 0 4px #7a557a33 }
+
 @media (max-width: 590px) {
   .halo-input { padding: 7px 10px; flex-wrap: wrap; min-height: 60px }
   .halo-input .command { flex: 1 0 100%; --bar-size: 46px }
-  .halo-tools { width: 100%; padding: 4px 0 0; margin: 3px 0 0; border-top: 1px solid var(--line); justify-content: space-evenly }
+  .halo-tools { width: 100%; padding: 5px 0 0; margin: 3px 0 0; border-top: 1.5px dashed var(--line); justify-content: space-evenly }
   .halo-tools::before { display: none }
   .halo-tools .home-controls { display: contents }
-  .halo-tools button:not([aria-label*="weather"]) { width: 38px; min-height: 40px }
+  .halo-tools button:not([aria-label*="weather"]) { width: 40px; height: 40px }
   .halo-input .command-actions button { font-size: 12px }
   .halo-input .command-bar { gap: 4px }
   .halo-gallery { padding: 9px 13px 14px }
-  .halo-gallery > div { grid-template-columns: 1fr; gap: 9px }
   .halo-gallery header { margin-bottom: 7px }
-  .halo-gallery .halo-scene { aspect-ratio: auto; height: clamp(82px, 19dvh, 142px) }
-  .halo-scene span { font-size: 12px; padding: 24px 8px 10px; text-align: left }
-  .halo-scene span svg { width: 16px; height: 16px }
+  .halo-gallery > div { gap: 8px }
+  .halo-scene span { font-size: 12px }
+  .halo-scene span svg { width: 22px; height: 22px; top: 5px; right: 5px }
+}
+@media (max-width: 380px), (min-width: 591px) and (max-width: 640px) {
+  .halo-tools button[aria-label*="weather"] { padding: 0 2px; font-size: 13px }
+  .halo-tools button[aria-label*="weather"] > span:nth-child(2) { display: none }
+}
+@media (max-width: 430px) {
+  .halo .catalog .splide__slide--col { padding-inline: 0 }
+  .halo .catalog [data-macro] > span + span { max-width: 100% }
+  .halo .catalog-filter { gap: 5px; padding-inline: 8px }
+  .halo .catalog-filter input::placeholder { font-size: 12px }
+}
+@media (max-width: 344px) {
+  .halo-tools:has([aria-label*="weather"]) button:not([aria-label*="weather"]) { width: 34px }
+}
+@media (max-width: 344px) and (max-height: 380px) {
+  .halo .catalog-filter > svg { display: none }
+}
+@media (max-width: 490px) and (min-height: 381px) {
+  .halo-gallery > div { grid-template-columns: 1fr }
+  .halo-gallery .halo-scene { grid-template-columns: 43% 1fr; align-items: center }
+  .halo-scene span { font-size: 14px }
+  .halo-scene img { border: 0; border-right: 1.5px solid var(--line); max-height: min(20dvh, 104px) }
+  .halo-scene span svg { right: auto; left: 6px; top: 6px }
 }
 @media (max-height: 540px) {
   .halo .catalog-window { gap: 9px; padding: 10px }
-  .halo .catalog [data-grid] { --grid-h: max(72px, calc(100dvh - 205px)) }
-  .halo-gallery .halo-scene { aspect-ratio: auto; height: clamp(74px, 21dvh, 125px) }
-  .halo-scene span { padding-block: 12px 6px }
+  .halo .catalog [data-grid] { --grid-h: max(72px, calc(100dvh - 2 * var(--edge) - 188px)) }
+  .halo-scene img { max-height: min(20dvh, 92px) }
+}
+@media (max-height: 520px) and (max-width: 680px) {
+  .app[data-edition=halo] [role=dialog] [role=tablist] { display: grid }
+  .app[data-edition=halo] [role=dialog] [role=tab] { padding: 4px 0; min-height: 32px }
 }
 @media (max-height: 380px) {
-  .halo .catalog [data-grid] { --grid-h: max(62px, calc(100dvh - 160px)) }
+  .halo .catalog-window { grid-template-columns: minmax(0,1fr) auto }
+  .halo .catalog [data-grid] { --grid-h: max(62px, calc(100dvh - 2 * var(--edge) - 142px)) }
   .halo-gallery { padding: 6px 12px 12px }
   .halo-gallery header { margin-bottom: 5px }
-  .halo-scene img { min-height: 0 }
-  .halo-gallery .halo-scene { aspect-ratio: auto; height: max(70px, calc(50dvh - 52px)) }
+  .halo-scene span { padding-block: 7px; font-size: 12px }
 }

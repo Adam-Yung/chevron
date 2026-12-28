@@ -1,60 +1,35 @@
+@font-face {
+  font-family: 'Nunito Pond';
+  src: url('./NunitoLatin.woff2') format('woff2');
+  font-weight: 200 1000;
+  font-display: swap;
+}
 .app[data-edition=halo] {
-  --primary: #f9fcfc;
-  --secondary: #142331;
-  --surface: #24384a;
-  --line: rgb(222 241 255 / .19);
-  --muted: #ccd9e6;
-  --accent: #b8f6ee;
-  --border-radius: 16px;
+  color-scheme: light;
+  --font: 'Nunito Pond', 'Onest Variable', system-ui, sans-serif;
+  --font-display: var(--font);
+  --primary: #57384f;
+  --secondary: #fff9ec;
+  --surface: #fffdf4;
+  --line: #e3cbd2;
+  --muted: #856278;
+  --accent: #984067;
+  --border-radius: 20px;
+  background: #ffd1dc;
+  font-weight: 650;
 }
 .halo {
   --pane: min(670px, calc(100vw - 28px));
-  --diameter: clamp(118px, 22.4vmin, 220px);
+  --diameter: clamp(188px, 32vmin, 316px);
   --edge: max(12px, env(safe-area-inset-bottom), env(safe-area-inset-top));
-  --morph: calc(var(--motion) * 1.78) cubic-bezier(.19,.84,.26,1);
+  --morph: calc(var(--motion) * 1.82) cubic-bezier(.19,.84,.26,1);
   position: relative;
+  height: 100%;
   overflow: hidden;
   isolation: isolate;
-  height: 100%;
   background: rgb(var(--tint));
+  transition: background-color calc(var(--motion) * 2.2) ease;
 }
-.halo-landscape, .halo-photos img, .halo-landscape::after, .halo-water {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.halo-landscape { z-index: -1; overflow: hidden }
-/* Top-down scenes can turn with the screen, keeping the flowers at the edges. */
-.halo-photos {
-  position: absolute;
-  width: max(100%, 125dvh);
-  height: max(100%, 46vw);
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-}
-.halo-photos img {
-  opacity: 0;
-  transition: opacity calc(var(--motion) * 2.7) ease;
-}
-.halo-photos img[data-painted] { opacity: 1 }
-.halo-landscape::after {
-  content: '';
-  background: radial-gradient(ellipse at 50% 44%, transparent 50%, #0014221f);
-  transition: background-color var(--morph);
-}
-.halo:has([data-halo]:not([data-halo=orb])) .halo-landscape::after { background-color: rgb(7 16 24 / 14%) }
-@media (orientation: portrait) {
-  .halo-photos {
-    width: max(100dvh, 125vw);
-    height: max(100vw, 46dvh);
-    transform: translate(-50%, -50%) rotate(90deg) scaleY(-1);
-  }
-}
-
-/* One continuous silhouette. The inner layer never scales the type. */
 .halo [data-halo] {
   --radius: 31px;
   position: absolute;
@@ -64,41 +39,27 @@
   width: var(--pane);
   height: var(--height, 68px);
   max-height: calc(100dvh - 2 * var(--edge));
-  overflow: clip;
   isolation: isolate;
   border-radius: var(--radius);
-  background-color: rgb(var(--tint) / .72);
-  background-image: radial-gradient(ellipse 66% 30% at 20% -14%, #a4ffff27, transparent),
-    radial-gradient(ellipse 47% 60% at 97% 120%, #ffbfd622, transparent);
-  backdrop-filter: saturate(1.3) blur(28px);
-  box-shadow: 0 15px 52px -6px #00111f4a, 0 3px 10px #0716261a, inset 0 1px 2px #fff5, inset 0 0 19px #95d8ed16;
+  background-color: #fffbef;
+  box-shadow: 0 0 0 2.5px #64405c, 0 5px 0 1.5px #d5aec1, 0 5px 0 4px #64405c, 3px 15px 0 4px #805c9724;
   transition: width var(--morph), height var(--morph), transform var(--morph), top var(--morph),
     border-radius var(--morph), background-color var(--morph), box-shadow var(--morph);
 }
-.halo [data-halo]::after {
-  content: '';
+.pond-clip {
+  isolation: isolate;
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  border: 1px solid transparent;
-  pointer-events: none;
-  z-index: 6;
-  background: linear-gradient(125deg, #fffbef, #7efae7b3 18%, #92b8fc59 33%, #fab0db73 50%, #ffdaa6ed 67%, #b7ffffac 82%, #fffbf566) border-box;
-  mask: linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0);
-  mask-composite: exclude;
-  opacity: .84;
-  transition: opacity var(--motion);
+  overflow: clip;
 }
 .halo [data-halo=orb] {
   --radius: calc(var(--diameter) / 2);
   width: var(--diameter);
   height: var(--diameter);
-  background-color: rgb(var(--tint) / .08);
-  backdrop-filter: none;
-  box-shadow: 0 15px 28px -8px #000c1899, -4px 3px 24px #6bf6ff17, 0 1px 8px #7cffe566,
-    inset 0 2px 18px #fff3;
+  background-color: rgb(255 253 242 / 28%);
+  box-shadow: 0 0 0 2.5px #795472, inset 0 0 0 3px #fff9ef9e, 3px 12px 0 3px #89528323;
 }
-.halo [data-halo=orb]::after { opacity: .89; border-width: 1.2px }
 .halo [data-halo=bar] { --radius: 40px }
 .halo [data-halo=sites] { --pane: min(730px, calc(100vw - 30px)) }
 .halo [data-halo=scenes] { --pane: min(704px, calc(100vw - 28px)) }
@@ -116,7 +77,6 @@
   transform: translate3d(-50%, -50%, 0);
   transition: opacity var(--motion), filter var(--motion);
 }
-/* Keep the input anchored as asynchronous results change the height below it. */
 :is([data-halo=search], [data-halo=ai]) .halo-body {
   top: 0;
   transform: translate3d(-50%, 0, 0);
@@ -131,8 +91,7 @@
 :is([data-halo=orb], [data-halo=scenes]) .halo-input button { visibility: hidden }
 .halo-input[inert] { display: none }
 
-/* The photographed environment bends inside the transparent film.
-   The top light tracks the pointer independently of the surface reflections. */
+/* Transparent pastel film, with hand-drawn white reflections. */
 .app .halo .halo-orb {
   position: absolute;
   inset: 0;
@@ -140,82 +99,42 @@
   height: 100%;
   border-radius: inherit;
   overflow: hidden;
-  display: grid;
-  place-items: center;
   opacity: 1;
-  color: #fff;
   touch-action: none;
   transition: opacity calc(var(--motion) * 1.05) var(--ease);
-  background: transparent;
+  background:
+    radial-gradient(ellipse 70% 65% at 45% 30%, #fffef2b3, transparent),
+    radial-gradient(ellipse at 50% 86%, #92dae6aa, transparent 58%),
+    radial-gradient(ellipse at 0% 28%, #94e6f2aa, transparent 43%),
+    radial-gradient(ellipse at 100% 52%, #ffd0f4cc, transparent 52%),
+    linear-gradient(155deg, #fff9d687, #ffeff6b8 56%, #f2cafa96);
+  box-shadow: inset 0 0 0 3px #ffffffe3, inset 0 -11px 0 -3px #c9b4fc75;
 }
 .app .halo .halo-orb[inert] { opacity: 0; pointer-events: none }
-.halo-orb canvas, .halo-orb::before, .halo-orb::after, .halo-orb i {
+.halo-orb::before, .halo-orb i, .halo-orb .pond-sheen {
   position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  inset: 0;
   pointer-events: none;
-}
-.halo-orb canvas {
-  filter: saturate(1.32);
-  mask-image: radial-gradient(closest-side, #0003 38%, #0009 63%, #000 82%);
+  border-radius: inherit;
 }
 .halo-orb::before {
   content: '';
-  z-index: 1;
-  background:
-    radial-gradient(ellipse 48% 13% at 51% 96%, #ffdd9975, transparent 78%),
-    radial-gradient(ellipse 20% 52% at 99% 50%, #ffb2ec33, transparent),
-    radial-gradient(ellipse 23% 45% at 5% 63%, #4aebff4f, transparent),
-    radial-gradient(ellipse 61% 42% at 43% 0, #adfaff6b, transparent),
-    radial-gradient(ellipse 54% 34% at 50% 110%, #ffb7fbd6, transparent);
-}
-.halo-orb::after {
-  content: '';
-  z-index: 3;
-  border-radius: inherit;
-  box-shadow: inset 1px 2px 2px #fff9, inset -1px -2px 4px #edffff7a,
-    inset 0 3px 12px #e7ecff4d, inset 0 -6px 12px #02102261;
+  background: conic-gradient(#ffd7cf, #fffcae, #ffb4e8, #aeeaff, #e6aaf6, #fffdea, #94e9e1, #ffd7cf);
+  mask-image: radial-gradient(closest-side, transparent 75%, #0009 92%, transparent 99%);
 }
 .halo-orb i {
-  z-index: 2;
-  background:
-    radial-gradient(ellipse 2% 1.5% at 32% 12%, #fff 32%, #fffd 64%, transparent),
-    radial-gradient(ellipse 12% 1.4% at 50% 8.7%, #fff 16%, #fffa 64%, transparent),
-    radial-gradient(ellipse 17% 4% at 50% 9%, #fffffff0 15%, #ffffff69 72%, transparent),
-    radial-gradient(ellipse 12% 1.3% at 52% 89%, #ffffffdf, transparent),
-    radial-gradient(ellipse 3% 1.8% at 69% 86%, #fff8, transparent),
-    radial-gradient(ellipse 1.2% 1.4% at 72% 85%, #fff, transparent),
-    radial-gradient(ellipse 52% 31% at 47% 4%, #c8f5ff7a, transparent),
-    radial-gradient(ellipse 32% 8% at 50% 93%, #b7d9ff70, transparent);
-  mix-blend-mode: screen;
-  rotate: -31deg;
-  will-change: transform;
+  background: radial-gradient(ellipse 24% 11% at 46% 10%, #ffffffe6, transparent),
+    radial-gradient(ellipse 37% 8% at 44% 93%, #fff9, transparent);
+  rotate: -22deg;
 }
-.halo-orb svg {
-  position: relative;
-  pointer-events: none;
-  z-index: 4;
-  width: 22%;
-  height: 22%;
-  stroke-width: 1.45;
-  opacity: 0;
-  transform: scale(.65);
-  filter: drop-shadow(0 2px 5px #03252988);
-  transition: opacity var(--motion), transform var(--morph);
-}
-.halo [data-halo=orb]:has(:focus-visible.halo-orb) { outline: 2px solid white; outline-offset: 6px }
-.halo [data-halo=orb]:not([data-drag]) .halo-orb:focus-visible svg { opacity: 1; transform: none }
+.halo [data-halo=orb]:has(:focus-visible.halo-orb) { outline: 3px solid #785573; outline-offset: 7px }
 .halo [data-drag] .halo-orb { cursor: grabbing }
-@media (hover:hover) {
-  .halo [data-halo=orb]:not([data-drag]) .halo-orb:hover svg { opacity: .91; transform: none }
-  .halo [data-halo=orb]:not([data-drag]):has(.halo-orb:hover) {
-    box-shadow: 0 20px 56px -12px #00183077, 0 3px 32px #ccfffb55, inset 0 -6px 16px #fffa;
-  }
-}
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
   .app:not([data-still]) .halo [data-halo=orb]:not([data-drag]):has(.halo-orb:hover) {
-    transform: translate3d(-50%, -50%, 0) scale(1.054);
+    transform: translate3d(-50%, -50%, 0) scale(1.055);
+    box-shadow: 0 0 0 2.5px #795472, inset 0 0 0 3px #fff9efd6, 4px 16px 0 3px #89528326;
   }
 }
 @media (max-height: 540px) {

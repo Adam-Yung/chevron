@@ -2,7 +2,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { UiStoreProvider, createUiStore } from '../../state/UiStore'
 import { ui } from '../../state/ui'
 import Halo from './Halo'
-import { paintGlass } from './glass'
 
 function mount() {
   const store = createUiStore()
@@ -43,24 +42,24 @@ describe('Bubble', () => {
     const { shape, send } = mount()
     send(ui.haloOpened('scenes'))
     expect(shape.dataset.halo).toBe('scenes')
-    fireEvent.click(screen.getByText('Cherry dusk'))
+    fireEvent.click(screen.getByText('Mint spring'))
     expect(shape.dataset.halo).toBe('orb')
     send(ui.haloOpened('scenes'))
-    expect(screen.getByText('Cherry dusk').closest('button')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('Mint spring').closest('button')).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(screen.getByLabelText('Back to search'))
     expect(shape.dataset.halo).toBe('bar')
   })
 
-  it('draws only the circular lens, leaving the corners clear', () => {
-    const pixels = () => ({ data: new Uint8ClampedArray(320 * 320 * 4) })
-    const source = pixels()
-    source.data.fill(93)
-    const ctx = { drawImage: vi.fn(), getImageData: () => source, createImageData: pixels, putImageData: vi.fn() }
-    paintGlass({ getContext: () => ctx }, { naturalWidth: 1280, naturalHeight: 800 })
-    const data = ctx.putImageData.mock.calls[0][0].data
-    const middle = 4 * (160 * 320 + 160)
-    expect(Array.from(data.slice(middle, middle + 4))).toEqual([93, 93, 93, 255])
-    expect(data[3]).toBe(0)
-    expect(data.at(-1)).toBe(0)
+  it('keeps the same frog attached to the launcher as search and sites open', () => {
+    const { shape, send } = mount()
+    const friend = shape.querySelector('.pond-mascot')
+    expect(friend).toHaveAttribute('aria-hidden', 'true')
+    send(ui.haloOpened())
+    expect(shape.querySelector('.pond-mascot')).toBe(friend)
+    send(ui.typed('spring'))
+    expect(shape.querySelector('.pond-mascot')).toBe(friend)
+    send(ui.escaped())
+    send(ui.macrosToggled(true))
+    expect(shape.querySelector('.pond-mascot')).toBe(friend)
   })
 })

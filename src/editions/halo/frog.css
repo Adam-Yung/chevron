@@ -1,0 +1,57 @@
+/* One frog stays with the launcher, including while the shell changes shape. */
+.pond-mascot {
+  color: #603750;
+  position: absolute;
+  z-index: 4;
+  width: var(--diameter);
+  height: var(--diameter);
+  pointer-events: none;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%,-50%) scale(.44);
+  transition: top var(--morph), opacity var(--motion), transform var(--morph);
+}
+.pond-mascot svg { display: block; width: 100%; height: 100%; overflow: visible }
+[data-halo=orb] .pond-mascot { top: 50%; transform: translate(-50%,-50%) }
+.pond-frog { clip-path: inset(0 0 50%); transition: clip-path var(--morph) }
+[data-halo=orb] .pond-frog { clip-path: inset(0) }
+.pond-raft, .pond-stars, .pond-paws, .pond-hand, .pond-arm {
+  transition: opacity var(--motion), transform var(--morph);
+  transform-origin: 160px 180px;
+}
+[data-halo=orb] .pond-paws,
+[data-halo]:not([data-halo=orb]) :is(.pond-raft,.pond-stars) { opacity: 0; transform: translateY(20px) scale(.58) }
+.pond-hand { opacity: 0; transform: rotate(24deg) scale(.75); transform-origin: 205px 178px }
+.pond-squint, .pond-laugh { opacity: 0 }
+[data-halo=orb] .pond-friend { transform-origin: 160px 221px; animation: frog-breathe 5.5s ease-in-out infinite }
+.pond-eye { transform-box: fill-box; transform-origin: center; animation: frog-blink 6s infinite }
+.pond-eyes { transform: translate(var(--look-x,0px), var(--look-y,0px)); transition: transform .22s ease-out }
+[data-halo=orb] .pond-stars { animation: stars-sway 3.5s ease-in-out infinite alternate }
+.pond-loupe { transform-origin: 220px 176px }
+.halo [data-halo][data-drag] :is(.pond-squint,.pond-laugh) { opacity: 1 }
+.halo [data-halo][data-drag] :is(.pond-eyes,.pond-smile) { opacity: 0 }
+.pond-friend { transition: rotate var(--motion) var(--press) }
+[data-drag] .pond-friend { rotate: -6deg }
+[data-halo=orb]:has(.halo-orb:focus-visible) .pond-hand { opacity: 1; transform: none }
+[data-halo=orb]:has(.halo-orb:focus-visible) .pond-arm { opacity: 0 }
+
+@media (hover:hover) {
+  [data-halo=orb]:not([data-drag]):has(.halo-orb:hover) .pond-hand { opacity: 1; transform: none }
+  [data-halo=orb]:not([data-drag]):has(.halo-orb:hover) .pond-arm { opacity: 0; transform: rotate(-18deg) }
+}
+@keyframes frog-breathe {
+  0%, 100% { transform: scale(1,1) }
+  54% { transform: scale(.992,1.025) }
+}
+@keyframes frog-blink {
+  0%, 39%, 43%, 79%, 82%, 85%, 88%, 100% { transform: scaleY(1) }
+  41%, 80.5%, 86.5% { transform: scaleY(.07) }
+}
+@keyframes stars-sway {
+  from { translate: 0 -2px }
+  to { translate: 0 4px }
+}
+@media (max-height: 540px) {
+  .halo [data-halo]:not([data-halo=orb],[data-halo=bar]) .pond-mascot { opacity: 0 }
+}
+.halo [data-halo=sites] .pond-mascot, .halo [data-halo=engines] .pond-mascot { opacity: 0 }

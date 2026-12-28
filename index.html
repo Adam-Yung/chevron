@@ -6,7 +6,7 @@
          fails low-vision users. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover" />
     <meta name="description" content="Bubble is a quiet start page with instant search, shortcuts and pinned sites.">
-    <meta name="theme-color" content="#03272a">
+    <meta name="theme-color" content="#ffcedc">
     <meta property="og:title" content="Bubble">
     <meta property="og:description" content="Four start pages with keyboard shortcuts, pinned sites, instant answers and offline support.">
     <meta property="og:type" content="website">
@@ -45,7 +45,7 @@
       html[data-start] { background: #132345 }
       html[data-start="folio"] { background: #f8f5ec }
       html[data-start="signal"] { background: #161718 }
-      html[data-start="halo"] { background: #03272a }
+      html[data-start="halo"] { background: var(--pond-boot, #ffcedc) }
       html[data-start] #boot-shell svg, html[data-start] #boot-shell::after { display: none }
       html[data-start] #boot-shell::before {
         content: ''; position: absolute; inset: 0; margin: auto; width: 56px; height: 56px; border-radius: 50%;
@@ -54,7 +54,10 @@
         box-shadow: inset 0 2px 4px #aeffedaa, inset 0 -2px 4px #ffabc9aa;
       }
       html[data-start="halo"] #boot-shell::before {
-        --bubble: clamp(118px, 22.4vmin, 220px); box-sizing: border-box; width: var(--bubble); height: var(--bubble);
+        --bubble: clamp(188px, 32vmin, 316px); box-sizing: border-box; width: var(--bubble); height: var(--bubble);
+        border: 2px solid #795472;
+        background: radial-gradient(ellipse at 27% 17%, #fff, transparent 13%), linear-gradient(140deg,#cdfff2,#fffae9,#ffe0f1,#c3ebff);
+        box-shadow: inset 0 0 0 3px #ffffffe3, 3px 12px 0 3px #89528323;
       }
       html[data-start="folio"] #boot-shell::before { border-color: #b2442080 }
       html[data-start="signal"] #boot-shell::before { border-color: #ff712f80 }
@@ -77,6 +80,10 @@
           : appearance.colorScheme
         const colors = appearance?.themes?.[appearance.activeTheme]?.[scheme]
         const style = document.documentElement.style
+        if (start === 'halo') {
+          const pond = localStorage.getItem('bubble.pond.scene')
+          if (pond === '1' || pond === '2') style.setProperty('--pond-boot', pond === '1' ? '#b2ebdb' : '#ac99da')
+        }
         if (start === 'classic' && colors?.background) style.backgroundColor = colors.background
         if (colors?.chevron) style.setProperty('--boot-chevron', colors.chevron)
         if (colors?.seam) style.setProperty('--boot-thread', colors.seam)

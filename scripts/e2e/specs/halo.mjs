@@ -21,7 +21,7 @@ export default {
     for (const [width, height] of [[1440, 900], [390, 844], [844, 390], [320, 568]]) {
       await page.setViewportSize({ width, height })
       await waitFor(page, 'orb')
-      await page.waitForFunction(() => document.querySelector('.halo-landscape img[data-painted]')?.naturalWidth > 0)
+      await page.waitForFunction(() => !!document.querySelector('.pond-mascot svg') && document.querySelector('.halo-water')?.width === innerWidth)
       const size = await shell.boundingBox()
       assert(Math.abs(size.width - size.height) < 1, 'resting control is round')
       assertEqual(await page.locator('.halo-body').evaluate(el => getComputedStyle(el).opacity), '0', 'labels concealed')
@@ -37,6 +37,67 @@ export default {
       assert(box.y >= 0 && box.y + box.height <= height, 'landscape browser in viewport')
       await page.keyboard.press('Escape')
     }
+  },
+
+  async 'water follows the rendered shell, and taps and typing strike their local edges'(app) {
+    const { page } = app
+    await page.addInitScript(() => {
+      // The last path in each water frame is the continuous waterline.
+      const roundRect = CanvasRenderingContext2D.prototype.roundRect
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, radius) {
+        if (this.canvas.classList.contains('halo-water')) {
+          window.waterline = { x, y, w, h, r: radius.x }
+        }
+        return roundRect.apply(this, arguments)
+      }
+    })
+    await app.goto('?edition=bubble')
+    await page.evaluate(() => {
+      document.querySelector('.halo').addEventListener('pond-impact', e => { window.impact = e.detail })
+    })
+    const checkLine = async mode => {
+      await waitFor(page, mode)
+      await page.waitForFunction(() => {
+        const shell = document.querySelector('[data-halo]')
+        const { left, top } = document.querySelector('.halo').getBoundingClientRect()
+        const { x, y, width, height } = shell.getBoundingClientRect()
+        const corner = Math.min(parseFloat(getComputedStyle(shell).borderTopLeftRadius), height / 2)
+        const line = window.waterline
+        if (!line || shell.getAnimations().length) return false
+        const gap = (line.w - width) / 2
+        const distances = [x - left - line.x, y - top - line.y, (line.h - height) / 2, line.r - corner]
+        return gap > 0 && distances.every(n => Math.abs(n - gap) < 1)
+      }, null, { timeout: 4000 })
+    }
+    await checkLine('orb')
+    await page.mouse.click(120, 460)
+    const tap = await page.evaluate(() => window.impact)
+    assertEqual(tap.kind, 'tap', 'pond responds at the point of contact')
+    assert(Math.abs(tap.x * 1280 - 120) < 1 && Math.abs(tap.y * 800 - 460) < 1, 'off-centre tap')
+    await page.keyboard.press('Enter')
+    await checkLine('bar')
+    await page.keyboard.type('2')
+    await checkLine('search')
+    const typing = await page.evaluate(() => window.impact)
+    assertEqual(typing.kind, 'type', 'keystroke makes a wave')
+    assert(typing.x < .45, 'the first letter lands on the input side')
+    await page.keyboard.press('Escape')
+    await page.keyboard.press('Shift')
+    await checkLine('sites')
+  },
+
+  async 'a tap wakes the second frog and reduced motion settles the entire pond'(app) {
+    const { page } = app
+    await app.goto('?edition=bubble')
+    const frog = await page.locator('.pond-napping').boundingBox()
+    const tap = () => page.mouse.click(frog.x + frog.width / 2, frog.y + frog.height / 2)
+    await tap()
+    await page.waitForSelector('.pond-sleeper[data-awake] .pond-heart', { timeout: 1500 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    await page.waitForSelector('.pond-sleeper[data-awake]', { state: 'detached' })
+    await tap()
+    assertEqual(await page.locator('.pond-sleeper[data-awake]').count(), 0, 'no animation on new taps')
+    assertEqual(await page.locator('.pond-leaf').evaluateAll(els => els.flatMap(el => el.getAnimations()).length), 0, 'no delayed leaf motion')
   },
 
   async 'dragging leaves search closed and Escape releases a captured pointer'(app) {
