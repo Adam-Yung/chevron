@@ -28,19 +28,19 @@ jobs:
           node scripts/e2e/run.mjs editions
           node scripts/e2e/run.mjs "halo ›"
 
-      - name: Build and check the portable Halo edition
+      - name: Build and check the portable Bubble edition
         env:
           E2E_CHROMIUM: /usr/bin/google-chrome
         run: |
-          npm run build -- --mode halo
-          cp dist/index.html dist/Halo.html
-          node scripts/e2e/run.mjs "halo file"
+          npm run build
+          cp dist/index.html dist/Bubble.html
+          node scripts/e2e/run.mjs "bubble file"
 
-      - name: Save portable Halo start page
+      - name: Save portable Bubble start page
         uses: actions/upload-artifact@v4
         with:
-          name: chevron-halo
-          path: dist/Halo.html
+          name: bubble
+          path: dist/Bubble.html
           if-no-files-found: error
           retention-days: 14
 

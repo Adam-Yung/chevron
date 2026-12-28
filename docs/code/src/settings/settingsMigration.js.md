@@ -14,3 +14,5 @@ The old-look step only removes values equal to the former defaults; anything els
 stores at version 4 already hold only changes.
 
 v2 (API keys obfuscated at rest) has no migration step: the storage class handles it.
+
+Reviewed: bf00754e

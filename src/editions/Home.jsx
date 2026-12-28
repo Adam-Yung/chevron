@@ -19,10 +19,13 @@ const Weather = lazy(() => import('../features/weather/Weather'))
 
 function Brand() {
   return <div className="home-brand">
-    <svg aria-hidden="true" viewBox="0 0 40 32" fill="currentColor">
-      <path d="M0 2h10.6l10.5 14L10.6 30H0l10.5-14L0 2Z M16.7 2h10.6l10.5 14-10.5 14H16.7l10.5-14L16.7 2Z" />
+    <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="2.25" strokeLinecap="round">
+      <circle cx="16" cy="16" r="14" />
+      <path d="M7 14a9.5 9.5 0 0 1 8-7" strokeWidth="3.25" />
+      <path d="M20 8h.05" strokeWidth="2.65" />
+      <path d="M25 18a9.5 9.5 0 0 1-8 7" opacity=".7" />
     </svg>
-    <span>Chevron</span>
+    <span>Bubble</span>
   </div>
 }
 

@@ -94,6 +94,6 @@ export function resolveSettings(raw, storedVersion, defaults) {
 }
 
 function reportIssues(raw, issues) {
-  if (import.meta.env?.DEV) console.warn('[chevron] Settings validation issues:', issues)
+  if (import.meta.env?.DEV) console.warn('[Bubble] Settings validation issues:', issues)
   backupSettings(raw)
 }

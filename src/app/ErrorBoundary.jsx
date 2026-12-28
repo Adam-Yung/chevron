@@ -11,7 +11,7 @@ class ErrorBoundary extends Component {
   }
 
   componentDidCatch(error, info) {
-    console.error('[Chevron] Uncaught error:', error, info)
+    console.error('[Bubble] Uncaught error:', error, info)
   }
 
   handleReload = () => {

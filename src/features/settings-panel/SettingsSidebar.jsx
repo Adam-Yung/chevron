@@ -1,5 +1,5 @@
 import { FiEye, FiEyeOff, FiSettings, FiLayout, FiZap, FiSearch, FiGrid, FiCommand, FiRotateCcw, FiTrash2, FiCloud } from 'react-icons/fi'
-import camelCaseToTitle from '../../lib/camelCaseToTitle'
+import { tabLabel } from '../../settings/schema'
 import { navigateTabs } from './Dialog'
 import classes from './Settings.module.css'
 
@@ -49,7 +49,7 @@ export default function SettingsSidebar({ tabs, activeTab, onSelect, showHidden,
               onClick={() => onSelect(tab)}
             >
               {Icon && <span className={classes['tabIcon']}><Icon /></span>}
-              {camelCaseToTitle(tab, true)}
+              {tabLabel(tab)}
             </button>
           )
         })}

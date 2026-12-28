@@ -1,12 +1,12 @@
-// The normal build opens Horizon. The optional Halo build is served as a single copied file in CI.
+// Verify the portable Bubble start page as a single local file.
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { assertEqual } from '../lib/app.mjs'
 
 export default {
-  async 'halo file opens directly from disk and can switch layouts'(app) {
-    const bundled = join(app.dist, 'Halo.html')
+  async 'bubble file opens directly from disk and can switch layouts'(app) {
+    const bundled = join(app.dist, 'Bubble.html')
     const file = existsSync(bundled) ? pathToFileURL(bundled) : pathToFileURL(join(app.dist, 'index.html'))
     if (!existsSync(bundled)) file.searchParams.set('edition', 'halo')
     const page = await app.context.newPage()

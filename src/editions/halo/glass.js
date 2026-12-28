@@ -1,39 +1,49 @@
-// Refract a small square of the current landscape once, without a rendering loop.
+// A map of the photographed surroundings, viewed through a thin curved film. Do the
+// optical work once on scene changes. The specular highlights can then move on the GPU.
 const SIZE = 320
-const RADIUS = SIZE / 2
+const R = SIZE / 2
+const clamp = n => Math.max(0, Math.min(1, n))
 
-function offset(x, y, scale) {
-  const u = Math.round(RADIUS + x * scale)
-  const v = Math.round(RADIUS + y * scale)
-  return 4 * (v * SIZE + u)
+function sample(x, y, k) {
+  return 4 * (Math.round((R - 1) * (1 + x * k)) + SIZE * Math.round((R - 1) * (1 + y * k)))
 }
 
-// The centre magnifies the horizon. Near the rim it bends back with slight colour dispersion.
-function project(source, output) {
-  for (let y = -RADIUS; y < RADIUS; y++) {
-    for (let x = -RADIUS; x < RADIUS; x++) {
-      const r2 = (x * x + y * y) / (RADIUS * RADIUS)
-      if (r2 > 1) continue
-      const out = offset(x, y, 1)
-      const bend = .34 + .49 * r2 ** 3 - 1.54 * r2 ** 14
-      const spread = .028 * r2 ** 2
-      output[out] = source[offset(x, y, bend + spread)]
-      output[out + 1] = source[offset(x, y, bend) + 1]
-      output[out + 2] = source[offset(x, y, bend - spread) + 2]
-      output[out + 3] = 255
-    }
+function colour(source, output, x, y, out) {
+  const rr = x * x + y * y
+  if (rr > 1) return
+  const z = Math.sqrt(1 - rr)
+  // Refract the centre and reflect an increasingly wide swath of canopy near grazing incidence.
+  const k = .18 + .82 * rr ** 3
+  const reflection = -2 * z * (.98 + .016 * Math.sin(y * 11 + x * 4))
+  const angle = Math.atan2(y, x)
+  const fresnel = clamp((1 - z) ** 1.8 + .52 * rr ** 3)
+  const sheen = (.32 * rr ** 2 + .65 * (1 - z) ** 2) *
+    (.74 + .26 * Math.sin(3 * angle + 1.2))
+  const thickness = 11 * z + 4.7 * y + .86 * Math.sin(3 * angle + 3.8 * z) + .25 * Math.sin(8 * angle - z * 7)
+  const side = Math.sin(angle * 4 - 1)
+  const rim = 145 * Math.exp(-Math.pow(z * 10, 2)) * (.74 + .26 * side)
+  for (let c = 0; c < 3; c++) {
+    const shift = .015 * (c - 1) * rr
+    const through = source[sample(x, y, k + shift) + c]
+    const sky = source[sample(x, y, reflection + shift) + c]
+    const film = Math.cos(thickness + c * 2.095) * .5 + .5
+    const light = (25 + 208 * film) * sheen + rim
+    output[out + c] = through * (1 - .7 * fresnel) + sky * fresnel * 1.3 + light
   }
+  output[out + 3] = 255
 }
 
 export function paintGlass(canvas, image) {
   const ctx = canvas?.getContext('2d', { willReadFrequently: true })
   if (!ctx || !image?.naturalWidth) return
-  const side = image.naturalHeight * .76
-  const sample = (image.naturalWidth - side) / 2
   canvas.width = canvas.height = SIZE
-  ctx.drawImage(image, sample, (image.naturalHeight - side) / 2, side, side, 0, 0, SIZE, SIZE)
-  const backdrop = ctx.getImageData(0, 0, SIZE, SIZE)
-  const lens = ctx.createImageData(SIZE, SIZE)
-  project(backdrop.data, lens.data)
-  ctx.putImageData(lens, 0, 0)
+  ctx.drawImage(image, 0, 0, SIZE, SIZE)
+  const source = ctx.getImageData(0, 0, SIZE, SIZE)
+  const output = ctx.createImageData(SIZE, SIZE)
+  for (let y = 0; y < SIZE; y++) {
+    for (let x = 0; x < SIZE; x++) {
+      colour(source.data, output.data, (x + .5 - R) / R, (y + .5 - R) / R, 4 * (y * SIZE + x))
+    }
+  }
+  ctx.putImageData(output, 0, 0)
 }

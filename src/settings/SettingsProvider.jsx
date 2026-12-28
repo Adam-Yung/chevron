@@ -1,6 +1,6 @@
 import { createContext, useEffect, useRef, useState } from 'react'
 import useColorSchemeDetector from './useColorSchemeDetector'
-import settings from './schema'
+import settings, { DEFAULT_TAB_TITLE } from './schema'
 import { requestedEdition } from '../editions/edition'
 import LocalSettings from '../storage/settingsStorage'
 import { getStoredVersion, writeVersion, SETTINGS_VERSION } from './settingsMigration'
@@ -13,6 +13,8 @@ function loadSettings() {
   const localSettings = new LocalSettings()
   const { settings: resolved, needsVersionWrite } = resolveSettings(localSettings.object, getStoredVersion(), settings.defaults)
   if (needsVersionWrite) writeVersion(SETTINGS_VERSION)
+  // Older installs persisted the previous default alongside custom titles.
+  if (resolved.general.tabTitle === 'Chevron') resolved.general.tabTitle = DEFAULT_TAB_TITLE
   resolved.appearance.edition = requestedEdition(location.search, resolved.appearance.edition)
   return { localSettings, resolved }
 }

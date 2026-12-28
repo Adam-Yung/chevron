@@ -55,6 +55,6 @@ export default class Settings extends LocalStorageObject {
     this.object = newSettings
     const toStore = transformSensitiveFields(newSettings, obfuscate)
     // A full or blocked store must not throw out of a timer or pagehide handler; settings stay live in memory.
-    try { LocalStorageObject.write(Settings.objectName, toStore) } catch (err) { console.warn('[chevron] settings not saved:', err) }
+    try { LocalStorageObject.write(Settings.objectName, toStore) } catch (err) { console.warn('[Bubble] settings not saved:', err) }
   }
 }

@@ -24,6 +24,7 @@ import { IntentsContext } from './IntentsContext'
 import classes from './App.module.css'
 import './global.css'
 import Home from '../editions/Home'
+import { editionSlug } from '../editions/edition'
 import EditionPicker from '../editions/EditionPicker'
 
 const Settings = lazy(() => import('../features/settings-panel/Settings'))
@@ -61,8 +62,9 @@ function useEditionLink(edition) {
   useEffect(() => {
     // Keep links to a specific edition in sync after switching in-app, including on file://.
     const url = new URL(location.href)
-    if (url.searchParams.has('edition') && url.searchParams.get('edition') !== edition) {
-      url.searchParams.set('edition', edition)
+    const slug = editionSlug(edition)
+    if (url.searchParams.has('edition') && url.searchParams.get('edition') !== slug) {
+      url.searchParams.set('edition', slug)
       try { window.history.replaceState(null, '', url) } catch { /* Opaque file origins may disallow rewrites. */ }
     }
   }, [edition])

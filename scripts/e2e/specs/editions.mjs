@@ -54,6 +54,7 @@ export default {
     // about:blank, with an opaque origin. The script must also work where storage access throws.
     await page.setContent(await readFile(join(app.dist, 'index.html'), 'utf8'))
     await page.waitForSelector(field, { timeout: 2500 })
+    await page.click('.halo-orb')
     for (const name of ['Folio', 'Signal', 'Horizon']) await select(page, name)
     await page.waitForFunction(() => document.querySelector('.h-sky img')?.naturalWidth > 0, null, { timeout: 2000 })
     assertEqual(requests.length, 0, 'single-file resource requests')
@@ -62,6 +63,8 @@ export default {
   },
   async 'switching pages retains the query and the chosen layout survives a reload'(app) {
     const { page } = app
+    await page.click('.halo-orb')
+    await select(page, 'Horizon')
     await page.keyboard.type('coffee')
     for (const name of ['Signal', 'Horizon', 'Folio']) {
       await select(page, name)
@@ -77,6 +80,7 @@ export default {
   },
   async 'paging sites with buttons and keys keeps Enter on the visible page'(app) {
     const { page } = app
+    await app.goto('?edition=horizon')
     await page.click('.sites-btn')
     const focused = name => page.waitForSelector(`.catalog [data-focused][data-macro=${name}]`, { timeout: 2000 })
     await page.click('.catalog .splide__arrow--next')
@@ -94,6 +98,7 @@ export default {
   },
   async 'selecting an engine updates the destination, dismissing keeps the current engine'(app) {
     const { page } = app
+    await app.goto('?edition=horizon')
     await page.click('.engine-btn')
     await page.locator('.engine-list button').filter({ hasText: 'DuckDuckGo' }).click()
     await page.keyboard.type('coffee')
@@ -107,6 +112,7 @@ export default {
   },
   async 'on a short screen, copy feedback leaves the field visible and covered controls are inert'(app) {
     const { page } = app
+    await app.goto('?edition=horizon')
     await page.setViewportSize({ width: 390, height: 357 })
     await page.keyboard.type('2+2')
     await page.locator('.command-actions button').filter({ hasText: 'Copy answer' }).click()
@@ -120,6 +126,7 @@ export default {
   },
   async 'Horizon remembers scenes and leaves clock mode on the first typed key'(app) {
     const { page } = app
+    await app.goto('?edition=horizon')
     await page.click('[aria-label="Next landscape"]')
     await page.reload()
     await page.waitForSelector('.horizon[data-scene=alps]', { timeout: 2000 })

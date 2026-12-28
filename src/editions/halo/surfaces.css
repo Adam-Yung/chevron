@@ -44,7 +44,8 @@
 .halo-tools button:hover, .halo-gallery header button:hover { background: #ffffff21; transform: translateY(-1px) }
 .halo-tools button:active, .halo-gallery header button:active { transform: scale(.91) }
 .halo-tools button > svg:first-child, .halo-gallery header svg { display: block; width: 21px; height: 21px; stroke-width: 1.7 }
-.halo-tools :is(.sites-btn,.edition-switch) :is(span,kbd,svg+svg) { display: none }
+.halo-tools :is(.sites-btn,.edition-switch) :is(span,kbd,svg:last-child) { display: none }
+.halo-tools .edition-switch svg:first-child { display: block }
 .halo-tools button[aria-label*="weather"] span:last-child:not(:nth-child(2)) { display: none }
 .halo-input :is(.command-results,.engine-list) {
   position: static;

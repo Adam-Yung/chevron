@@ -28,17 +28,6 @@
   overflow: hidden;
   aspect-ratio: 1.6;
   border-radius: calc(var(--border-radius) - 4px);
-  container-type: inline-size;
-}
-.switcher-preview[data-preview=halo]::after {
-  content: '';
-  grid-area: 1 / 1;
-  width: 10cqw;
-  height: 10cqw;
-  background: #163c6599 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='white' d='M5 9h8l8 11-8 11H5l8-11Z M18 9h8l8 11-8 11h-8l8-11Z'/%3E%3C/svg%3E") center / 52% no-repeat;
-  z-index: 1;
-  border-radius: 50%;
-  box-shadow: 0 0 0 .4cqw #fffc, inset 0 1cqw 2cqw #fff5, inset 0 -1cqw 1cqw #73f2f666;
 }
 .switcher-list img {
   grid-area: 1 / 1;

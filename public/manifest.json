@@ -1,11 +1,11 @@
 {
-  "name": "Chevron",
-  "short_name": "Chevron",
+  "name": "Bubble",
+  "short_name": "Bubble",
   "description": "Keyboard-driven browser start page with search, macros, AI, and weather.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#26364a",
-  "theme_color": "#26364a",
+  "background_color": "#03272a",
+  "theme_color": "#03272a",
   "icons": [
     {
       "src": "favicon.svg",

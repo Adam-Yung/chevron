@@ -51,7 +51,7 @@ export function backupSettings(stored) {
   try {
     const key = `${BACKUP_KEY_PREFIX}.${Date.now()}`
     localStorage.setItem(key, JSON.stringify(stored))
-    if (import.meta.env.DEV) console.warn('[chevron] Settings backed up under', key)
+    if (import.meta.env.DEV) console.warn('[Bubble] Settings backed up under', key)
   } catch { /* private mode or quota: the backup is best effort */ }
 }
 

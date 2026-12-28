@@ -6,7 +6,7 @@ import { EDITIONS } from './edition'
 import horizon from './horizon-preview.webp'
 import folio from './folio-preview.webp'
 import signal from './signal-preview.webp'
-import halo from './horizon/lofoten.webp'
+import halo from './bubble-preview.webp'
 import './picker.css'
 
 const previews = { horizon, folio, signal, halo }

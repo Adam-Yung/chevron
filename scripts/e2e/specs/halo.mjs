@@ -39,6 +39,34 @@ export default {
     }
   },
 
+  async 'dragging leaves search closed and Escape releases a captured pointer'(app) {
+    const { page } = app
+    await app.goto('?edition=bubble')
+    await waitFor(page, 'orb')
+    assertEqual(await page.title(), 'Bubble', 'new tab title')
+    assert(await page.locator('.halo-water').isVisible(), 'water layer present')
+    const shell = page.locator('.halo [data-halo]')
+    const begin = async () => {
+      await page.mouse.move(640, 400)
+      await page.mouse.down()
+      await page.mouse.move(370, 300, { steps: 4 })
+      assertEqual(await shell.getAttribute('data-drag'), 'true', 'bubble follows pointer')
+      assert((await shell.boundingBox()).x < 380, 'moved away from the centre')
+    }
+    await begin()
+    await page.keyboard.press('Escape')
+    assertEqual(await shell.getAttribute('data-drag'), null, 'released without waiting for pointerup')
+    await page.mouse.up()
+    await page.waitForFunction(() => !document.querySelector('[data-halo]').style.translate)
+    await begin()
+    await page.mouse.up()
+    await waitFor(page, 'orb')
+    await page.keyboard.type('water')
+    assertEqual(await app.query(), 'water', 'typing interrupts the return')
+    await page.keyboard.press('Escape')
+    await waitFor(page, 'orb')
+  },
+
   async 'rapid typing, Escape and Shift keep one surface and every keystroke'(app) {
     const { page } = app
     await app.goto(path)
@@ -124,10 +152,11 @@ export default {
     }
   },
 
-  async 'the fourth preview opens Halo, and the bar can switch back'(app) {
+  async 'the fourth preview opens Bubble, and the bar can switch back'(app) {
     const { page } = app
+    await app.goto('?edition=horizon')
     await page.click('.edition-switch')
-    await page.locator('.switcher-list button').filter({ hasText: 'Halo' }).click()
+    await page.locator('.switcher-list button').filter({ hasText: 'Bubble' }).click()
     await waitFor(page, 'orb')
     await page.keyboard.press('Enter')
     await waitFor(page, 'bar')

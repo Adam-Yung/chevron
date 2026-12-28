@@ -1,9 +1,9 @@
 {
-  "name": "chevron",
+  "name": "bubble",
   "private": true,
   "description": "Keyboard-driven browser start page with search, macros, AI, and weather.",
   "author": "Adam Yung",
-  "homepage": "https://adam-yung.github.io/chevron",
+  "homepage": "https://adam-yung.github.io/chevron/halo/?edition=bubble",
   "repository": {
     "type": "git",
     "url": "https://github.com/Adam-Yung/chevron.git"

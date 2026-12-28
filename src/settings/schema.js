@@ -1,5 +1,9 @@
+import camelCaseToTitle from '../lib/camelCaseToTitle'
 import { DEFAULT_EDITION, EDITIONS } from '../editions/edition'
 import * as types from './settingTypes'
+
+export const DEFAULT_TAB_TITLE = 'Bubble'
+export const tabLabel = tab => tab === 'chevron' ? 'Sleeve Patch' : camelCaseToTitle(tab, true)
 
 const searchEngines = {}
 for (const key in window.CONFIG.engines)
@@ -16,7 +20,7 @@ const template = {
     ),
     // Values: https://serpapi.com/google-languages and https://serpapi.com/google-countries
     locale: new types.Input('en', '[language]-[COUNTRY]', { description: 'Locale used by autocomplete and search engines (e.g. en, en-US, ja-JP).' }),
-    tabTitle: new types.Input('Chevron', undefined, { description: 'Browser tab title.' }),
+    tabTitle: new types.Input(DEFAULT_TAB_TITLE, undefined, { description: 'Browser tab title.' }),
     redirectTarget: new types.Switch('_self', ['_self', '_blank'], {
       label: 'Open results in a new tab',
       description: 'Open search results in a new tab instead of this one.'
@@ -81,12 +85,12 @@ const template = {
     thickness: new types.Range(
       32,
       { min: 1, max: 50 },
-      { format: '{@}px', description: 'Stroke thickness of the central chevron.' }
+      { format: '{@}px', description: 'Thickness of the stitched stripe.' }
     ),
     size: new types.Range(
       20,
       undefined,
-      { format: '{@}%', description: 'Overall size of the chevron relative to viewport.' }
+      { format: '{@}%', description: 'Size of the stripe relative to the screen.' }
     ),
     quickLook: {
       marquee: new types.Switch(true, undefined, { description: 'Scroll long search-suggestion text on hover.' }),

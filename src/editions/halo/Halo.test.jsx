@@ -16,7 +16,7 @@ function mount() {
   return { shape, send }
 }
 
-describe('Halo', () => {
+describe('Bubble', () => {
   it('keeps one surface while changing functions and retains the active query', () => {
     const { shape, send } = mount()
     const field = screen.getByRole('textbox')
@@ -43,10 +43,10 @@ describe('Halo', () => {
     const { shape, send } = mount()
     send(ui.haloOpened('scenes'))
     expect(shape.dataset.halo).toBe('scenes')
-    fireEvent.click(screen.getByText('Fuji at dusk'))
+    fireEvent.click(screen.getByText('Cherry dusk'))
     expect(shape.dataset.halo).toBe('orb')
     send(ui.haloOpened('scenes'))
-    expect(screen.getByText('Fuji at dusk').closest('button')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('Cherry dusk').closest('button')).toHaveAttribute('aria-pressed', 'true')
     fireEvent.click(screen.getByLabelText('Back to search'))
     expect(shape.dataset.halo).toBe('bar')
   })

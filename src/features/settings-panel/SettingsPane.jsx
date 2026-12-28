@@ -1,5 +1,4 @@
-import settings from '../../settings/schema'
-import camelCaseToTitle from '../../lib/camelCaseToTitle'
+import settings, { tabLabel } from '../../settings/schema'
 import MacrosEditorBody from '../macros-editor/MacrosEditorBody'
 import Category from './Category/Category'
 import GeocodeRow from './GeocodeRow'
@@ -48,7 +47,7 @@ export default function SettingsPane({ tab, hidden, current, onChange }) {
   }
   return (
     <>
-      <PaneTitle>{camelCaseToTitle(tab, true)}</PaneTitle>
+      <PaneTitle>{tabLabel(tab)}</PaneTitle>
       <CategoryFields path={tab} hidden={hidden} current={current} onChange={onChange} />
     </>
   )

@@ -358,7 +358,7 @@ describe('replacing the draft', () => {
     render(<MacrosEditorBody />)
     click('Export JSON')
     expect(clicked).toHaveBeenCalled()
-    expect(status()).toBe('Exported to chevron-config.json.')
+    expect(status()).toBe('Exported to bubble-config.json.')
   })
 
   it('imports a file, naming what went wrong', async () => {

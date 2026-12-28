@@ -1,7 +1,7 @@
 # src/editions/halo/glass.js
 
-The glass effect samples a square from the bundled image. The radial mapping magnifies the centre and folds the edges inwards. A small offset separates the colour channels toward the rim. Transparent corners leave the background visible.
+The bubble samples its surroundings once when the scene loads. A 320-pixel texture combines the transmitted colour and curved reflections. The film thickness varies with angle and inclination, giving the rim iridescent highlights. The transparent centre reveals moving koi and light beneath the film. The upper glint tracks the pointer independently.
 
-A 320-pixel canvas holds the result. The lens paints on image selection or load. CSS handles the moving highlight. If canvas is unavailable the orb retains its glass shading and the controls still work.
+The control stays available with CSS shading alone when canvas is disabled. The unit test checks centre transmission and transparent corners.
 
-Reviewed: 2b0360f3
+Reviewed: 37603373

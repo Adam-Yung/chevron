@@ -5,9 +5,9 @@
     <!-- Double-tap zoom is stopped with CSS touch-action (src/app/global.css), never user-scalable=no: blocking pinch-zoom
          fails low-vision users. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content, viewport-fit=cover" />
-    <meta name="description" content="Chevron — a keyboard-driven browser start page with search, macros, AI, and weather.">
-    <meta name="theme-color" content="#26364a">
-    <meta property="og:title" content="Chevron">
+    <meta name="description" content="Bubble is a quiet start page with instant search, shortcuts and pinned sites.">
+    <meta name="theme-color" content="#03272a">
+    <meta property="og:title" content="Bubble">
     <meta property="og:description" content="Four start pages with keyboard shortcuts, pinned sites, instant answers and offline support.">
     <meta property="og:type" content="website">
     <meta name="twitter:card" content="summary">
@@ -17,10 +17,10 @@
     <link rel="preload" href="fonts/Onest/Onest.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="fonts/Graduate/Graduate.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="font.css">
-    <title>Chevron</title>
+    <title>Bubble</title>
 
-    <!-- First-paint shell (docs/code/src/app/bootShell.js.md): the idle chevron and a hidden field that keeps keys typed before React
-         mounts. The defaults below are the default theme's; the script swaps in the saved theme and chevron settings. -->
+    <!-- Early typing goes to a hidden field until React mounts. The modern layouts start with a bubble.
+         Sleeve Patch uses its own inline stitched stripe to preserve custom colour and size. -->
     <style>
       html { background-color: #cbbd94; --boot-chevron: #a8402c; --boot-thread: #efe6cc; --boot-accent: #71500d;
         background-image: repeating-linear-gradient(0deg, rgb(255 255 255 / 0.05) 0 1px, transparent 1px 3px),
@@ -45,25 +45,31 @@
       html[data-start] { background: #132345 }
       html[data-start="folio"] { background: #f8f5ec }
       html[data-start="signal"] { background: #161718 }
-      html[data-start="halo"] { background: #0a1a32 }
-      html[data-start="halo"] #boot-shell svg { opacity: 0 }
-      html[data-start] #boot-shell::after { display: none }
-      html[data-start] #boot-shell svg { inset: 0; margin: auto; width: 86px; height: 86px; --boot-thickness: 6px; --boot-size: .38; --boot-chevron: #ffffff99 }
-      html[data-start="folio"] #boot-shell svg { --boot-chevron: #b24420 }
-      html[data-start="signal"] #boot-shell svg { --boot-chevron: #ff712f }
-      html[data-start] #boot-shell path:not(:nth-child(2)) { display: none }
+      html[data-start="halo"] { background: #03272a }
+      html[data-start] #boot-shell svg, html[data-start] #boot-shell::after { display: none }
+      html[data-start] #boot-shell::before {
+        content: ''; position: absolute; inset: 0; margin: auto; width: 56px; height: 56px; border-radius: 50%;
+        border: 1px solid rgb(152 232 248 / 60%);
+        background: radial-gradient(ellipse at 32% 20%, #fff9, transparent 13%);
+        box-shadow: inset 0 2px 4px #aeffedaa, inset 0 -2px 4px #ffabc9aa;
+      }
+      html[data-start="halo"] #boot-shell::before {
+        --bubble: clamp(118px, 22.4vmin, 220px); box-sizing: border-box; width: var(--bubble); height: var(--bubble);
+      }
+      html[data-start="folio"] #boot-shell::before { border-color: #b2442080 }
+      html[data-start="signal"] #boot-shell::before { border-color: #ff712f80 }
     </style>
 
-    <!-- Paint the saved theme's background and chevron before the bundle loads, so a dark theme never flashes white. Any problem
-         with the stored settings just skips this; the app applies the theme itself a moment later. -->
+    <!-- Paint the chosen layout before the bundle loads. The app applies the full theme when it mounts. -->
     <script>
       try {
         let settings
         try { settings = JSON.parse(localStorage.getItem('settings')) } catch {}
         const appearance = settings?.appearance
         const editions = ['horizon', 'folio', 'signal', 'halo', 'classic']
-        const requested = new URLSearchParams(location.search).get('edition')
-        const fallback = '%MODE%' === 'halo' ? 'halo' : 'horizon'
+        const edition = new URLSearchParams(location.search).get('edition')
+        const requested = edition === 'bubble' ? 'halo' : edition
+        const fallback = 'halo'
         const start = [requested, appearance?.edition].find(value => editions.includes(value)) || fallback
         if (start !== 'classic') document.documentElement.dataset.start = start
         const scheme = appearance?.colorScheme === 'auto' || !appearance?.colorScheme

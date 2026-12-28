@@ -12,13 +12,14 @@ describe('Settings', () => {
   it('hides Classic options in each new layout, even if their section was expanded', () => {
     const view = render(show('classic'))
     select('Appearance')
-    expect(tab('Chevron')).toBeInTheDocument()
+    expect(tab('Sleeve Patch')).toBeInTheDocument()
+    expect(screen.getByRole('option', { name: 'Bubble' })).toHaveValue('halo')
     fireEvent.click(screen.getByRole('button', { name: 'Expand themes' }))
     expect(screen.getByRole('button', { name: 'Expand default' })).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Show advanced' }))
-    for (const edition of ['horizon', 'signal', 'folio']) {
+    for (const edition of ['horizon', 'signal', 'folio', 'halo']) {
       view.rerender(show(edition))
-      expect(screen.queryByRole('tab', { name: 'Chevron' })).toBeNull()
+      expect(screen.queryByRole('tab', { name: 'Sleeve Patch' })).toBeNull()
       expect(screen.queryByRole('button', { name: 'Expand default' })).toBeNull()
       expect(screen.getByRole('combobox', { name: 'Start page' })).toBeInTheDocument()
       expect(screen.getByRole('switch', { name: 'Dock' })).toBeChecked()

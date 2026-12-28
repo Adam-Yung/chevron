@@ -21,16 +21,16 @@ export class Color extends SettingType {
       <ColorPicker
         value={value.raw}
         contrast={contrast}
-        dependants={this.dependants && Object.keys(this.dependants)}
+        dependants={this.dependants && Object.entries(this.dependants).map(([key, item]) => item.label ?? key)}
         onChange={this.onChange}/>
     )
   }
 }
 export class Palette {
   constructor(structure, colors) {
-    for (const {name, contrast } of structure) {
+    for (const { name, contrast, label } of structure) {
       const color = colors[name]
-      this[name] = new Color(color, contrast)
+      this[name] = new Color(color, contrast, { label })
     }
 
     for (const { name, dependants } of structure)
@@ -75,6 +75,7 @@ export class Theme {
     },
     {
       name: 'chevron',
+      label: 'stripe',
       contrast: {
         name: 'background',
         isBackground: true,

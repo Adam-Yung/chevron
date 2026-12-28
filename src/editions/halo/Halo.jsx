@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import { TbPhoto, TbX } from 'react-icons/tb'
+import { TbPhoto, TbX, TbSearch } from 'react-icons/tb'
 import { useDispatch, useUi } from '../../state/UiStore'
 import { ui } from '../../state/ui'
 import { getQueryField } from '../../features/search/queryFieldId'
@@ -38,20 +38,13 @@ function useShape(mode) {
   return body
 }
 
-function Orb({ active, open, lens, brand }) {
-  const glint = useRef(null)
-  const move = event => {
-    const bounds = event.currentTarget.getBoundingClientRect()
-    const x = (event.clientX - bounds.left) / bounds.width - .5
-    const y = (event.clientY - bounds.top) / bounds.height - .5
-    glint.current.style.transform = `translate(${x * 26}%, ${y * 25}%)`
-  }
+function Orb({ active, open, lens }) {
   return <button type="button" className="halo-orb" aria-label="Open search and controls" aria-keyshortcuts="Enter"
-    inert={active ? undefined : ''} onClick={open} onPointerMove={move}
-    onPointerLeave={() => { glint.current.style.transform = '' }}>
+    aria-description="Drag across the water, or click to search" data-scrollable
+    inert={active ? undefined : ''} onClick={open}>
     <canvas ref={lens} aria-hidden="true" />
-    <i aria-hidden="true" ref={glint} />
-    {brand}
+    <i aria-hidden="true" />
+    <TbSearch aria-hidden="true" />
   </button>
 }
 
@@ -60,10 +53,10 @@ function Tools({ controls, sites, weather }) {
   return <div className="halo-tools">
     {weather}
     {sites}
-    <button type="button" className="halo-scenes-btn" title="Landscapes" aria-label="Choose landscape"
+    <button type="button" className="halo-scenes-btn" title="Change the water" aria-label="Choose backdrop"
       onClick={() => dispatch(ui.haloOpened('scenes'))}><TbPhoto /></button>
     {controls}
-    <button type="button" aria-label="Collapse to orb" title="Close (Esc)" onClick={() => dispatch(ui.haloClosed())}><TbX /></button>
+    <button type="button" aria-label="Collapse to bubble" title="Close (Esc)" onClick={() => dispatch(ui.haloClosed())}><TbX /></button>
   </div>
 }
 
@@ -85,16 +78,16 @@ function useActions(mode) {
   return { open, backdrop, focus }
 }
 
-export default function Halo({ brand, controls, sites, weather, search, browser }) {
+export default function Halo({ controls, sites, weather, search, browser }) {
   const mode = useUi(modeOf)
   const [scene, choose] = useScene()
   const lens = useRef(null)
   const body = useShape(mode)
   const { open, backdrop, focus } = useActions(mode)
   return <main className="halo" style={{ '--tint': tintOf(scene) }} onPointerDown={backdrop}>
-    <Landscape scene={scene} lens={lens} />
+    <Landscape scene={scene} mode={mode} lens={lens} />
     <section data-halo={mode} aria-label="Launcher">
-      <Orb brand={brand} lens={lens} active={mode === 'orb'} open={open} />
+      <Orb lens={lens} active={mode === 'orb'} open={open} />
       <div className="halo-body" ref={body}>
         <div className="halo-input" inert={mode === 'sites' ? '' : undefined} onFocusCapture={focus}>
           {search}

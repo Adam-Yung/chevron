@@ -10,6 +10,6 @@ every render, so handlers are never stale and the global listeners are bound onc
 - Sites menu: the cursor indexes the filtered list; with no cursor, Enter opens the first match.
 - Removing history needs a highlighted history entry; anything else is ignored rather than guessed.
 
-The `openHalo` intent dispatches `ui.haloOpened()` for a blank field. All layouts use the same search, copy and navigation actions.
+Escape also signals pointer cancellation so the water releases an active drag. The `openHalo` intent dispatches `ui.haloOpened()` for a blank field. All layouts use the same search, copy and navigation actions.
 
-Reviewed: bc7d8326
+Reviewed: 77b9e93a
