@@ -39,7 +39,7 @@ jobs:
       - name: Check out the Bubble preview
         uses: actions/checkout@v4
         with:
-          ref: 070fe18dd88eba8b07b32f51f010ae98a0ee8729
+          ref: 67be0cf18e2451bc3801c59f9f4708bc41d44c5f
           path: halo-preview
           persist-credentials: false
 
